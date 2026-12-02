@@ -309,11 +309,11 @@ class EmployeeDashboardController extends Controller
                     ->with('error', "Filing Period Restriction: Leave applications must be filed at least 5 days before the actual leave start date (earliest permitted date: {$earliest}).");
             }
 
-            // Prevent selecting non-working days (weekends) or official holidays
+            // Prevent selecting non-working days (Fridays, weekends) or official holidays
             foreach (['Date From' => $leaveStart, 'Date To' => $leaveEnd] as $fieldLabel => $targetDate) {
                 if (!WorkingDayService::isWorkingDay($targetDate)) {
                     $holidayName = WorkingDayService::getHolidayName($targetDate);
-                    $reason = $holidayName ?: ($targetDate->format('l') . ' (Weekend)');
+                    $reason = $holidayName ?: ($targetDate->isFriday() ? 'Friday (Non-Working Day — LGU Basud)' : $targetDate->format('l') . ' (Weekend)');
                     return redirect()->back()
                         ->withInput()
                         ->with('error', "Non-Working Day / Holiday Restricted: {$fieldLabel} ({$targetDate->format('M d, Y')}) falls on {$reason}. Employees cannot select non-working days or holidays.");

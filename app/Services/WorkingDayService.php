@@ -127,13 +127,13 @@ class WorkingDayService
     }
 
     /**
-     * Determines whether a given date is a working day (Monday–Friday, excluding weekends and holidays).
+     * Determines whether a given date is a working day (Monday–Thursday, excluding Fridays, weekends, and holidays).
      */
     public static function isWorkingDay(Carbon|string $date): bool
     {
         $d = $date instanceof Carbon ? $date : Carbon::parse($date);
 
-        if ($d->isWeekend()) {
+        if ($d->isWeekend() || $d->isFriday()) {
             return false;
         }
 

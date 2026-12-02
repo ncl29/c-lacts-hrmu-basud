@@ -1769,6 +1769,7 @@
         if (parts.length !== 3) return null;
         const d = new Date(parts[0], parts[1] - 1, parts[2]);
         const day = d.getDay();
+        if (day === 5) return 'Friday (Non-Working Day — LGU Basud)';
         if (day === 0) return 'Sunday (Weekend)';
         if (day === 6) return 'Saturday (Weekend)';
         return null;
