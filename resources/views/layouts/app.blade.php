@@ -462,6 +462,15 @@
                             </div>
                         </a>
 
+                        <a href="{{ route('hr.department-filings.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.department-filings.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.department-filings.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
+                                <i class="ph-bold ph-buildings text-base"></i>
+                            </div>
+                            <div class="min-w-0 flex-1 leading-tight">
+                                <div class="truncate">Department Filings</div>
+                            </div>
+                        </a>
+
                         <a href="{{ route('hr.tardiness.create') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.tardiness.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.tardiness.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-calculator text-base"></i>
@@ -1587,6 +1596,7 @@
                     if (pathname.startsWith('/employee/leave-record')) return 'employee-leave-record';
                     if (pathname.startsWith('/employee/dashboard')) return 'employee-dashboard';
                     if (pathname.startsWith('/hr/leave-records')) return 'hr-leave-records';
+                    if (pathname.startsWith('/hr/department-filings')) return 'employee-dashboard';
                     if (pathname.startsWith('/hr/tardiness')) return 'hr-tardiness';
                     if (pathname.startsWith('/hr/starla-tables')) return 'hr-starla';
                     if (pathname.startsWith('/clerk/scanner')) return 'clerk-scanner';

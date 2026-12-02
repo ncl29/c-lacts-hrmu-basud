@@ -1,0 +1,205 @@
+@extends('layouts.app')
+
+@section('title', 'Department Leave Filings - HRMU Basud')
+
+@section('content')
+<div class="space-y-6">
+
+    <!-- Header & Department Filter Bar -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-xs border border-slate-200 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-11 h-11 rounded-xl bg-gov-50 text-gov-700 border border-gov-200 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-buildings text-2xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">HR Administration</div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                        {{ $selectedOffice ? $selectedOffice->office_name . ' — Leave Filings' : 'Department Leave Filings' }}
+                    </h1>
+                </div>
+            </div>
+
+            <div class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 self-start lg:self-auto">
+                {{ $uniqueEmployeesCount }} Employee(s) • {{ $totalApplications }} Filing(s)
+            </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <form method="GET" action="{{ route('hr.department-filings.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-4 border-t border-slate-100">
+            <div class="lg:col-span-5">
+                <label for="office_id" class="block text-xs font-bold text-slate-700 mb-1">Department / Office</label>
+                <select id="office_id" name="office_id" onchange="this.form.submit()" class="w-full text-xs sm:text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-gov-600 min-h-10">
+                    <option value="">All Municipal Departments</option>
+                    @foreach($offices as $off)
+                        <option value="{{ $off->office_id }}" {{ (string)$selectedOfficeId === (string)$off->office_id ? 'selected' : '' }}>
+                            {{ $off->office_name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="lg:col-span-3">
+                <label for="status" class="block text-xs font-bold text-slate-700 mb-1">Application Status</label>
+                <select id="status" name="status" onchange="this.form.submit()" class="w-full text-xs sm:text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-gov-600 min-h-10">
+                    <option value="all" {{ $selectedStatus === 'all' ? 'selected' : '' }}>All Statuses</option>
+                    <option value="active_pipeline" {{ $selectedStatus === 'active_pipeline' ? 'selected' : '' }}>Pending / In Transit</option>
+                    <option value="Approved" {{ $selectedStatus === 'Approved' ? 'selected' : '' }}>Approved</option>
+                    <option value="Disapproved" {{ $selectedStatus === 'Disapproved' ? 'selected' : '' }}>Disapproved</option>
+                    <option value="Cancelled" {{ $selectedStatus === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                </select>
+            </div>
+
+            <div class="lg:col-span-4 flex items-end gap-2">
+                <div class="flex-1 min-w-0">
+                    <label for="search" class="block text-xs font-bold text-slate-700 mb-1">Search Employee or Ref #</label>
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        value="{{ $search }}"
+                        placeholder="Name, ID, or LV-2026-..."
+                        class="w-full text-xs sm:text-sm font-medium text-slate-900 border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-gov-600 min-h-10"
+                    >
+                </div>
+                <button type="submit" class="px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-10 shrink-0">
+                    Filter
+                </button>
+                @if($selectedOfficeId || $selectedStatus !== 'all' || $search !== '')
+                    <a href="{{ route('hr.department-filings.index') }}" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition min-h-10 inline-flex items-center shrink-0">
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
+
+    <!-- 4 Summary KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 border-t-4 border-t-gov-700 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Employees Who Filed</div>
+            <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1 font-mono">{{ $uniqueEmployeesCount }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Distinct personnel</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 border-t-4 border-t-slate-600 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Applications</div>
+            <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1 font-mono">{{ $totalApplications }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">All filed requests</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 border-t-4 border-t-amber-500 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pending / In Transit</div>
+            <div class="text-2xl sm:text-3xl font-black text-amber-700 mt-1 font-mono">{{ $inTransitCount }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Awaiting completion</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 border-t-4 border-t-emerald-600 shadow-xs">
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Approved</div>
+            <div class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1 font-mono">{{ $approvedCount }}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Completed approvals</div>
+        </div>
+    </div>
+
+    <!-- Filed Leave Applications Table -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">
+                Personnel Leave Applications
+            </h2>
+            <span class="text-xs font-mono text-slate-500">
+                Showing {{ $applications->total() }} record/s
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm text-slate-800">
+                <thead class="bg-slate-900 text-slate-200 text-xs font-bold uppercase tracking-wider font-mono">
+                    <tr>
+                        <th class="py-3 px-3 sm:px-4">Reference</th>
+                        <th class="py-3 px-3 sm:px-4">Employee</th>
+                        <th class="py-3 px-4 hidden md:table-cell">Leave Type & Dates</th>
+                        <th class="py-3 px-4 text-center hidden sm:table-cell">Days</th>
+                        <th class="py-3 px-3 sm:px-4">Status</th>
+                        <th class="py-3 px-3 sm:px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @forelse($applications as $app)
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-3 px-3 sm:px-4 font-mono font-bold text-gov-800 whitespace-nowrap text-xs">
+                                {{ $app->reference_code }}
+                                <span class="block text-[10px] font-sans font-normal text-slate-400">
+                                    Filed {{ \Carbon\Carbon::parse($app->date_of_filing)->format('M d, Y') }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 sm:px-4 min-w-0">
+                                <div class="font-bold text-slate-900 truncate">{{ $app->employee?->full_name ?? 'Unknown' }}</div>
+                                <div class="text-[11px] text-slate-500 font-mono truncate">
+                                    {{ $app->employee?->employee_no ?? '—' }} • {{ $app->employee?->office?->office_name ?? 'LGU Basud' }}
+                                </div>
+                                <div class="text-[11px] text-slate-600 md:hidden mt-0.5">
+                                    {{ $app->leaveType?->type_name ?? 'Leave' }} ({{ number_format((float)$app->days_requested, 3) }}d)
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 hidden md:table-cell">
+                                <div class="font-semibold text-slate-900">{{ $app->leaveType?->type_name ?? 'Leave' }}</div>
+                                <div class="text-xs text-slate-500">
+                                    {{ \Carbon\Carbon::parse($app->date_from)->format('M d, Y') }} – {{ \Carbon\Carbon::parse($app->date_to)->format('M d, Y') }}
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-center font-mono font-bold text-slate-800 hidden sm:table-cell whitespace-nowrap">
+                                {{ number_format((float)$app->days_requested, 3) }}
+                            </td>
+                            <td class="py-3 px-3 sm:px-4 whitespace-nowrap">
+                                @php
+                                    $statusClasses = match($app->status) {
+                                        'Approved' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+                                        'Disapproved', 'Cancelled' => 'bg-rose-100 text-rose-800 border-rose-200',
+                                        'In Transit', 'Under Processing' => 'bg-amber-100 text-amber-800 border-amber-200',
+                                        default => 'bg-slate-100 text-slate-700 border-slate-200',
+                                    };
+                                @endphp
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $statusClasses }}">
+                                    {{ $app->status }}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <a
+                                        href="{{ route('forms.form6.print', $app->application_id) }}"
+                                        target="_blank"
+                                        class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1"
+                                        title="View Pre-Filled CS Form 6"
+                                    >
+                                        <i class="ph ph-printer text-sm"></i>
+                                        <span class="hidden sm:inline">Form 6</span>
+                                    </a>
+                                    <a
+                                        href="{{ route('hr.leave-records.index', ['employee_id' => $app->employee_id]) }}"
+                                        class="px-2.5 py-1.5 rounded-lg border border-gov-200 bg-gov-50 hover:bg-gov-100 text-gov-800 text-xs font-semibold transition inline-flex items-center gap-1"
+                                        title="Open Employee Leave Record"
+                                    >
+                                        <i class="ph ph-notebook text-sm"></i>
+                                        <span class="hidden sm:inline">Ledger</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-10 text-center text-slate-500 text-xs sm:text-sm">
+                                No leave applications found{{ $selectedOffice ? ' for ' . $selectedOffice->office_name : '' }}.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($applications->hasPages())
+            <div class="px-4 sm:px-6 py-3 border-t border-slate-200 bg-slate-50">
+                {{ $applications->links() }}
+            </div>
+        @endif
+    </div>
+
+</div>
+@endsection
