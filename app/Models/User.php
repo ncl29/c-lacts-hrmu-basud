@@ -137,6 +137,10 @@ class User extends Authenticatable
      */
     public function canAccessQrScanner(): bool
     {
+        if ($this->employee && $this->employee->isJobOrder()) {
+            return false;
+        }
+
         if (in_array($this->role, ['routing_clerk', 'hrmu_staff', 'admin'])) {
             return true;
         }
@@ -149,10 +153,14 @@ class User extends Authenticatable
     }
 
     /**
-     * Any authenticated active municipal employee/staff can act as the receiving/routing clerk in their office.
+     * Any authenticated active non-JO municipal employee/staff with scanner clearance can act as receiver.
      */
     public function canActAsReceiver(): bool
     {
+        if ($this->employee && $this->employee->isJobOrder()) {
+            return false;
+        }
+
         return (bool) $this->is_active && $this->canAccessQrScanner();
     }
 

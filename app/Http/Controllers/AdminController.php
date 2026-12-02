@@ -227,6 +227,11 @@ class AdminController extends Controller
         $newRole = $validated['role'];
         $isActive = $request->boolean('is_active', true);
 
+        $effectiveEmploymentType = $validated['employment_type'] ?? $employee?->employment_type ?? '';
+        if (strtolower(trim((string) $effectiveEmploymentType)) === 'job order' && $newRole === 'routing_clerk') {
+            return back()->with('error', 'Restriction: Job Order (JO) employees are not allowed to receive documents or applications.');
+        }
+
         // Require Email OTP verification when changing a user's email address
         $oldEmail = $targetUser->email ? strtolower(trim($targetUser->email)) : null;
         $newEmail = !empty($validated['email']) ? strtolower(trim($validated['email'])) : null;
@@ -435,6 +440,13 @@ class AdminController extends Controller
             'email_otp.required' => 'Please send and enter the 6-digit verification code sent to the employee email address.',
             'email_otp.size' => 'The email verification code must be exactly 6 digits.',
         ]);
+
+        if (strtolower(trim((string) $validated['employment_type'])) === 'job order' && $validated['role'] === 'routing_clerk') {
+            return back()
+                ->withInput($request->except('password'))
+                ->withErrors(['role' => 'Job Order (JO) employees are not allowed to receive documents or applications.'])
+                ->with('error', 'Restriction: Job Order (JO) employees are not allowed to receive documents or applications.');
+        }
 
         $targetEmail = strtolower(trim($validated['email']));
         $sessionOtp = (string) session('admin_email_otp', '');
