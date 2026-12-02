@@ -31,7 +31,7 @@ class LeaveNotificationService
         $webhookUrl = trim((string) config('app.mail_webhook.url', ''));
 
         if ($webhookUrl !== '') {
-            $response = Http::timeout(10)->post($webhookUrl, [
+            $response = Http::timeout(5)->post($webhookUrl, [
                 'secret' => (string) config('app.mail_webhook.secret', 'clacts_hrmu_basud_2026'),
                 'to' => $recipientEmail,
                 'name' => $recipientName,

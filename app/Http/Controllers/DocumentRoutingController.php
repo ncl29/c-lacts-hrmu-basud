@@ -954,15 +954,17 @@ class DocumentRoutingController extends Controller
                 'logged_at' => $now,
             ]);
 
-            // 6. Real-Time Email Notification to Applicant (sent right after DB commit)
+            // 6. Real-Time Email Notification to Applicant (dispatched after HTTP response is sent)
             $remarkCopy = $validated['remarks'] ?? null;
             DB::afterCommit(function () use ($application, $normalizedAction, $office, $remarkCopy) {
-                \App\Services\LeaveNotificationService::notifyStatusUpdate(
-                    $application,
-                    $normalizedAction,
-                    $office,
-                    $remarkCopy
-                );
+                dispatch(function () use ($application, $normalizedAction, $office, $remarkCopy) {
+                    \App\Services\LeaveNotificationService::notifyStatusUpdate(
+                        $application,
+                        $normalizedAction,
+                        $office,
+                        $remarkCopy
+                    );
+                })->afterResponse();
             });
 
             $updatedApplication = $application->fresh([

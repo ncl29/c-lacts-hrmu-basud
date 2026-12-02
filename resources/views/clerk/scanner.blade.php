@@ -1146,6 +1146,9 @@
 
         const clerkUserId = document.getElementById('clerk_user_id')?.value;
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
+
         try {
             const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
             const res = await fetch(`/api/routing/${appId}/status`, {
@@ -1162,10 +1165,19 @@
                     method: 'QR_SCAN',
                     remarks: remarks,
                 }),
+                signal: controller.signal,
             });
+            clearTimeout(timeoutId);
 
-            const data = await res.json();
-            if (data.success) {
+            let data = null;
+            const rawText = await res.text();
+            try {
+                data = rawText ? JSON.parse(rawText) : null;
+            } catch (parseErr) {
+                data = null;
+            }
+
+            if (res.ok && data && data.success) {
                 // Success Audio Chime feedback (synthesized web audio)
                 playSuccessChime();
 
@@ -1180,13 +1192,18 @@
                 // Immediately re-fetch to advance state and show completion card if finished
                 lookupReference();
             } else {
-                showToast(`Routing Restriction: ${data.message}`, 'error');
+                const errMsg = (data && data.message) ? data.message : `Server returned HTTP ${res.status}. Please refresh and verify if the action was saved.`;
+                showToast(`Routing Restriction: ${errMsg}`, 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="ph ph-paper-plane-right text-xl"></i> <span>Update Routing Log</span>';
             }
         } catch (err) {
+            clearTimeout(timeoutId);
             console.error(err);
-            showToast('Failed to update routing status. Please check connection.', 'error');
+            const msg = err && err.name === 'AbortError'
+                ? 'Request timed out after 20 seconds. Please refresh the page or look up the reference code again to check if it updated.'
+                : 'Failed to update routing status. Please check connection.';
+            showToast(msg, 'error');
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="ph ph-paper-plane-right text-xl"></i> <span>Update Routing Log</span>';
         }
