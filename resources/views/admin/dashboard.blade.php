@@ -641,6 +641,56 @@
 </div>
 
 <!-- ======================================================================= -->
+<!-- MODAL: REMOTE FORCE LOGOUT CONFIRMATION                                 -->
+<!-- ======================================================================= -->
+<div id="forceLogoutModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeForceLogoutModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] sm:max-h-[88vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto" onclick="event.stopPropagation()">
+        <div class="bg-gov-navy text-white px-5 sm:px-6 py-4 flex items-center justify-between border-b border-slate-800 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-sign-out text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Remote Force Logout</h3>
+                </div>
+            </div>
+            <button type="button" onclick="closeForceLogoutModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition cursor-pointer" aria-label="Close modal">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+        </div>
+
+        <form id="forceLogoutForm" method="POST" action="" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+            @csrf
+            <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Immediately terminate all active sessions and <strong class="text-slate-800">Remember Me</strong> logins for this user? Recommended if their device is lost or stolen.
+                </p>
+
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        <i class="ph ph-user text-base"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-slate-900 text-sm" id="forceLogoutEmployeeName">—</div>
+                        <div class="text-xs font-mono text-slate-600" id="forceLogoutUsername">@username</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 shrink-0">
+                <button type="button" onclick="closeForceLogoutModal()" class="w-full sm:w-auto px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer min-h-10">
+                    Cancel
+                </button>
+                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer min-h-10 flex items-center justify-center gap-1.5">
+                    <i class="ph-bold ph-sign-out text-base"></i>
+                    <span>Terminate All Sessions</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
 <!-- MODAL: DELETE USER ACCOUNT (CONFIRMATION ALERTDIALOG)                   -->
 <!-- ======================================================================= -->
 <div id="deleteUserModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeDeleteUserModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
@@ -877,7 +927,7 @@
                     </div>
                 </div>
 
-                <div class="pt-1.5">
+                <div class="pt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button 
                         type="button" 
                         id="btnTriggerResetPasswordFromEdit"
@@ -886,6 +936,15 @@
                     >
                         <i class="ph-bold ph-key text-sm"></i>
                         <span>Reset User Password</span>
+                    </button>
+                    <button 
+                        type="button" 
+                        id="btnTriggerForceLogoutFromEdit"
+                        onclick="closeEditRoleModal(); openForceLogoutModal(currentEditUserId, currentEditUsername, currentEditEmployeeName);"
+                        class="w-full px-3 py-2.5 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+                    >
+                        <i class="ph-bold ph-sign-out text-sm"></i>
+                        <span>Remote Force Logout</span>
                     </button>
                 </div>
                 </div>
@@ -1453,6 +1512,22 @@
         document.getElementById('resetPasswordModal').classList.add('hidden');
     }
 
+    function openForceLogoutModal(userId, username, employeeName) {
+        const modal = document.getElementById('forceLogoutModal');
+        const form = document.getElementById('forceLogoutForm');
+        form.action = `/admin/users/${userId}/force-logout`;
+
+        document.getElementById('forceLogoutUsername').innerText = `@${username}`;
+        document.getElementById('forceLogoutEmployeeName').innerText = employeeName || username;
+
+        modal.classList.remove('hidden');
+    }
+
+    function closeForceLogoutModal() {
+        const modal = document.getElementById('forceLogoutModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
     function openDeleteUserModal(userId, username, employeeName) {
         const modal = document.getElementById('deleteUserModal');
         const form = document.getElementById('deleteUserForm');
@@ -1500,14 +1575,22 @@
         }
         document.getElementById('edit_date_hired').value = dateHired || '';
 
-        // Hide delete button if editing self or root admin
+        // Hide delete button if editing self or root admin; hide force-logout if editing self
         const btnDelete = document.getElementById('btnDeleteFromEditModal');
+        const btnForceLogout = document.getElementById('btnTriggerForceLogoutFromEdit');
+        const currentAuthId = {{ Auth::id() }};
         if (btnDelete) {
-            const currentAuthId = {{ Auth::id() }};
             if (userId === currentAuthId || username === 'admin_hrmu') {
                 btnDelete.classList.add('hidden');
             } else {
                 btnDelete.classList.remove('hidden');
+            }
+        }
+        if (btnForceLogout) {
+            if (userId === currentAuthId) {
+                btnForceLogout.classList.add('hidden');
+            } else {
+                btnForceLogout.classList.remove('hidden');
             }
         }
 
@@ -1709,6 +1792,7 @@
     document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
             closeDeleteUserModal();
+            closeForceLogoutModal();
             closeResetPasswordModal();
             closeEditRoleModal();
             closeCreateUserModal();

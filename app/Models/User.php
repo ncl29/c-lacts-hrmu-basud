@@ -27,6 +27,7 @@ class User extends Authenticatable
         'password_hash',
         'role',
         'is_active',
+        'force_logout_at',
     ];
 
     /**
@@ -42,6 +43,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'is_active' => 'boolean',
+        'force_logout_at' => 'datetime',
     ];
 
     /**

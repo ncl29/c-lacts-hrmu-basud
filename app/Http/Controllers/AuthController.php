@@ -86,8 +86,9 @@ class AuthController extends Controller
                 ->withErrors(['password' => 'Incorrect password entered.']);
         }
 
-        // 3. Prevent session fixation
+        // 3. Prevent session fixation & stamp login time for remote force-logout checks
         $request->session()->regenerate();
+        $request->session()->put('clacts_login_at', time());
 
         // 4. Log audit event
         AuditLog::create([

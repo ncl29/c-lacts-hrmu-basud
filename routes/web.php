@@ -99,6 +99,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
         Route::post('/users/{id}/role', [AdminController::class, 'updateUserRole'])->name('users.role.update');
         Route::post('/users/{id}/reset-password', [AdminController::class, 'resetUserPassword'])->name('users.password.reset');
+        Route::post('/users/{id}/force-logout', [AdminController::class, 'forceLogoutUser'])->name('users.force-logout');
         Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');
 
         // Backup & Disaster Recovery Management

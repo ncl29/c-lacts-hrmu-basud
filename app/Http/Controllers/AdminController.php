@@ -528,6 +528,45 @@ class AdminController extends Controller
     }
 
     /**
+     * Remotely terminate all active sessions for a specific user (e.g., lost or stolen device).
+     */
+    public function forceLogoutUser(Request $request, int $id): RedirectResponse
+    {
+        $targetUser = User::with('employee')->findOrFail($id);
+
+        if ($targetUser->user_id === Auth::id()) {
+            return back()->with('error', 'Security Guard: You cannot remotely force-logout your own current Administrator session.');
+        }
+
+        $targetUser->force_logout_at = Carbon::now();
+        $targetUser->remember_token = null;
+        $targetUser->save();
+
+        if (config('session.driver') === 'database' && Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $targetUser->user_id)->delete();
+        }
+
+        AuditLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'REMOTE_FORCE_LOGOUT',
+            'table_name' => 'users',
+            'record_id' => $targetUser->user_id,
+            'details' => json_encode([
+                'target_user_id' => $targetUser->user_id,
+                'target_username' => $targetUser->username,
+                'target_employee' => $targetUser->employee?->full_name,
+                'terminated_by' => Auth::user()?->username ?? 'admin',
+                'reason' => 'Remote session termination (lost/stolen device or admin request)',
+            ]),
+            'ip_address' => $request->ip() ?? '127.0.0.1',
+            'logged_at' => Carbon::now(),
+        ]);
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', "All active sessions for @{$targetUser->username} ({$targetUser->employee?->full_name}) have been remotely logged out.");
+    }
+
+    /**
      * Delete a municipal user account with strict governance and safety checks.
      */
     public function destroyUser(Request $request, int $id): RedirectResponse
