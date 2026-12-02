@@ -1960,27 +1960,10 @@
                     daysHelp.className = 'text-xs mt-1 block';
                 }
             }
-                const specData = monetizationData.special || {};
-                const minDays = Math.ceil(specData.min_days || (monetizationData.combined_total * 0.5));
-                const maxDays = Math.floor(specData.max_days || (monetizationData.combined_total - 5.0));
-                if (daysInput) {
-                    daysInput.step = '1';
-                    daysInput.min = minDays;
-                    daysInput.max = maxDays;
-                    if (!daysInput.value || parseFloat(daysInput.value) < minDays || parseFloat(daysInput.value) > maxDays) {
-                        daysInput.value = minDays;
-                    }
-                }
-                if (daysHelp) {
-                    daysHelp.innerHTML = `<span class="text-gov-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Special Monetization: Enter <strong>whole days only</strong> between <strong>${minDays}</strong> days (min 50% of ${monetizationData.combined_total.toFixed(3)} credits) and <strong>${maxDays}</strong> days (retaining mandatory 5.000 buffer).</span></span>`;
-                    daysHelp.className = 'text-xs mt-1 block';
-                }
-            }
         } else {
-            const detailsSection = document.getElementById('details_of_leave_section');
-        if (detailsSection) detailsSection.classList.remove('hidden');
+            if (detailsSection) detailsSection.classList.remove('hidden');
 
-        if (datesContainer) datesContainer.classList.remove('hidden');
+            if (datesContainer) datesContainer.classList.remove('hidden');
             if (monetizationNotice) monetizationNotice.classList.add('hidden');
             if (dateFromInput) dateFromInput.required = true;
             if (dateToInput) dateToInput.required = true;
