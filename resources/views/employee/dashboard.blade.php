@@ -759,9 +759,17 @@
                         <input type="date" id="date_to" name="date_to" required onchange="calculateDays()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-900 focus:border-gov-600 focus:ring-2 focus:ring-gov-600/20 bg-white min-h-11">
                     </div>
                 </div>
-                <p id="permittedWindowHint" class="text-xs font-medium text-gov-800 bg-gov-50 border border-gov-200 rounded-lg px-3 py-1.5">
-                    Permitted filing window: Leave start date must be 3 to 5 days after the filing date.
-                </p>
+                <div id="permittedWindowHint" class="mt-2 p-3 bg-amber-50 border-2 border-amber-300 rounded-xl flex items-start gap-2.5 text-amber-950 shadow-2xs">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-calendar-check text-lg"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Permitted Filing Window (3–5 Days Notice)</div>
+                        <p id="permittedWindowText" class="text-xs sm:text-sm font-bold text-amber-950 mt-0.5">
+                            Leave start date must be 3 to 5 days after the filing date.
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <!-- Contextual Monetization Notice (Revealed when monetization is selected) -->
@@ -1592,7 +1600,7 @@
         const filingInput = document.getElementById('date_of_filing');
         const fromInput = document.getElementById('date_from');
         const toInput = document.getElementById('date_to');
-        const hint = document.getElementById('permittedWindowHint');
+        const hintText = document.getElementById('permittedWindowText');
         const detailsSelect = document.getElementById('details_type');
         const isMonetization = detailsSelect && (detailsSelect.value === 'monetization' || detailsSelect.value === 'monetization_special');
         if (!filingInput || !fromInput || isMonetization) return;
@@ -1624,8 +1632,8 @@
             calculateDays();
         }
 
-        if (hint) {
-            hint.textContent = `Permitted filing window: Leave start date must be 3–5 days after filing (${minWindow.label} to ${maxWindow.label}).`;
+        if (hintText) {
+            hintText.textContent = `You can only select a leave start date between ${minWindow.label} and ${maxWindow.label} (3–5 days after filing).`;
         }
     }
 
