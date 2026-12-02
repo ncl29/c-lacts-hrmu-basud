@@ -592,6 +592,16 @@ class DocumentRoutingController extends Controller
             ], 403);
         }
 
+        // Auto-heal status if Mayor already acted in routing_logs but an earlier return dispatch overwrote status
+        if (!in_array($application->status, ['Approved', 'Disapproved', 'Cancelled', 'Recalled'], true)) {
+            $mayorLog = $application->routingLogs->first(fn($l) => in_array($l->action, ['APPROVED_PHYSICAL', 'DISAPPROVED_PHYSICAL'], true));
+            if ($mayorLog) {
+                $healedStatus = $mayorLog->action === 'APPROVED_PHYSICAL' ? 'Approved' : 'Disapproved';
+                $application->update(['status' => $healedStatus]);
+                $application->status = $healedStatus;
+            }
+        }
+
         // Evaluate workflow state (fully completed, station completed, or pending actions)
         $workflowState = $this->evaluateRoutingWorkflowState($application, $currentOffice, $actingUser);
         $allowedActions = $workflowState['allowed_actions'];
