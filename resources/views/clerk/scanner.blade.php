@@ -223,11 +223,6 @@
                         </div>
                     </div>
 
-                    <!-- Section 7.A Leave Credits Certification Status & HRMU Desk Controls -->
-                    <div id="section7APanel" class="mt-3 pt-3 border-t border-slate-200">
-                        <!-- Dynamic Section 7.A Panel populated via JavaScript -->
-                    </div>
-
                     <!-- Digital Supporting Documents & Attachments Verification Panel -->
                     <div id="attachmentsVerificationPanel" class="mt-3 pt-3 border-t border-slate-200">
                         <!-- Dynamic Attachments Verification Panel populated via JavaScript -->
@@ -670,117 +665,6 @@
                         text = `${sla.working_days_elapsed}/5 Days (Sec 49 SLA Risk)`;
                     }
                     slaContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold border ${badgeClass}"><i class="ph ph-timer text-base"></i><span>${text}</span></span>`;
-                }
-
-                // Render Section 7.A (Certification of Leave Credits) Panel
-                const certPanel = document.getElementById('section7APanel');
-                const cert = app.certification;
-                const canViewBalances = Boolean(cert && cert.can_view_balances);
-                if (certPanel && cert) {
-                    if (cert.is_certified) {
-                        const certFormLinkHtml = canViewBalances ? `
-                                    <a href="/forms/form-6/${app.application_id}/print" target="_blank" class="text-gov-700 hover:text-gov-900 font-semibold underline flex items-center gap-1">
-                                        <i class="ph ph-printer text-base"></i>
-                                        <span>View Pre-Filled Form 6</span>
-                                    </a>
-                        ` : '';
-                        const certBalancesHtml = canViewBalances ? `
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 pt-2 border-t border-emerald-200 font-mono text-xs">
-                                    <div class="bg-white p-2 rounded-lg border border-emerald-100">
-                                        <span class="text-slate-500 font-sans block">Vacation Leave:</span>
-                                        <span class="text-slate-800 font-bold">${Number(cert.vl_earned).toFixed(3)} - ${Number(cert.vl_less).toFixed(3)} = <span class="text-emerald-700">${Number(cert.vl_balance).toFixed(3)}</span></span>
-                                    </div>
-                                    <div class="bg-white p-2 rounded-lg border border-emerald-100">
-                                        <span class="text-slate-500 font-sans block">Sick Leave:</span>
-                                        <span class="text-slate-800 font-bold">${Number(cert.sl_earned).toFixed(3)} - ${Number(cert.sl_less).toFixed(3)} = <span class="text-emerald-700">${Number(cert.sl_balance).toFixed(3)}</span></span>
-                                    </div>
-                                </div>
-                        ` : `
-                                <div class="mt-2 pt-2 border-t border-emerald-200 text-slate-600 flex items-center gap-1.5">
-                                    <i class="ph ph-lock text-sm text-emerald-700"></i>
-                                    <span>Leave credit balances are restricted to HRMU and the applicant.</span>
-                                </div>
-                        `;
-                        certPanel.innerHTML = `
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-2 font-bold text-emerald-900">
-                                        <i class="ph ph-seal-check text-base"></i>
-                                        <span>Section 7.A: Certified by HRMU</span>
-                                    </span>
-                                    ${certFormLinkHtml}
-                                </div>
-                                <div class="text-slate-600 mt-1">
-                                    Certified as of <strong>${cert.certified_as_of || 'Verified'}</strong> by <strong>${cert.certified_by || 'HRMO II'}</strong>
-                                </div>
-                                ${certBalancesHtml}
-                            </div>
-                        `;
-                    } else if (app.is_hrmu_office && canViewBalances) {
-                        const live = cert.system_live_balances;
-                        // Only HRMU staff or System Administrators can certify Section 7.A
-                        const canCertify7A = @json(in_array(Auth::user()->role ?? '', ['hrmu_staff', 'admin']));
-                        const certifyBtnHtml = canCertify7A ? `
-                            <button 
-                                type="button" 
-                                onclick="certifySection7A(${app.application_id})"
-                                id="certifyBtn_${app.application_id}"
-                                class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-xs flex items-center gap-2 cursor-pointer shadow-xs transition"
-                            >
-                                <i class="ph ph-stamp text-base"></i>
-                                <span>Certify Section 7.A Now</span>
-                            </button>
-                        ` : `
-                            <span class="text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-1 rounded-md">
-                                Requires HR Staff / Admin to Certify
-                            </span>
-                        `;
-                        certPanel.innerHTML = `
-                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-2 font-bold text-amber-900">
-                                        <i class="ph ph-clock text-base"></i>
-                                        <span>Section 7.A: Uncertified (Pending HRMU Certification)</span>
-                                    </span>
-                                    <span class="text-xs text-amber-800 font-medium px-2 py-1 rounded-md bg-amber-100 border border-amber-300">
-                                        Blank on Employee Submission
-                                    </span>
-                                </div>
-                                <p class="text-slate-600 text-xs mt-1 leading-snug">
-                                    Civil Service Omnibus Rule XVI: Section 7.A was printed blank by the applicant. HRMU certifies official leave balances before forwarding to Mayor.
-                                </p>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 pt-2 border-t border-amber-200 font-mono text-xs">
-                                    <div class="bg-white p-2 rounded-lg border border-amber-200">
-                                        <span class="text-slate-500 font-sans block">Vacation Leave (Ledger):</span>
-                                        <span class="text-slate-800 font-bold">${Number(live.vl_earned).toFixed(3)} - ${Number(live.vl_less).toFixed(3)} = <span class="text-gov-800">${Number(live.vl_balance).toFixed(3)}</span></span>
-                                    </div>
-                                    <div class="bg-white p-2 rounded-lg border border-amber-200">
-                                        <span class="text-slate-500 font-sans block">Sick Leave (Ledger):</span>
-                                        <span class="text-slate-800 font-bold">${Number(live.sl_earned).toFixed(3)} - ${Number(live.sl_less).toFixed(3)} = <span class="text-gov-800">${Number(live.sl_balance).toFixed(3)}</span></span>
-                                    </div>
-                                </div>
-                                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-                                    <span class="text-xs text-slate-500 font-mono">As of: ${live.as_of_formatted}</span>
-                                    ${certifyBtnHtml}
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        certPanel.innerHTML = `
-                            <div class="bg-slate-100 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <i class="ph ph-shield text-base"></i>
-                                    <div>
-                                        <div class="font-bold text-slate-800">Section 7.A: Blank</div>
-                                        <div class="text-xs text-slate-500">Remains blank during employee filing & dept recommendation; certified upon arrival at HRMU.</div>
-                                    </div>
-                                </div>
-                                <span class="text-xs font-mono font-semibold px-2 py-1 rounded-md bg-slate-200 text-slate-700">
-                                    Awaiting HRMU
-                                </span>
-                            </div>
-                        `;
-                    }
                 }
 
                 // Render Digital Supporting Documents Panel (View & Download Only)
