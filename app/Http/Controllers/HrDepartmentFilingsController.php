@@ -44,7 +44,14 @@ class HrDepartmentFilingsController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $baseQuery = LeaveApplication::with(['employee.office', 'leaveType', 'currentLocation'])
-            ->when($selectedOfficeId, function ($query) use ($selectedOfficeId) {
+            ->when($isScopedDeptHead, function ($query) use ($userOfficeId) {
+                if ($userOfficeId) {
+                    $query->whereHas('employee', fn($q) => $q->where('office_id', (int) $userOfficeId));
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            })
+            ->when(!$isScopedDeptHead && $selectedOfficeId, function ($query) use ($selectedOfficeId) {
                 $query->whereHas('employee', fn($q) => $q->where('office_id', (int) $selectedOfficeId));
             });
 

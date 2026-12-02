@@ -29,14 +29,19 @@
         <form method="GET" action="{{ route('hr.department-filings.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-4 border-t border-slate-100">
             <div class="lg:col-span-5">
                 <label for="office_id" class="block text-xs font-bold text-slate-700 mb-1">Department / Office</label>
-                <select id="office_id" name="office_id" onchange="this.form.submit()" class="w-full text-xs sm:text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-gov-600 min-h-10">
-                    <option value="">All Municipal Departments</option>
+                <select id="office_id" name="office_id" onchange="this.form.submit()" {{ $isScopedDeptHead ? 'disabled' : '' }} class="w-full text-xs sm:text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg px-3 py-2 {{ $isScopedDeptHead ? 'bg-slate-100 cursor-not-allowed' : 'bg-slate-50 focus:bg-white' }} focus:ring-2 focus:ring-gov-600 min-h-10">
+                    @if(!$isScopedDeptHead)
+                        <option value="">All Municipal Departments</option>
+                    @endif
                     @foreach($offices as $off)
                         <option value="{{ $off->office_id }}" {{ (string)$selectedOfficeId === (string)$off->office_id ? 'selected' : '' }}>
                             {{ $off->office_name }}
                         </option>
                     @endforeach
                 </select>
+                @if($isScopedDeptHead && $selectedOfficeId)
+                    <input type="hidden" name="office_id" value="{{ $selectedOfficeId }}">
+                @endif
             </div>
 
             <div class="lg:col-span-3">

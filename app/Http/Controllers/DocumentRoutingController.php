@@ -470,16 +470,27 @@ class DocumentRoutingController extends Controller
     public function scannerView(Request $request)
     {
         $user = Auth::user();
-        $offices = Office::where('is_routing_point', true)->orderBy('office_name')->get();
+        $isScopedDeptHead = $user
+            && $user->isDepartmentHead()
+            && !$user->isMayor()
+            && !in_array($user->role, ['hrmu_staff', 'admin'], true);
+        $userOfficeId = $user?->employee?->office_id;
 
-        // Safety fallback: if no routing points are flagged, load all municipal offices
-        if ($offices->isEmpty()) {
-            $offices = Office::orderBy('office_name')->get();
+        if ($isScopedDeptHead && $userOfficeId) {
+            $offices = Office::where('office_id', $userOfficeId)->get();
+            $currentOffice = $offices->first();
+        } else {
+            $offices = Office::where('is_routing_point', true)->orderBy('office_name')->get();
+
+            // Safety fallback: if no routing points are flagged, load all municipal offices
+            if ($offices->isEmpty()) {
+                $offices = Office::orderBy('office_name')->get();
+            }
+
+            // Default office station (from query param, logged-in user's assigned office, or fallback)
+            $defaultOfficeId = $request->query('office_id') ?? $userOfficeId ?? $offices->first()?->office_id;
+            $currentOffice = Office::find($defaultOfficeId) ?? $offices->first();
         }
-
-        // Default office station (from query param, logged-in user's assigned office, or fallback)
-        $defaultOfficeId = $request->query('office_id') ?? $user?->employee?->office_id ?? $offices->first()?->office_id;
-        $currentOffice = Office::find($defaultOfficeId) ?? $offices->first();
 
         // Allowed actions and role for current station
         $allowedActions = $this->getAllowedActionsForOffice($currentOffice);
@@ -524,8 +535,15 @@ class DocumentRoutingController extends Controller
             abort(403, 'Access Restricted: Only authorized routing personnel may open the QR Document Scanner.');
         }
 
-        // Recent routing logs recorded today / recently
+        // Recent routing logs recorded today / recently (scoped to own department for Department Heads)
         $recentLogs = RoutingLog::with(['leaveApplication.employee', 'office', 'scanner.employee'])
+            ->when($isScopedDeptHead, function ($query) use ($userOfficeId) {
+                if ($userOfficeId) {
+                    $query->whereHas('leaveApplication.employee', fn($q) => $q->where('office_id', (int) $userOfficeId));
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            })
             ->orderBy('scanned_at', 'desc')
             ->limit(10)
             ->get();
@@ -590,6 +608,22 @@ class DocumentRoutingController extends Controller
                 'success' => false,
                 'message' => 'Access Restricted: Standard employees do not have access to the QR Document Scanner terminal.',
             ], 403);
+        }
+
+        // Department Head Scope Guardrail: can only view/process applications from their own department
+        $isScopedDeptHead = $actingUser
+            && $actingUser->isDepartmentHead()
+            && !$actingUser->isMayor()
+            && !in_array($actingUser->role, ['hrmu_staff', 'admin'], true);
+        if ($isScopedDeptHead) {
+            $userOfficeId = (int) ($actingUser->employee?->office_id ?? 0);
+            if (!$userOfficeId || (int) ($application->employee?->office_id ?? 0) !== $userOfficeId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Access Restricted: As a Department Head, you can only view applications submitted by employees in your own department.',
+                ], 403);
+            }
+            $currentOffice = Office::find($userOfficeId) ?? $currentOffice;
         }
 
         // Auto-heal status if Mayor already acted in routing_logs but an earlier return dispatch overwrote status
@@ -802,6 +836,20 @@ class DocumentRoutingController extends Controller
                 'success' => false,
                 'message' => 'Access Restricted: Standard employees are not authorized to update document routing status.',
             ], 403);
+        }
+
+        $isScopedDeptHead = $user->isDepartmentHead()
+            && !$user->isMayor()
+            && !in_array($user->role, ['hrmu_staff', 'admin'], true);
+        if ($isScopedDeptHead) {
+            $userOfficeId = (int) ($user->employee?->office_id ?? 0);
+            if (!$userOfficeId || (int) ($application->employee?->office_id ?? 0) !== $userOfficeId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Access Restricted: As a Department Head, you can only act on applications submitted by employees in your own department.',
+                ], 403);
+            }
+            $office = Office::find($userOfficeId) ?? $office;
         }
 
         // Non-Negotiable Operational Guardrail:
