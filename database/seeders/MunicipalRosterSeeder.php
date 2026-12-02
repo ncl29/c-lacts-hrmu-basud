@@ -172,7 +172,7 @@ class MunicipalRosterSeeder extends Seeder
                 if ($exists) continue;
 
                 $deptCounters[$prefix]++;
-                $empNo = sprintf('%s-%04d', $prefix, $deptCounters[$prefix]);
+                $empNo = sprintf('%s-%03d', $prefix, $deptCounters[$prefix]);
                 
                 // Realistic municipal appointment dates between 2015 and 2024
                 $randomYearsAgo = (($deptCounters[$prefix] * 3) % 9) + 2; // 2 to 10 years ago

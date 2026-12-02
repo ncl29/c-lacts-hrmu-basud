@@ -76,7 +76,7 @@ class Employee extends Model
     }
 
     /**
-     * Generate the next official formatted Employee ID (e.g. HRMU-0001).
+     * Generate the next official formatted Employee ID (e.g. HRMU-001).
      */
     public static function generateNextEmployeeNo(int $officeId): string
     {
@@ -92,7 +92,7 @@ class Employee extends Model
             ->max();
 
         $nextNum = ($highest ?? 0) + 1;
-        return sprintf('%s-%04d', $prefix, $nextNum);
+        return sprintf('%s-%03d', $prefix, $nextNum);
     }
 
     /**

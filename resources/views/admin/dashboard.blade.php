@@ -852,14 +852,14 @@
 
                     <div>
                         <label for="edit_employee_no" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 font-mono">
-                            Employee ID (DEPT-0001) <span class="text-rose-500">*</span>
+                            Employee ID (DEPT-001) <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="text" 
                             id="edit_employee_no" 
                             name="employee_no" 
                             required 
-                            placeholder="e.g. HRMU-0001"
+                            placeholder="e.g. HRMU-001"
                             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white uppercase"
                         >
                     </div>
@@ -1026,14 +1026,14 @@
 
                     <div>
                         <label for="create_employee_no" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                            Employee ID (DEPT-0001) <span class="text-rose-500">*</span>
+                            Employee ID (DEPT-001) <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="text" 
                             id="create_employee_no" 
                             name="employee_no" 
                             required 
-                            placeholder="e.g. HRMU-0001"
+                            placeholder="e.g. HRMU-001"
                             value="{{ old('employee_no') }}"
                             oninput="this.value = this.value.toUpperCase()"
                             class="w-full border @error('employee_no') border-rose-500 ring-1 ring-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-sm font-mono text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white uppercase"
@@ -1649,7 +1649,7 @@
         }
         const empInput = document.getElementById(inputId);
         if (empInput) {
-            empInput.placeholder = `e.g. ${prefix}-0001`;
+            empInput.placeholder = `e.g. ${prefix}-001`;
             if (!empInput.value || /^[A-Z]+-?$/i.test(empInput.value.trim()) || /^\d+$/.test(empInput.value.trim())) {
                 empInput.value = `${prefix}-`;
                 empInput.focus();
