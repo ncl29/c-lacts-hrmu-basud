@@ -86,8 +86,8 @@ class DocumentRoutingController extends Controller
         if (self::isMayorOffice($office)) {
             return [
                 'RECEIVED' => 'Received — Physical document arrived at Office of the Municipal Mayor',
-                'APPROVED_PHYSICAL' => 'Approved — Signed & approved by Municipal Mayor (Physical Wet Signature)',
-                'DISAPPROVED_PHYSICAL' => 'Disapproved — Signed & disapproved by Municipal Mayor',
+                'APPROVED_PHYSICAL' => 'Approved — Signed & approved by Municipal Mayor (Box 7.C)',
+                'DISAPPROVED_PHYSICAL' => 'Disapproved — Signed & disapproved by Municipal Mayor (Box 7.C)',
                 'DISPATCHED' => 'Dispatched / Forwarded — Return acted form to HRMU',
             ];
         }
@@ -104,8 +104,8 @@ class DocumentRoutingController extends Controller
         // Standard Department Offices (e.g. MPDO, MEO, MHO, MSWDO, MAO, GSO, MTO, etc.)
         return [
             'RECEIVED' => "Received — Document physically arrived at {$office->office_name}",
-            'RECOMMENDED' => 'Recommended — Signed & endorsed for Approval by Department Head (Section 7.B)',
-            'RECOMMENDED_DISAPPROVAL' => 'Recommended for Disapproval — Signed with reason by Department Head (Section 7.B)',
+            'RECOMMENDED' => 'Recommended for Approval — Department Head Endorsement (Box 7.B)',
+            'RECOMMENDED_DISAPPROVAL' => 'Recommended for Disapproval — Department Head Endorsement (Box 7.B)',
             'DISPATCHED' => 'Dispatched / Forwarded — Transmit physical form to HRMU',
         ];
     }
@@ -257,48 +257,56 @@ class DocumentRoutingController extends Controller
         $suggested = $this->determineSuggestedAction($application, $currentOffice, $actingUser);
         $allowedActions = $this->getAllowedActionsForOffice($currentOffice);
 
-        // Filter allowed actions based on current phase to prevent out-of-order or duplicate actions:
-        // E.g., if at Mayor's Office and Mayor already signed (hasMayorActed), only DISPATCHED should be allowed!
-        if ($isMayor && $hasMayorActed) {
-            $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
-        }
-
-        // If at Dept Head office and already recommended, only DISPATCHED should be allowed!
-        if (!$isMayor && !$isHrmu && $logsAtStation->contains(fn($l) => in_array($l->action, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL']))) {
-            $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
-        }
-
-        // If at HRMU: scope dropdown strictly to the valid action(s) for the current step
-        if ($isHrmu) {
-            $hasBeenRecommended = $allLogs->contains(fn($l) => in_array($l->action, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL']));
-            $isApplicantFromHrmu = ($application->employee && $application->employee->office_id == $currentOffice->office_id);
-
-            if ($hasMayorActed || ($suggested['action'] ?? null) === 'RECEIVED') {
-                // Returning from Mayor for archiving, or newly arrived at HRMU -> must mark RECEIVED first
-                $allowedActions = array_intersect_key($allowedActions, ['RECEIVED' => true]);
-            } elseif ($isApplicantFromHrmu && !$hasBeenRecommended) {
-                // HRMU applicant not yet recommended by HR Head -> allow Box 7.B recommendation or dispatch
-                $allowedActions = array_intersect_key($allowedActions, [
-                    'RECOMMENDED' => true,
-                    'RECOMMENDED_DISAPPROVAL' => true,
-                    'DISPATCHED' => true,
-                ]);
-            } else {
-                // Non-HRMU applicant (already recommended by their Dept Head) or already recommended -> only DISPATCHED to Mayor
-                $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
-            }
-        }
-
-        // Non-Negotiable CSC Rule XVI Guardrail:
-        // A Department Head (or applicant) cannot recommend or approve their own leave application!
+        // Non-Negotiable CSC Rule XVI Guardrail checks:
         $isApplicantDeptHead = $application->employee && $application->employee->isDepartmentHead();
         $isOwnApplication = false;
         if ($actingUser && $actingUser->employee) {
             $isOwnApplication = ((int) $application->employee_id === (int) $actingUser->employee->employee_id);
         }
+        $hasBeenRecommended = $allLogs->contains(fn($l) => in_array($l->action, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL']));
 
-        // 1) If the applicant is a Department Head at their department office, or if the current user is the applicant:
-        // Strictly remove RECOMMENDED and RECOMMENDED_DISAPPROVAL from allowed actions!
+        // Scope allowed actions strictly to the valid action(s) for the current station & step
+        if ($isMayor) {
+            if ($hasMayorActed) {
+                $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
+            } elseif (($suggested['action'] ?? null) === 'RECEIVED') {
+                $allowedActions = array_intersect_key($allowedActions, ['RECEIVED' => true]);
+            } else {
+                $allowedActions = array_intersect_key($allowedActions, [
+                    'APPROVED_PHYSICAL' => true,
+                    'DISAPPROVED_PHYSICAL' => true,
+                ]);
+            }
+        } elseif ($isHrmu) {
+            $isApplicantFromHrmu = ($application->employee && $application->employee->office_id == $currentOffice->office_id);
+
+            if ($hasMayorActed || ($suggested['action'] ?? null) === 'RECEIVED') {
+                $allowedActions = array_intersect_key($allowedActions, ['RECEIVED' => true]);
+            } elseif ($isApplicantFromHrmu && !$hasBeenRecommended && !$isApplicantDeptHead && !$isOwnApplication) {
+                $allowedActions = array_intersect_key($allowedActions, [
+                    'RECOMMENDED' => true,
+                    'RECOMMENDED_DISAPPROVAL' => true,
+                ]);
+            } else {
+                $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
+            }
+        } else {
+            // Standard Department Office
+            if (($suggested['action'] ?? null) === 'RECEIVED') {
+                $allowedActions = array_intersect_key($allowedActions, ['RECEIVED' => true]);
+            } elseif ($logsAtStation->contains(fn($l) => in_array($l->action, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL']))) {
+                $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
+            } elseif ($isApplicantDeptHead || $isOwnApplication) {
+                $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
+            } else {
+                $allowedActions = array_intersect_key($allowedActions, [
+                    'RECOMMENDED' => true,
+                    'RECOMMENDED_DISAPPROVAL' => true,
+                ]);
+            }
+        }
+
+        // 1) Strictly remove RECOMMENDED and RECOMMENDED_DISAPPROVAL if Dept Head self-recommendation or own app
         if ((!$isMayor && !$isHrmu && $isApplicantDeptHead) || $isOwnApplication) {
             unset($allowedActions['RECOMMENDED'], $allowedActions['RECOMMENDED_DISAPPROVAL']);
         }
