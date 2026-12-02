@@ -95,9 +95,9 @@ class DocumentRoutingController extends Controller
         if (self::isHrmuOffice($office)) {
             return [
                 'RECEIVED' => 'Received — Document physically arrived at HRMU',
-                'DISPATCHED' => 'Dispatched / Forwarded — Transmitted to Office of the Municipal Mayor',
-                'RECOMMENDED' => 'Recommended — Signed & endorsed for Approval by HR Head (for HR staff)',
-                'RECOMMENDED_DISAPPROVAL' => 'Recommended for Disapproval — HR Head recommendation (for HR staff)',
+                'RECOMMENDED' => 'Recommended for Approval — HR Head Endorsement (Box 7.B)',
+                'RECOMMENDED_DISAPPROVAL' => 'Recommended for Disapproval — HR Head Endorsement (Box 7.B)',
+                'DISPATCHED' => 'Dispatched / Forwarded — Transmit to Office of the Municipal Mayor',
             ];
         }
 
@@ -266,6 +266,27 @@ class DocumentRoutingController extends Controller
         // If at Dept Head office and already recommended, only DISPATCHED should be allowed!
         if (!$isMayor && !$isHrmu && $logsAtStation->contains(fn($l) => in_array($l->action, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL']))) {
             $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
+        }
+
+        // If at HRMU: scope dropdown strictly to the valid action(s) for the current step
+        if ($isHrmu) {
+            $hasBeenRecommended = $allLogs->contains(fn($l) => in_array($l->action, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL']));
+            $isApplicantFromHrmu = ($application->employee && $application->employee->office_id == $currentOffice->office_id);
+
+            if ($hasMayorActed || ($suggested['action'] ?? null) === 'RECEIVED') {
+                // Returning from Mayor for archiving, or newly arrived at HRMU -> must mark RECEIVED first
+                $allowedActions = array_intersect_key($allowedActions, ['RECEIVED' => true]);
+            } elseif ($isApplicantFromHrmu && !$hasBeenRecommended) {
+                // HRMU applicant not yet recommended by HR Head -> allow Box 7.B recommendation or dispatch
+                $allowedActions = array_intersect_key($allowedActions, [
+                    'RECOMMENDED' => true,
+                    'RECOMMENDED_DISAPPROVAL' => true,
+                    'DISPATCHED' => true,
+                ]);
+            } else {
+                // Non-HRMU applicant (already recommended by their Dept Head) or already recommended -> only DISPATCHED to Mayor
+                $allowedActions = array_intersect_key($allowedActions, ['DISPATCHED' => true]);
+            }
         }
 
         // Non-Negotiable CSC Rule XVI Guardrail:
