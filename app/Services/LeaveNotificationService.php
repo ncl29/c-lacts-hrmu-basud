@@ -116,95 +116,84 @@ class LeaveNotificationService
             $inclusiveDates = 'N/A';
         }
 
-        // Formal, plain-English action title & explanatory summary
+        // Concise, formal action title & 1-sentence summary
         [$friendlyAction, $actionSummary] = match ($actionName) {
             'FILED' => [
                 'Application Filed',
-                "Your leave application ({$referenceCode}) has been recorded in C-LACTS. Please print your Civil Service Form No. 6, sign it, and submit the physical copy to your Department Office for endorsement.",
+                "Your leave application ({$referenceCode}) has been filed. Please print, sign, and submit CS Form No. 6 to your Department Office.",
             ],
             'RECEIVED' => [
                 "Received at {$stationName}",
-                "Your leave application ({$referenceCode}) has been physically received at {$stationName} and is now undergoing review.",
+                "Your leave application ({$referenceCode}) was received at {$stationName}.",
             ],
             'RECOMMENDED' => [
                 'Recommended for Approval',
-                "Your leave application ({$referenceCode}) has been recommended for approval by the Department Head at {$stationName}.",
+                "Your leave application ({$referenceCode}) was recommended for approval at {$stationName}.",
             ],
             'RECOMMENDED_DISAPPROVAL' => [
                 'Recommended for Disapproval',
-                "Your leave application ({$referenceCode}) has been recommended for disapproval at {$stationName}. Please see the remarks below for the stated reason.",
+                "Your leave application ({$referenceCode}) was recommended for disapproval at {$stationName}. See remarks below.",
             ],
             'DISPATCHED' => [
                 "Forwarded from {$stationName}",
-                "Your leave application ({$referenceCode}) has been forwarded from {$stationName} to the next office for further action.",
+                "Your leave application ({$referenceCode}) was forwarded from {$stationName} to the next office.",
             ],
             'CERTIFIED_SECTION_7A' => [
-                'Leave Credits Certified (Section 7.A)',
-                "Your leave credits under Section 7.A of CS Form No. 6 for application {$referenceCode} have been certified by the HRMU.",
+                'Leave Credits Certified',
+                "Your leave credits (Section 7.A) for {$referenceCode} have been certified by HRMU.",
             ],
             'ATTACHMENT_VERIFIED' => [
-                'Supporting Document Verified',
-                "The supporting document(s) submitted for your leave application ({$referenceCode}) have been verified by the HRMU.",
+                'Attachment Verified',
+                "Your supporting document for {$referenceCode} has been verified by HRMU.",
             ],
             'ATTACHMENT_REJECTED' => [
-                'Supporting Document Returned / Rejected',
-                "A supporting document for your leave application ({$referenceCode}) was not accepted by the HRMU. Please review the remarks below and coordinate with HRMU.",
+                'Attachment Rejected',
+                "Your supporting document for {$referenceCode} was not accepted. Please check remarks and coordinate with HRMU.",
             ],
             'ATTACHMENT_PENDING' => [
-                'Supporting Document Under Review',
-                "The verification status of a supporting document for your leave application ({$referenceCode}) has been set back to pending review.",
+                'Attachment Under Review',
+                "Your supporting document for {$referenceCode} is under review by HRMU.",
             ],
             'APPROVED_PHYSICAL' => [
-                'Approved by the Municipal Mayor',
-                "We are pleased to inform you that your leave application ({$referenceCode}) has been officially APPROVED by the Municipal Mayor. Your leave balance has been updated accordingly.",
+                'Approved by the Mayor',
+                "Your leave application ({$referenceCode}) has been APPROVED by the Municipal Mayor.",
             ],
             'DISAPPROVED_PHYSICAL' => [
-                'Disapproved by the Municipal Mayor',
-                "Please be informed that your leave application ({$referenceCode}) has been DISAPPROVED by the Municipal Mayor. Kindly review the remarks below for details.",
+                'Disapproved by the Mayor',
+                "Your leave application ({$referenceCode}) has been DISAPPROVED by the Municipal Mayor. See remarks below.",
             ],
             'CANCELLED' => [
                 'Application Cancelled',
-                "Your leave application ({$referenceCode}) has been cancelled within the 7-working-day cancellation period. Any deducted leave credits have been restored to your record.",
+                "Your leave application ({$referenceCode}) has been cancelled and any deducted credits were restored.",
             ],
             'RECALLED' => [
                 'Approved Leave Recalled',
-                "Please be advised that your previously approved leave application ({$referenceCode}) has been RECALLED due to unforeseen circumstances or exigency of service. Any deducted leave credits have been restored to your record.",
+                "Your approved leave ({$referenceCode}) was recalled due to unforeseen circumstances. Deducted credits were restored.",
             ],
             default => [
                 ucwords(strtolower(str_replace('_', ' ', $actionName))),
-                "There is a new status update on your leave application ({$referenceCode}).",
+                "Status update for your leave application ({$referenceCode}).",
             ],
         };
 
         $subject = "[C-LACTS | {$referenceCode}] {$friendlyAction}";
 
-        $messageBody = "REPUBLIC OF THE PHILIPPINES\n" .
-            "MUNICIPALITY OF BASUD, CAMARINES NORTE\n" .
-            "Human Resource Management Unit (HRMU)\n" .
-            "============================================================\n\n" .
+        $messageBody = "HRMU - Municipality of Basud (C-LACTS)\n\n" .
             "Dear {$recipientName},\n\n" .
             "{$actionSummary}\n\n" .
-            "APPLICATION SUMMARY\n" .
-            "  Reference No.    : {$referenceCode}\n" .
-            "  Leave Type       : {$leaveType}\n" .
-            "  Duration         : {$daysRequested} working day(s)\n" .
-            "  Inclusive Dates  : {$inclusiveDates}\n\n" .
-            "STATUS UPDATE\n" .
-            "  Action Taken     : {$friendlyAction}\n" .
-            "  Office           : {$stationName}\n" .
-            "  Current Status   : {$currentStatus}\n" .
-            "  Date & Time      : {$formattedDate}\n";
+            "Reference No. : {$referenceCode}\n" .
+            "Leave Type    : {$leaveType} ({$daysRequested} day(s))\n" .
+            "Dates         : {$inclusiveDates}\n" .
+            "Status        : {$currentStatus}\n" .
+            "Office / Time : {$stationName} ({$formattedDate})\n";
 
         if (!empty($remarks)) {
-            $messageBody .= "  Remarks / Reason : {$remarks}\n";
+            $messageBody .= "Remarks       : {$remarks}\n";
         }
 
-        $messageBody .= "\n============================================================\n" .
-            "You may log in to the C-LACTS portal at any time to view your routing timeline, print CS Form No. 6, or check your leave balances.\n\n" .
+        $messageBody .= "\nLog in to C-LACTS to view your timeline or print CS Form No. 6.\n\n" .
             "Respectfully,\n" .
-            "Human Resource Management Unit (HRMU)\n" .
-            "Local Government Unit of Basud, Camarines Norte\n\n" .
-            "(This is an automated system notification. Please do not reply to this email.)\n";
+            "HRMU Basud (Automated Notice — Do Not Reply)\n";
 
         try {
             self::deliverEmail($recipientEmail, $recipientName, $subject, $messageBody);
@@ -319,33 +308,17 @@ class LeaveNotificationService
             $whenText = "begins in {$daysUntilStart} days on " . $dateFrom->format('F d, Y');
         }
 
-        $messageBody = "REPUBLIC OF THE PHILIPPINES\n" .
-            "MUNICIPALITY OF BASUD, CAMARINES NORTE\n" .
-            "Human Resource Management Unit (HRMU)\n" .
-            "============================================================\n\n" .
+        $messageBody = "HRMU - Municipality of Basud (C-LACTS)\n\n" .
             "Dear {$recipientName},\n\n" .
-            "This is an official reminder regarding your upcoming Civil Service leave application.\n\n";
-
-        if (!empty($headlineAlert)) {
-            $messageBody .= $headlineAlert;
-        }
-
-        $messageBody .= "APPLICATION & SCHEDULE DETAILS\n" .
-            "  Reference No.    : {$referenceCode}\n" .
-            "  Leave Type       : {$leaveType}\n" .
-            "  Duration         : {$daysRequested} working day(s)\n" .
-            "  Inclusive Dates  : {$inclusiveDates}\n" .
-            "  Schedule         : Your leave {$whenText}.\n" .
-            "  Current Status   : {$application->status}\n\n";
+            "Reminder: Your leave ({$referenceCode}) {$whenText}.\n\n" .
+            "Leave Type : {$leaveType} ({$daysRequested} day(s))\n" .
+            "Dates      : {$inclusiveDates}\n" .
+            "Status     : {$application->status}\n";
 
         if ($canCancel) {
-            $messageBody .= "CANCELLATION WINDOW (7 WORKING DAYS)\n" .
-                "  You may still cancel this application before {$formattedCancelDeadline} ({$workdaysLeft} working day(s) remaining).\n" .
-                "  To cancel, log in to your C-LACTS Employee Self-Service dashboard and select 'Cancel'. Any deducted credits will be restored automatically.\n\n";
+            $messageBody .= "Cancel By  : {$formattedCancelDeadline} ({$workdaysLeft} working day(s) left)\n\n";
         } else {
-            $messageBody .= "CANCELLATION POLICY NOTICE\n" .
-                "  The 7-working-day cancellation window for this application expired on {$formattedCancelDeadline}.\n" .
-                "  For changes after this deadline, please coordinate with your Department Head or the HRMU.\n\n";
+            $messageBody .= "Note       : 7-working-day cancellation window ended on {$formattedCancelDeadline}.\n\n";
         }
 
         $messageBody .= "--------------------------------------------------------------------\n" .
