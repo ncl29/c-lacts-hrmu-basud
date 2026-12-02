@@ -661,6 +661,11 @@ class DocumentRoutingController extends Controller
                 'is_mayor_office' => self::isMayorOffice($currentOffice),
                 'is_hrmu_office' => self::isHrmuOffice($currentOffice),
                 'has_reached_hrmu' => $application->hasReachedHrmu(),
+                'is_monetization' => in_array($application->details_type, ['monetization', 'monetization_special'], true)
+                    || (($application->leaveType?->code ?? '') === 'MONETIZATION'),
+                'default_monetization_source' => ((float) ($application->certified_sl_less ?? 0) > 0 && (float) ($application->certified_vl_less ?? 0) == 0.0)
+                    ? 'SL'
+                    : (((float) ($application->certified_vl_earned ?? 0) >= (float) $application->days_requested || (float) ($application->certified_vl_earned ?? 0) == 0.0) ? 'VL' : 'SL'),
                 'can_recall' => $application->status === 'Approved'
                     && (!$application->date_to || Carbon::parse($application->date_to)->gte(Carbon::today()))
                     && $actingUser
@@ -757,6 +762,7 @@ class DocumentRoutingController extends Controller
             'office_id' => ['nullable', 'integer', 'exists:offices,office_id'],
             'user_id' => ['nullable', 'integer', 'exists:users,user_id'],
             'remarks' => ['nullable', 'string', 'max:1000'],
+            'monetization_credit_source' => ['nullable', 'string', 'in:VL,SL'],
         ]);
 
         if (in_array(strtoupper(trim($validated['action'])), ['RECOMMENDED_DISAPPROVAL', 'DISAPPROVED_PHYSICAL'], true)
@@ -939,8 +945,16 @@ class DocumentRoutingController extends Controller
                         ->where('year', $year)
                         ->value('balance') ?? 0.000);
 
+                    $isMonetization = in_array($application->details_type, ['monetization', 'monetization_special'], true)
+                        || (($application->leaveType->code ?? '') === 'MONETIZATION');
                     $isVl = in_array($application->leaveType->code, ['VL', 'FL']);
                     $isSl = ($application->leaveType->code === 'SL');
+                    if ($isMonetization) {
+                        $chosenSource = $validated['monetization_credit_source']
+                            ?? ($vlEarned >= (float) $application->days_requested ? 'VL' : 'SL');
+                        $isVl = ($chosenSource === 'VL');
+                        $isSl = ($chosenSource === 'SL');
+                    }
                     $vlLess = $isVl ? (float)$application->days_requested : 0.000;
                     $slLess = $isSl ? (float)$application->days_requested : 0.000;
 
@@ -1269,12 +1283,27 @@ class DocumentRoutingController extends Controller
         // Leave Record Card only. No credit balance or ledger deduction is posted.
         $isLwop = $service->isLeaveWithoutPay($application);
 
+        $isMonetization = in_array($application->details_type, ['monetization', 'monetization_special'], true)
+            || ($leaveTypeCode === 'MONETIZATION');
+
+        // Determine target LeaveType for balance deduction:
+        // For Monetization, use HR-selected VL (default) or SL if VL was insufficient / HR selected SL
+        $targetLeaveTypeId = $application->leave_type_id;
+        if ($isMonetization) {
+            $useSl = ((float) ($application->certified_sl_less ?? 0) > 0 && (float) ($application->certified_vl_less ?? 0) == 0.0);
+            $preferredCode = $useSl ? 'SL' : 'VL';
+            $preferredType = LeaveType::where('code', $preferredCode)->first();
+            if ($preferredType) {
+                $targetLeaveTypeId = $preferredType->leave_type_id;
+            }
+        }
+
         if (!$isLwop) {
         // 1. Retrieve & update specific leave balance (VL, SL, FL, etc.)
         $balance = LeaveBalance::lockForUpdate()->firstOrCreate(
             [
                 'employee_id' => $application->employee_id,
-                'leave_type_id' => $application->leave_type_id,
+                'leave_type_id' => $targetLeaveTypeId,
                 'year' => $year,
             ],
             [
@@ -1421,6 +1450,7 @@ class DocumentRoutingController extends Controller
             'as_of_date' => ['nullable', 'date'],
             'vl_earned' => ['nullable', 'numeric', 'min:0'],
             'sl_earned' => ['nullable', 'numeric', 'min:0'],
+            'monetization_credit_source' => ['nullable', 'string', 'in:VL,SL'],
             'remarks' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -1438,8 +1468,17 @@ class DocumentRoutingController extends Controller
         $vlEarned = isset($validated['vl_earned']) ? (float)$validated['vl_earned'] : $defaultVl;
         $slEarned = isset($validated['sl_earned']) ? (float)$validated['sl_earned'] : $defaultSl;
 
+        $isMonetization = in_array($application->details_type, ['monetization', 'monetization_special'], true)
+            || (($application->leaveType->code ?? '') === 'MONETIZATION');
         $isVl = in_array($application->leaveType->code, ['VL', 'FL']);
         $isSl = ($application->leaveType->code === 'SL');
+
+        if ($isMonetization) {
+            $chosenSource = $validated['monetization_credit_source']
+                ?? ($vlEarned >= (float) $application->days_requested ? 'VL' : 'SL');
+            $isVl = ($chosenSource === 'VL');
+            $isSl = ($chosenSource === 'SL');
+        }
 
         $vlLess = $isVl ? (float)$application->days_requested : 0.000;
         $slLess = $isSl ? (float)$application->days_requested : 0.000;

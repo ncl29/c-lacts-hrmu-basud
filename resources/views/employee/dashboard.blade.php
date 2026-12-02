@@ -604,11 +604,11 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full {{ $monetizationInfo['regular']['is_eligible'] ? 'bg-amber-500' : 'bg-slate-300' }}"></span>
-                                <span class="text-xs font-bold text-slate-900">Regular Monetization (10 to 30 Days)</span>
+                                <span class="text-xs font-bold text-slate-900">Regular Monetization (10 Days)</span>
                             </div>
                             @if($monetizationInfo['regular']['is_eligible'])
                                 <span class="text-[10px] font-mono font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">
-                                    Up to {{ number_format($monetizationInfo['regular']['max_days'], 0) }} days
+                                    10 days (Auto)
                                 </span>
                             @else
                                 <span class="text-[10px] font-mono text-slate-500">Min. 15.000 VL Req.</span>
@@ -616,34 +616,34 @@
                         </div>
                         <p class="text-[11px] text-slate-500 mt-1 leading-relaxed pl-4">
                             @if($monetizationInfo['regular']['is_eligible'])
-                                Convert between 10 and 30 Vacation Leave days while retaining a mandatory 5-day VL buffer. Requires standard letter request.
+                                Automatically allocates 10 Vacation Leave days while retaining a mandatory 5-day VL buffer. Requires Letter of Request to the Mayor.
                             @else
                                 Requires holding at least 15.000 VL days. You currently hold <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_vl'], 3) }}</strong> VL days (need {{ number_format($monetizationInfo['regular']['remaining_needed'], 3) }} more).
                             @endif
                         </p>
                     </div>
 
-                    <!-- Sub-Option B: Special Monetization (50% or more) -->
+                    <!-- Sub-Option B: Special Monetization (More than 10 days) -->
                     <div class="p-3 rounded-xl border bg-white transition {{ $monetizationInfo['special']['is_eligible'] ? 'border-gov-200 hover:border-gov-400 hover:bg-gov-50/40 cursor-pointer shadow-2xs' : 'border-slate-200 opacity-70 hover:border-rose-300 cursor-pointer' }}"
                          onclick="chooseApplicationType('monetization_special')">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full {{ $monetizationInfo['special']['is_eligible'] ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
-                                <span class="text-xs font-bold text-slate-900">Special Monetization (50% or more of VL & SL)</span>
+                                <span class="text-xs font-bold text-slate-900">Special Monetization (More than 10 Days)</span>
                             </div>
                             @if($monetizationInfo['special']['is_eligible'])
                                 <span class="text-[10px] font-mono font-bold text-gov-800 bg-gov-100 px-2 py-0.5 rounded border border-gov-200">
-                                    {{ number_format($monetizationInfo['special']['min_days'], 0) }} – {{ number_format($monetizationInfo['special']['max_days'], 0) }} days
+                                    11 – {{ number_format($monetizationInfo['special']['max_days'], 0) }} days
                                 </span>
                             @else
-                                <span class="text-[10px] font-mono text-slate-500">Total > 30.000 Req.</span>
+                                <span class="text-[10px] font-mono text-slate-500">15 VL & 15 SL Req.</span>
                             @endif
                         </div>
                         <p class="text-[11px] text-slate-500 mt-1 leading-relaxed pl-4">
                             @if($monetizationInfo['special']['is_eligible'])
-                                Convert 50% or more of combined VL & SL credits (Total: <strong class="font-mono text-slate-800">{{ number_format($monetizationInfo['combined_total'], 3) }}</strong> days). Enforces mandatory upload of proof for medical emergencies, calamity, or educational needs.
+                                For employees entitled to more than 10 days (15 VL &amp; 15 SL = 30 credits). Requires Letter of Request &amp; supporting proof.
                             @else
-                                Combined balance must strictly exceed 30.000 days. Current total: <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['combined_total'], 3) }}</strong> days (need {{ number_format($monetizationInfo['special']['remaining_needed'], 3) }} more).
+                                Requires at least 15.000 VL and 15.000 SL credits (15/15 = 30). Current: <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_vl'], 3) }}</strong> VL, <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_sl'], 3) }}</strong> SL.
                             @endif
                         </p>
                     </div>
@@ -812,8 +812,8 @@
                 <p id="days_requested_help" class="hidden text-xs text-slate-500 mt-1"></p>
             </div>
 
-            <!-- 6.B Details of Leave Selector (Exact Match to CSC Form 6) -->
-            <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <!-- 6.B Details of Leave Selector (Exact Match to CSC Form 6; hidden when Monetization is active to avoid redundant specs) -->
+            <div id="details_of_leave_section" class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div class="flex items-center justify-between">
                     <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider">
                         6.B Details of Leave <span class="text-rose-500">*</span>
@@ -1143,8 +1143,8 @@
 
                             <div class="space-y-1 text-xs">
                                 <div class="flex items-center justify-between py-1 border-b border-slate-100">
-                                    <span class="text-slate-500">Statutory Limit:</span>
-                                    <span class="font-bold text-slate-800">10 to 30 whole days / year</span>
+                                    <span class="text-slate-500">Allocation:</span>
+                                    <span class="font-bold text-slate-800">10 whole days (Fixed)</span>
                                 </div>
                                 <div class="flex items-center justify-between py-1 border-b border-slate-100">
                                     <span class="text-slate-500">Minimum VL Required:</span>
@@ -1162,7 +1162,7 @@
                                     <span class="text-slate-700 font-semibold">Allowable Days:</span>
                                     @if($monetizationInfo['regular']['is_eligible'])
                                         <span class="font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                                            10 to {{ number_format($monetizationInfo['regular']['max_days'], 0) }} days
+                                            10 days
                                         </span>
                                     @else
                                         <span class="text-rose-600 font-medium">0 days (need {{ number_format($monetizationInfo['regular']['remaining_needed'], 3) }} more VL)</span>
@@ -1196,16 +1196,16 @@
 
                             <div class="space-y-1 text-xs">
                                 <div class="flex items-center justify-between py-1 border-b border-slate-100">
-                                    <span class="text-slate-500">Statutory Threshold:</span>
-                                    <span class="font-bold text-slate-800">50% or more of VL + SL</span>
+                                    <span class="text-slate-500">Allocation:</span>
+                                    <span class="font-bold text-slate-800">More than 10 whole days</span>
                                 </div>
                                 <div class="flex items-center justify-between py-1 border-b border-slate-100">
                                     <span class="text-slate-500">Combined Total Balance:</span>
                                     <span class="font-mono font-bold text-slate-800">{{ number_format($monetizationInfo['combined_total'], 3) }} days</span>
                                 </div>
                                 <div class="flex items-center justify-between py-1 border-b border-slate-100">
-                                    <span class="text-slate-500">Minimum Balance Required:</span>
-                                    <span class="font-mono font-bold text-slate-800">> 30.000 days</span>
+                                    <span class="text-slate-500">Required Credits (15/15):</span>
+                                    <span class="font-mono font-bold text-slate-800">15 VL &amp; 15 SL (30)</span>
                                 </div>
                                 <div class="flex items-center justify-between py-1 border-b border-slate-100">
                                     <span class="text-slate-500">Mandatory Retained Buffer:</span>
@@ -1515,12 +1515,17 @@
         const daysHelp = document.getElementById('days_requested_help');
         const commutationCheckbox = document.getElementById('commutation_requested');
 
+        const detailsSection = document.getElementById('details_of_leave_section');
+        if (detailsSection) detailsSection.classList.remove('hidden');
+
         if (datesContainer) datesContainer.classList.remove('hidden');
         if (monetizationNotice) monetizationNotice.classList.add('hidden');
         if (dateFromInput) dateFromInput.required = true;
         if (dateToInput) dateToInput.required = true;
 
         if (daysInput) {
+            daysInput.readOnly = false;
+            daysInput.classList.remove('bg-slate-100');
             daysInput.step = '0.125';
             daysInput.min = '0.500';
             daysInput.max = '120.000';
@@ -1552,7 +1557,7 @@
         } else if (subType === 'special') {
             if (!specData.is_eligible) {
                 if (typeof window.showClactsToast === 'function') {
-                    window.showClactsToast(`Special Monetization requires > 30.000 combined VL + SL days (need ${specData.remaining_needed.toFixed(3)} more).`, 'warning');
+                    window.showClactsToast(`Special Monetization requires at least 15.000 VL and 15.000 SL credits (15/15 = 30).`, 'warning');
                 }
                 return;
             }
@@ -1634,25 +1639,25 @@
         const daysHelp = document.getElementById('days_requested_help');
 
         if (subType === 'regular') {
-            const minDays = 10;
-            const maxDays = Math.min(30, Math.floor(regData.max_days || 0));
-            const defaultDays = Math.min(10, maxDays);
-
             if (daysInput) {
                 daysInput.step = '1';
-                daysInput.min = minDays;
-                daysInput.max = maxDays;
-                daysInput.value = defaultDays;
-                daysInput.placeholder = `10 to ${maxDays}`;
+                daysInput.min = 10;
+                daysInput.max = 10;
+                daysInput.value = 10;
+                daysInput.readOnly = true;
+                daysInput.classList.add('bg-slate-100');
+                daysInput.placeholder = '10';
             }
             if (daysHelp) {
-                daysHelp.innerHTML = `<span class="text-amber-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Enter <strong>whole days only</strong> (e.g. 10, 15, 20) between <strong>${minDays}</strong> and <strong>${maxDays}</strong> days. Capped at 30 days while retaining your mandatory 5.000-day Vacation Leave buffer.</span></span>`;
+                daysHelp.innerHTML = `<span class="text-amber-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Regular Monetization: Fixed <strong>10 whole days</strong> allocation (retains your mandatory 5.000-day VL buffer).</span></span>`;
                 daysHelp.className = 'text-xs mt-1 block';
             }
         } else {
-            const minDays = Math.ceil(specData.min_days || (monetizationData.combined_total * 0.5));
-            const maxDays = Math.floor(specData.max_days || (monetizationData.combined_total - 5.0));
+            const minDays = 11;
+            const maxDays = Math.max(minDays, Math.floor(specData.max_days || (monetizationData.combined_total - 5.0)));
             if (daysInput) {
+                daysInput.readOnly = false;
+                daysInput.classList.remove('bg-slate-100');
                 daysInput.step = '1';
                 daysInput.min = minDays;
                 daysInput.max = maxDays;
@@ -1660,7 +1665,7 @@
                 daysInput.placeholder = `${minDays} to ${maxDays}`;
             }
             if (daysHelp) {
-                daysHelp.innerHTML = `<span class="text-gov-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Special Monetization: Enter <strong>whole days only</strong> between <strong>${minDays}</strong> days (min 50% of ${monetizationData.combined_total.toFixed(3)} credits) and <strong>${maxDays}</strong> days (retaining mandatory 5.000 buffer).</span></span>`;
+                daysHelp.innerHTML = `<span class="text-gov-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Special Monetization: Enter <strong>more than 10 whole days</strong> (<strong>${minDays}</strong> to <strong>${maxDays}</strong> days, requiring 15 VL &amp; 15 SL = 30 credits and 5.000-day buffer).</span></span>`;
                 daysHelp.className = 'text-xs mt-1 block';
             }
         }
@@ -1906,7 +1911,9 @@
         }
 
         // Handle Monetization vs Standard Leave field visibility and limits
+        const detailsSection = document.getElementById('details_of_leave_section');
         if (type === 'monetization' || type === 'monetization_special') {
+            if (detailsSection) detailsSection.classList.add('hidden');
             const commutationCheckbox = document.getElementById('commutation_requested');
             if (commutationCheckbox) commutationCheckbox.checked = true;
 
@@ -1922,22 +1929,37 @@
             }
 
             if (type === 'monetization') {
-                const regData = monetizationData.regular || {};
-                const minDays = 10;
-                const maxDays = Math.min(30, Math.floor(regData.max_days || 0));
                 if (daysInput) {
                     daysInput.step = '1';
-                    daysInput.min = minDays;
-                    daysInput.max = maxDays;
-                    if (!daysInput.value || parseFloat(daysInput.value) < minDays || parseFloat(daysInput.value) > maxDays) {
-                        daysInput.value = Math.min(10, maxDays);
-                    }
+                    daysInput.min = 10;
+                    daysInput.max = 10;
+                    daysInput.value = 10;
+                    daysInput.readOnly = true;
+                    daysInput.classList.add('bg-slate-100');
                 }
                 if (daysHelp) {
-                    daysHelp.innerHTML = `<span class="text-amber-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Enter <strong>whole days only</strong> (e.g. 10, 15, 20) between <strong>${minDays}</strong> and <strong>${maxDays}</strong> days. Capped at 30 days while retaining your mandatory 5.000-day Vacation Leave buffer.</span></span>`;
+                    daysHelp.innerHTML = `<span class="text-amber-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Regular Monetization: Fixed <strong>10 whole days</strong> allocation (retains your mandatory 5.000-day VL buffer).</span></span>`;
                     daysHelp.className = 'text-xs mt-1 block';
                 }
             } else {
+                const specData = monetizationData.special || {};
+                const minDays = 11;
+                const maxDays = Math.max(minDays, Math.floor(specData.max_days || (monetizationData.combined_total - 5.0)));
+                if (daysInput) {
+                    daysInput.readOnly = false;
+                    daysInput.classList.remove('bg-slate-100');
+                    daysInput.step = '1';
+                    daysInput.min = minDays;
+                    daysInput.max = maxDays;
+                    if (!daysInput.value || parseFloat(daysInput.value) < minDays) {
+                        daysInput.value = minDays;
+                    }
+                }
+                if (daysHelp) {
+                    daysHelp.innerHTML = `<span class="text-gov-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Special Monetization: Enter <strong>more than 10 whole days</strong> (<strong>${minDays}</strong> to <strong>${maxDays}</strong> days, requiring 15 VL &amp; 15 SL = 30 credits).</span></span>`;
+                    daysHelp.className = 'text-xs mt-1 block';
+                }
+            }
                 const specData = monetizationData.special || {};
                 const minDays = Math.ceil(specData.min_days || (monetizationData.combined_total * 0.5));
                 const maxDays = Math.floor(specData.max_days || (monetizationData.combined_total - 5.0));
@@ -1955,7 +1977,10 @@
                 }
             }
         } else {
-            if (datesContainer) datesContainer.classList.remove('hidden');
+            const detailsSection = document.getElementById('details_of_leave_section');
+        if (detailsSection) detailsSection.classList.remove('hidden');
+
+        if (datesContainer) datesContainer.classList.remove('hidden');
             if (monetizationNotice) monetizationNotice.classList.add('hidden');
             if (dateFromInput) dateFromInput.required = true;
             if (dateToInput) dateToInput.required = true;

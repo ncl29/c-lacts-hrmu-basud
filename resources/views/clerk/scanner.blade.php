@@ -261,6 +261,20 @@
                 <div id="routingCompletedCard" class="hidden"></div>
 
                 <div id="actionInputsContainer" class="space-y-4">
+                    <!-- HRMU Monetization Credit Deduction Source (VL default, or SL if VL insufficient) -->
+                    <div id="monetizationCreditSourceBox" class="hidden p-3.5 bg-amber-50 border border-amber-300 rounded-xl space-y-2">
+                        <label for="monetization_credit_source" class="block text-xs font-bold text-amber-950 uppercase tracking-wider">
+                            Monetization Credit Deduction Source (HRMU)
+                        </label>
+                        <select id="monetization_credit_source" class="w-full border border-amber-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="VL">Vacation Leave (VL) — Default</option>
+                            <option value="SL">Sick Leave (SL) — Use when VL credits are insufficient</option>
+                        </select>
+                        <p class="text-[11px] text-amber-900">
+                            VL is selected by default; select SL if the employee no longer has sufficient VL credits.
+                        </p>
+                    </div>
+
                     <!-- 2. Action Dropdown Selection (Office-Based Governance) -->
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -1027,6 +1041,17 @@
                     }
                 }
             }
+            // Show HR Monetization Credit Selection (VL / SL) only at HRMU for monetization apps
+            const monBox = document.getElementById('monetizationCreditSourceBox');
+            const monSelect = document.getElementById('monetization_credit_source');
+            if (monBox && monSelect) {
+                if (app.is_hrmu_office && app.is_monetization) {
+                    monBox.classList.remove('hidden');
+                    monSelect.value = app.default_monetization_source || 'VL';
+                } else {
+                    monBox.classList.add('hidden');
+                }
+            }
             syncDisapprovalRemarksRequirement();
         }
     }
@@ -1169,6 +1194,7 @@
                     user_id: clerkUserId,
                     method: 'QR_SCAN',
                     remarks: remarks,
+                    monetization_credit_source: document.getElementById('monetization_credit_source')?.value || 'VL',
                 }),
                 signal: controller.signal,
             });
@@ -1287,6 +1313,7 @@
                 body: JSON.stringify({
                     office_id: officeId,
                     user_id: clerkUserId,
+                    monetization_credit_source: document.getElementById('monetization_credit_source')?.value || 'VL',
                 }),
             });
 

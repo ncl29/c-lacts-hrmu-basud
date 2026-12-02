@@ -172,26 +172,22 @@ class EmployeeDashboardController extends Controller
         $totalCombinedBalance = round($currentVlBalance + $currentSlBalance, 3);
 
         // CSC Rule 1: Regular Monetization
-        // - Employee must hold at least 15.000 VL days.
-        // - Allowable days: between 10 and 30 whole days.
-        // - Must retain a mandatory 5-day VL buffer (Max = Current VL - 5.000, capped at 30, whole days).
+        // - Employee must hold at least 15.000 VL days (retains 5.000 VL buffer).
+        // - Fixed 10-day allocation automatically provided for regular monetization.
         $isRegularEligible = ($currentVlBalance >= 15.000);
         $regularRemainingNeeded = max(0.000, round(15.000 - $currentVlBalance, 3));
-        $regularMaxDays = $isRegularEligible
-            ? (int) min(30, max(0, floor($currentVlBalance - 5.000)))
-            : 0;
+        $regularMaxDays = $isRegularEligible ? 10 : 0;
         $regularMinDays = 10;
 
-        // CSC Rule 2: Special Monetization (50% or more of combined VL and SL)
-        // - Combined balance (VL + SL) must strictly exceed 30.000 days.
-        // - Rounds allowable conversion limits to whole numbers:
-        //   Setting the minimum at ceil of 50% (e.g. Math.ceil of 50% of 87.875 = 44 days).
-        //   Setting the maximum at floor after retaining the mandatory 5.000-day buffer (e.g. Math.floor after 5.000 buffer = 82 days).
-        // - Enforces mandatory justification and uploads for medical, calamity, or educational proof.
-        $isSpecialEligible = ($totalCombinedBalance > 30.000);
-        $specialRemainingNeeded = max(0.000, round(30.001 - $totalCombinedBalance, 3));
-        $specialMinDays = $isSpecialEligible ? (int) ceil($totalCombinedBalance * 0.50) : 0;
-        $specialMaxDays = $isSpecialEligible ? (int) max(0, floor($totalCombinedBalance - 5.000)) : 0;
+        // CSC Rule 2: Special Monetization (More than 10 days)
+        // - Requires 15 VL and 15 SL credits (15/15 = 30 combined credits).
+        // - Allowable days: more than 10 whole days (11 up to floor(combined - 5.000 buffer)).
+        $isSpecialEligible = ($currentVlBalance >= 15.000 && $currentSlBalance >= 15.000);
+        $vlShort = max(0.000, round(15.000 - $currentVlBalance, 3));
+        $slShort = max(0.000, round(15.000 - $currentSlBalance, 3));
+        $specialRemainingNeeded = round($vlShort + $slShort, 3);
+        $specialMinDays = $isSpecialEligible ? 11 : 0;
+        $specialMaxDays = $isSpecialEligible ? (int) max(11, floor($totalCombinedBalance - 5.000)) : 0;
 
         $monetizationInfo = [
             'current_vl' => $currentVlBalance,
@@ -203,7 +199,7 @@ class EmployeeDashboardController extends Controller
             'remaining_needed' => $regularRemainingNeeded,
             'max_monetizable' => max($regularMaxDays, $specialMaxDays),
 
-            // Regular Monetization Details
+            // Regular Monetization Details (Fixed 10 days)
             'regular' => [
                 'is_eligible' => $isRegularEligible,
                 'min_vl_required' => 15.000,
@@ -213,10 +209,14 @@ class EmployeeDashboardController extends Controller
                 'retained_vl_buffer' => 5.000,
             ],
 
-            // Special Monetization Details
+            // Special Monetization Details (15 VL + 15 SL = 30; > 10 days)
             'special' => [
                 'is_eligible' => $isSpecialEligible,
+                'min_vl_required' => 15.000,
+                'min_sl_required' => 15.000,
                 'min_total_required' => 30.000,
+                'vl_needed' => $vlShort,
+                'sl_needed' => $slShort,
                 'remaining_needed' => $specialRemainingNeeded,
                 'min_days' => $specialMinDays,
                 'max_days' => $specialMaxDays,
@@ -371,48 +371,33 @@ class EmployeeDashboardController extends Controller
                         ->withInput()
                         ->with('error', "Monetization Ineligible: Regular monetization requires holding at least 15.000 Vacation Leave (VL) days pursuant to CSC Omnibus Rules (Rule XVI, Sec. 22). You currently hold {$currentVl} VL days (need {$needed} more).");
                 }
-                // 2. Whole days only (e.g. 10, 15, 20)
-                if (floor($daysReq) != $daysReq) {
+                // 2. Fixed 10-day allocation for Regular Monetization
+                if ((int) $daysReq !== 10 || floor($daysReq) != $daysReq) {
                     return redirect()->back()
                         ->withInput()
-                        ->with('error', "Monetization Limit: Regular monetization requires entering whole working days only (e.g. 10, 15, 20 days). Fractional days are not permitted.");
-                }
-                // 3. Between 10.000 and 30.000 days
-                if ($daysReq < 10.000 || $daysReq > 30.000) {
-                    return redirect()->back()
-                        ->withInput()
-                        ->with('error', "Monetization Limit: Regular monetization must be between 10 and 30 whole days pursuant to CSC rules.");
-                }
-                // 4. Mandatory 5-day VL buffer
-                $maxAllowable = round($currentVl - 5.000, 3);
-                if ($daysReq > $maxAllowable) {
-                    return redirect()->back()
-                        ->withInput()
-                        ->with('error', "Monetization Limit: You must retain a mandatory 5-day Vacation Leave buffer. Maximum allowable monetization for your balance is " . number_format(min(30.000, floor($maxAllowable)), 0) . " whole days.");
+                        ->with('error', "Monetization Limit: Regular monetization provides a fixed 10-day allocation. For more than 10 days, please file a Special Monetization request.");
                 }
             } elseif ($detailsType === 'monetization_special') {
-                // Special Monetization Rules (50% or more):
-                // 1. Combined VL + SL must strictly exceed 30.000 days
-                if ($combinedTotal <= 30.000) {
+                // Special Monetization Rules (> 10 days; requires 15 VL + 15 SL = 30 credits):
+                if ($currentVl < 15.000 || $currentSl < 15.000) {
                     return redirect()->back()
                         ->withInput()
-                        ->with('error', "Special Monetization Ineligible: Special monetization of 50% or more requires a combined VL and SL balance strictly exceeding 30.000 days pursuant to CSC Omnibus Rules (Rule XVI, Sec. 23). Current total: {$combinedTotal} days.");
+                        ->with('error', "Special Monetization Ineligible: Requires at least 15.000 VL and 15.000 SL credits (15/15 = 30). Current balance: {$currentVl} VL, {$currentSl} SL.");
                 }
-                // 2. Whole days only (e.g. 44, 45, 82)
+                // Whole days only
                 if (floor($daysReq) != $daysReq) {
                     return redirect()->back()
                         ->withInput()
-                        ->with('error', "Monetization Limit: Special monetization requires entering whole working days only pursuant to CSC rules and standard government payroll accounting. Fractional days are not permitted.");
+                        ->with('error', "Monetization Limit: Special monetization requires entering whole working days only. Fractional days are not permitted.");
                 }
-                // 3. 50% or more of combined accumulated credits (rounded up to whole number)
-                $minSpecial = (int) ceil($combinedTotal * 0.50);
-                $maxSpecial = (int) max(0, floor($combinedTotal - 5.000));
-                if ($daysReq < $minSpecial) {
+                // Must be more than 10 days (> 10, i.e., at least 11)
+                if ($daysReq <= 10.000) {
                     return redirect()->back()
                         ->withInput()
-                        ->with('error', "Special Monetization Limit: Special monetization requires availing at least 50% of your total combined leave credits ({$minSpecial} whole days).");
+                        ->with('error', "Special Monetization Limit: Special monetization is for requests of more than 10 days (minimum 11 whole days). Use Regular Monetization for 10 days.");
                 }
-                // 4. Mandatory 5-day buffer retention (rounded down to whole number)
+                // Mandatory 5-day buffer retention
+                $maxSpecial = (int) max(0, floor($combinedTotal - 5.000));
                 if ($daysReq > $maxSpecial) {
                     return redirect()->back()
                         ->withInput()

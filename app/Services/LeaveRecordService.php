@@ -1145,8 +1145,12 @@ class LeaveRecordService
             $days = (float) $application->days_requested;
             $formattedDays = self::formatExact((string)$days);
 
-            $isVl = in_array($leaveTypeCode, ['VL', 'FL']);
-            $isSl = ($leaveTypeCode === 'SL');
+            $isMonetization = ($leaveTypeCode === 'MONETIZATION')
+                || in_array($application->details_type, ['monetization', 'monetization_special'], true);
+            $monetizeSl = $isMonetization && ((float) ($application->certified_sl_less ?? 0) > 0 && (float) ($application->certified_vl_less ?? 0) == 0.0);
+
+            $isVl = $isMonetization ? !$monetizeSl : in_array($leaveTypeCode, ['VL', 'FL']);
+            $isSl = $isMonetization ? $monetizeSl : ($leaveTypeCode === 'SL');
             $isNonDeductible = in_array($leaveTypeCode, ['SPL', 'WL', 'ML', 'PL', 'SOLO', 'STUDY', 'VAWC', 'REHAB', 'SLBW', 'CALAMITY', 'ADOPT']);
 
             // Insufficient VL/SL credits: record as Absence/Undertime Without Pay (no deduction)
@@ -1256,21 +1260,19 @@ class LeaveRecordService
             || str_contains(strtolower($application->details_of_leave ?? ''), 'monetiz');
 
         if ($isMonetization) {
-            if ($application->details_type === 'monetization_special' || str_contains(strtolower($application->details_of_leave ?? ''), 'special')) {
-                // Special monetization of 50% or more across VL and SL:
-                // Deduct from VL first up to available balance in whole days, remaining from SL in whole days
-                $vlAvailWhole = floor((float)$savedVl);
-                $vlDed = min($days, $vlAvailWhole);
-                $slDed = max(0.0, $days - $vlDed);
-                $vlLessValue = self::formatExact((string)$vlDed);
-                $slLessValue = self::formatExact((string)$slDed);
+            $useSl = ((float) ($application->certified_sl_less ?? 0) > 0 && (float) ($application->certified_vl_less ?? 0) == 0.0);
+            if ($useSl) {
+                $vlLessValue = '0';
+                $slLessValue = self::formatExact((string) $days);
+                $isVlChargeable = false;
+                $isSlChargeable = true;
             } else {
-                // Regular Monetization: deduct monetized days directly from Vacation Leave
-                $vlLessValue = self::formatExact((string)$days);
+                // Default deduction: VL first
+                $vlLessValue = self::formatExact((string) $days);
                 $slLessValue = '0';
+                $isVlChargeable = true;
+                $isSlChargeable = false;
             }
-            $isVlChargeable = true;
-            $isSlChargeable = false;
         } else {
             $isVlChargeable = in_array($leaveTypeCode, ['VL', 'FL']);
             $isSlChargeable = ($leaveTypeCode === 'SL');
