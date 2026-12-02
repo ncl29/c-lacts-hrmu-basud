@@ -255,6 +255,7 @@
                             id="action_select" 
                             name="action" 
                             required 
+                            onchange="syncDisapprovalRemarksRequirement()"
                             class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-gov-600 focus:border-gov-600 bg-white"
                         >
                             <option value="" disabled selected>-- Select Routing Action to Execute --</option>
@@ -275,19 +276,23 @@
                         </div>
                     </div>
 
-                    <!-- 3. Optional Remarks / Routing Notes -->
+                    <!-- 3. Remarks / Routing Notes (Required when Disapproving) -->
                     <div>
-                        <label for="remarks" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        <label id="remarksLabel" for="remarks" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                             Routing Notes / Remarks (Optional)
                         </label>
                         <input 
                             type="text" 
                             id="remarks" 
                             name="remarks" 
+                            oninput="syncDisapprovalRemarksRequirement()"
                             onkeydown="if(event.key === 'Enter'){ event.preventDefault(); }"
                             placeholder="Enter notes or remarks"
                             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-gov-600"
                         >
+                        <p id="remarksRequiredHint" class="hidden text-xs text-rose-600 font-medium mt-1">
+                            Please enter a reason or remarks before disapproving.
+                        </p>
                     </div>
                 </div>
 
@@ -942,6 +947,7 @@
                     }
                 }
             }
+            syncDisapprovalRemarksRequirement();
         }
     }
 
@@ -978,6 +984,51 @@
         list.prepend(item);
     }
 
+    function syncDisapprovalRemarksRequirement() {
+        const actionSelect = document.getElementById('action_select');
+        const remarksInput = document.getElementById('remarks');
+        const remarksLabel = document.getElementById('remarksLabel');
+        const remarksHint = document.getElementById('remarksRequiredHint');
+        const submitBtn = document.getElementById('submitBtn');
+        if (!actionSelect || !remarksInput || !submitBtn) return;
+
+        const action = actionSelect.value;
+        const requiresRemarks = (action === 'RECOMMENDED_DISAPPROVAL' || action === 'DISAPPROVED_PHYSICAL');
+        const hasRemarks = remarksInput.value.trim().length > 0;
+
+        if (remarksLabel) {
+            remarksLabel.innerHTML = requiresRemarks
+                ? 'Routing Notes / Remarks <span class="text-rose-600">*</span>'
+                : 'Routing Notes / Remarks (Optional)';
+        }
+        remarksInput.required = requiresRemarks;
+        remarksInput.placeholder = requiresRemarks
+            ? 'Enter reason for disapproval (Required)'
+            : 'Enter notes or remarks';
+
+        if (remarksHint) {
+            remarksHint.classList.toggle('hidden', !(requiresRemarks && !hasRemarks));
+        }
+        if (requiresRemarks && !hasRemarks) {
+            remarksInput.classList.add('border-rose-400');
+        } else {
+            remarksInput.classList.remove('border-rose-400');
+        }
+
+        // Only control submitBtn if an active application is loaded and can_act is true
+        if (!currentLoadedApp || !currentLoadedApp.can_act) return;
+
+        if (requiresRemarks && !hasRemarks) {
+            submitBtn.disabled = true;
+            submitBtn.className = 'w-full py-3.5 px-4 bg-slate-200 text-slate-500 border border-slate-300 rounded-xl text-sm sm:text-base font-bold transition flex items-center justify-center gap-2 cursor-not-allowed select-none min-h-[48px]';
+            submitBtn.innerHTML = '<i class="ph ph-warning-circle text-xl"></i> <span>Enter Remarks to Disapprove</span>';
+        } else {
+            submitBtn.disabled = false;
+            submitBtn.className = 'w-full py-3.5 px-4 bg-gov-navy hover:bg-gov-800 text-white rounded-xl text-sm sm:text-base font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer min-h-[48px]';
+            submitBtn.innerHTML = '<i class="ph ph-paper-plane-right text-xl"></i> <span>Update Routing Log</span>';
+        }
+    }
+
     async function handleFormSubmit(e) {
         if (e) e.preventDefault();
         const submitBtn = document.getElementById('submitBtn');
@@ -1005,6 +1056,13 @@
             showToast('Please select a routing action from the dropdown before updating the log.', 'warning');
             const actionSelect = document.getElementById('action_select');
             if (actionSelect) actionSelect.focus();
+            return;
+        }
+
+        if ((action === 'RECOMMENDED_DISAPPROVAL' || action === 'DISAPPROVED_PHYSICAL') && !(remarks && remarks.trim())) {
+            showToast('Routing Notes / Remarks are required when disapproving an application.', 'warning');
+            const remarksInput = document.getElementById('remarks');
+            if (remarksInput) remarksInput.focus();
             return;
         }
 

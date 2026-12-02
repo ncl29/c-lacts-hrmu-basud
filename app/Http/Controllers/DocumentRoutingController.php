@@ -712,6 +712,14 @@ class DocumentRoutingController extends Controller
             'remarks' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        if (in_array(strtoupper(trim($validated['action'])), ['RECOMMENDED_DISAPPROVAL', 'DISAPPROVED_PHYSICAL'], true)
+            && trim((string) ($validated['remarks'] ?? '')) === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Routing Notes / Remarks are required when recommending disapproval or disapproving an application.',
+            ], 422);
+        }
+
         // Authentication Enforcement: Strictly use the currently authenticated active user
         if (!$user || !$user->is_active) {
             return response()->json([
