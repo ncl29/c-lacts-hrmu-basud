@@ -2130,20 +2130,15 @@
         else if (code === 'FL') {
             required = false; // No supporting documents required
         }
-        // 3. Sick Leave
+        // 3. Sick Leave (required ONLY when absent for more than 3 days due to illness)
         else if (code === 'SL') {
-            const isInAdvance = (dateFrom && dateOfFiling) ? (new Date(dateFrom) > new Date(dateOfFiling)) : false;
             const isExceeding3 = daysRequested > 3.0;
             const isInHospital = (detailsType === 'in_hospital');
 
-            if (isExceeding3 || isInAdvance || isInHospital) {
+            if (isExceeding3) {
                 required = true;
                 title = 'Sick Leave';
-                const triggers = [];
-                if (isExceeding3) triggers.push(`exceeding 3 working days (${daysRequested.toFixed(1)} days)`);
-                if (isInAdvance) triggers.push('filed in advance of medical leave');
-                if (isInHospital) triggers.push('hospital confinement');
-                reason = `Application requires medical certification due to: ${triggers.join(', ')}.`;
+                reason = `Supporting medical documentation is required because absence exceeds 3 days (${daysRequested.toFixed(1)} days applied).`;
                 docs = [
                     'Medical Certificate filled out and signed by attending physician (with license and PTR number)',
                     'Affidavit executed by applicant (strictly if medical consultation was not availed of, pursuant to CSC instructions)'

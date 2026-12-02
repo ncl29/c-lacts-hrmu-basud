@@ -110,29 +110,14 @@ class LeaveDocumentRuleService
                 ];
 
             case 'SL': // 3. Sick Leave
-                $isInAdvance = false;
-                if ($dateFrom && $dateOfFiling) {
-                    try {
-                        $from = Carbon::parse($dateFrom)->startOfDay();
-                        $filing = Carbon::parse($dateOfFiling)->startOfDay();
-                        $isInAdvance = $from->gt($filing);
-                    } catch (\Throwable $e) {}
-                }
-
                 $isExceeding3Days = $daysRequested > 3.0;
                 $isInHospital = ($details === 'in_hospital');
 
-                if ($isExceeding3Days || $isInAdvance || $isInHospital) {
-                    $triggers = [];
-                    if ($isExceeding3Days) $triggers[] = 'exceeding 3 working days (' . number_format($daysRequested, 1) . ' days applied)';
-                    if ($isInAdvance) $triggers[] = 'filed in advance of medical leave';
-                    if ($isInHospital) $triggers[] = 'confinement in hospital';
-                    $triggerStr = implode(', ', $triggers);
-
+                if ($isExceeding3Days) {
                     return [
                         'required' => true,
                         'leave_title' => 'Sick Leave',
-                        'reason' => "Application is accompanied by medical certificate due to: {$triggerStr}.",
+                        'reason' => 'Supporting medical documentation is required when absent for more than 3 days due to illness (' . number_format($daysRequested, 1) . ' days applied).',
                         'documents' => array_values(array_filter([
                             'Medical Certificate filled out and signed by attending physician (with PTR/license number)',
                             'Affidavit executed by applicant (only if medical consultation was not availed of, pursuant to CSC instructions)',
@@ -144,8 +129,8 @@ class LeaveDocumentRuleService
 
                 return [
                     'required' => false,
-                    'leave_title' => 'Sick Leave (Routine Out-Patient <= 3 Days)',
-                    'reason' => 'Routine out-patient sick leave of 3 days or fewer filed upon return does not strictly mandate a medical certificate (optional doctor slip may be uploaded if available).',
+                    'leave_title' => 'Sick Leave (3 Days or Fewer)',
+                    'reason' => 'Sick leave of 3 days or fewer does not require supporting medical documentation (required only when absent for more than 3 days due to illness).',
                     'documents' => [],
                     'legal_basis' => 'CSC Omnibus Rules on Leave (Sec. 43, Rule XVI) & CSC Form No. 6, Item 3',
                 ];
@@ -332,7 +317,7 @@ class LeaveDocumentRuleService
             'SL' => [
                 'conditional' => true,
                 'max_days_without_cert' => 3.0,
-                'require_if_in_advance' => true,
+                'require_if_in_advance' => false,
                 'require_if_in_hospital' => true,
                 'docs' => [
                     'Medical Certificate filled out and signed by attending physician (with PTR/license number)',
