@@ -1620,12 +1620,11 @@
         };
 
         const minWindow = addDays(3);
-        const maxWindow = addDays(5);
 
         fromInput.min = minWindow.iso;
-        fromInput.max = maxWindow.iso;
+        fromInput.removeAttribute('max');
 
-        if (fromInput.value && (fromInput.value < minWindow.iso || fromInput.value > maxWindow.iso)) {
+        if (fromInput.value && fromInput.value < minWindow.iso) {
             fromInput.value = minWindow.iso;
             if (toInput && (!toInput.value || toInput.value < minWindow.iso)) {
                 toInput.value = minWindow.iso;
@@ -1634,7 +1633,7 @@
         }
 
         if (hintText) {
-            hintText.textContent = `You can only select a leave start date between ${minWindow.label} and ${maxWindow.label} (3–5 days after filing).`;
+            hintText.textContent = `Earliest permitted leave start date: ${minWindow.label} (must be at least 3 days after filing; 3–5 days advance notice). You may pick any future date from ${minWindow.label} onward.`;
         }
     }
 
