@@ -882,7 +882,11 @@ class DocumentRoutingController extends Controller
             ]);
 
             // 2. Compute new application status based on action and office station
-            $newStatus = $this->deriveApplicationStatus($normalizedAction, $office->office_name);
+            // Preserve final Mayoral decision ('Approved' / 'Disapproved') during return dispatch & HRMU archiving
+            $alreadyDecidedByMayor = in_array($application->status, ['Approved', 'Disapproved'], true);
+            $newStatus = $alreadyDecidedByMayor
+                ? $application->status
+                : $this->deriveApplicationStatus($normalizedAction, $office->office_name);
 
             // 3. Update LEAVE_APPLICATIONS table
             $application->update([
