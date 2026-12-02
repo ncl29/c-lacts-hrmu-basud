@@ -1191,8 +1191,21 @@ class DocumentRoutingController extends Controller
      */
     protected function deriveApplicationStatus(string $action, string $officeName): string
     {
+        if ($action === 'RECEIVED') {
+            $full = "Received at {$officeName}";
+            if (mb_strlen($full) <= 50) {
+                return $full;
+            }
+            if (preg_match('/\(([^)]+)\)\s*$/', $officeName, $matches)) {
+                $short = "Received at " . trim($matches[1]);
+                if (mb_strlen($short) <= 50) {
+                    return $short;
+                }
+            }
+            return mb_substr($full, 0, 47) . '...';
+        }
+
         return match ($action) {
-            'RECEIVED' => "Received at {$officeName}",
             'DISPATCHED' => 'In Transit',
             'RECOMMENDED' => 'Recommended for Approval',
             'RECOMMENDED_DISAPPROVAL' => 'Recommended for Disapproval',
