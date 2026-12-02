@@ -1908,8 +1908,8 @@
     @endif
 
     // Admin Working Days & Basud Holiday Calendar
-    const adminWorkingWeekdays = @json($workingWeekdays ?? [1, 2, 3, 4]);
-    const adminHolidaysMap = @json($allHolidaysMap ?? []);
+    const adminWorkingWeekdays = {!! json_encode($workingWeekdays ?? [1, 2, 3, 4]) !!};
+    const adminHolidaysMap = {!! json_encode($allHolidaysMap ?? []) !!};
     let adminCalDate = new Date();
     adminCalDate.setDate(1);
 

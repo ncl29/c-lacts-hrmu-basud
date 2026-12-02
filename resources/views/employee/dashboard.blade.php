@@ -1405,8 +1405,8 @@
 @section('scripts')
 <script>
     const leaveAllowances = @json($leaveAllowances);
-    const holidaysMap = @json($holidaysMap ?? []);
-    const workingWeekdays = @json($workingWeekdays ?? [1, 2, 3, 4]);
+    const holidaysMap = {!! json_encode($holidaysMap ?? []) !!};
+    const workingWeekdays = {!! json_encode($workingWeekdays ?? [1, 2, 3, 4]) !!};
 
     @if(session('new_application_id'))
         // Auto-open printable CS Form 6 in new window upon filing
