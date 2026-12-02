@@ -653,9 +653,9 @@ class DocumentRoutingController extends Controller
                 'has_reached_hrmu' => $application->hasReachedHrmu(),
                 'can_recall' => $application->status === 'Approved'
                     && (!$application->date_to || Carbon::parse($application->date_to)->gte(Carbon::today()))
-                    && $user
-                    && $user->role !== 'hrmu_staff'
-                    && ($user->isMayor() || ($user->isDepartmentHead($application->employee?->office_id) && (int) $user->employee_id !== (int) $application->employee_id)),
+                    && $actingUser
+                    && $actingUser->role !== 'hrmu_staff'
+                    && ($actingUser->isMayor() || ($actingUser->isDepartmentHead($application->employee?->office_id) && (int) $actingUser->employee_id !== (int) $application->employee_id)),
                 'attachments' => $application->attachments->map(fn($att) => [
                     'attachment_id' => $att->attachment_id,
                     'document_type' => $att->document_type,
