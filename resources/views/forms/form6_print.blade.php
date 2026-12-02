@@ -272,15 +272,9 @@
                 </span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-                <button onclick="printFormOnly()" class="btn btn-sub" title="Prints Page 1 (Front) & Page 2 (Back Instructions) for duplex printing">
-                    📄 Print Form 6 Only (Pages 1 & 2)
-                </button>
-                <button onclick="printSlipOnly()" class="btn btn-sub" title="Prints Page 3 QR Tracking Stapling Slip only">
-                    ✂️ Print QR Staple Slip Only (Page 3)
-                </button>
-                <button onclick="printAll()" class="btn btn-print" title="Prints all 3 pages">
+                <button onclick="printAll()" class="btn btn-print" title="Prints CS Form No. 6 (Page 1 Front & Page 2 Back with QR Code)">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                    <span>Print All (3 Pages)</span>
+                    <span>Print CS Form No. 6 (2 Pages)</span>
                 </button>
             </div>
         </div>
@@ -289,7 +283,7 @@
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #334155;">
             <div style="display: flex; align-items: center; gap: 6px;">
                 <span style="font-size: 16px;">📌</span>
-                <span><strong>Legal Compliance Notice:</strong> By Civil Service law, the official layout of CS Form No. 6 on <strong>Page 1 (Front)</strong> and <strong>Page 2 (Back)</strong> is 100% untampered and identical to the official scanned version. The dynamic QR code is generated on <strong>Page 3</strong> — cut the QR slip along the dashed line and staple it to the upper right corner of Form 6.</span>
+                <span><strong>CS Form No. 6 (2 Pages):</strong> <strong>Page 1 (Front)</strong> is the official Application for Leave, and <strong>Page 2 (Back)</strong> contains the Instructions and Requirements with the embedded <strong>C-LACTS QR Code</strong>.</span>
             </div>
             <span style="font-size: 11px; color: #64748b; font-weight: 500; white-space: nowrap; margin-left: 12px;">Standard A4 / Folio</span>
         </div>
@@ -301,8 +295,8 @@
          EXACT IDENTICAL REPLICA OF THE SCANNED ORIGINAL
          ======================================================================= -->
     <div class="page-badge-screen">
-        <span>Page 1 of 3: Civil Service Form No. 6 (Front — Application for Leave)</span>
-        <span style="color: #64748b; font-weight: normal;">Untampered Official Civil Service Template</span>
+        <span>Page 1 of 2: Civil Service Form No. 6 (Front — Application for Leave)</span>
+        <span style="color: #64748b; font-weight: normal;">Official Civil Service Template</span>
     </div>
 
     <div class="a4-page page-form-front">
@@ -801,24 +795,24 @@
          EXACT IDENTICAL REPLICA OF THE SCANNED ORIGINAL
          ======================================================================= -->
     <div class="page-badge-screen">
-        <span>Page 2 of 3: Instructions and Requirements (Back of CS Form No. 6)</span>
-        <span style="color: #64748b; font-weight: normal;">Official Back Page for Duplex Printing</span>
+        <span>Page 2 of 2: Instructions and Requirements + QR Code (Back of CS Form No. 6)</span>
+        <span style="color: #64748b; font-weight: normal;">Fits on 1 Page (Duplex Back)</span>
     </div>
 
     <div class="a4-page page-form-back">
         
         <!-- Header Box -->
-        <div style="padding: 10px 14px 6px 14px; text-align: center;">
-            <div style="display: inline-block; border: 1.5px solid #000; padding: 4px 28px; font-weight: bold; font-size: 9.5pt; letter-spacing: 0.8px; text-transform: uppercase;">
+        <div style="padding: 6px 12px 4px 12px; text-align: center;">
+            <div style="display: inline-block; border: 1.5px solid #000; padding: 3px 24px; font-weight: bold; font-size: 9pt; letter-spacing: 0.8px; text-transform: uppercase;">
                 INSTRUCTIONS AND REQUIREMENTS
             </div>
-            <div style="font-size: 7.8pt; line-height: 1.35; margin-top: 6px; text-align: justify;">
+            <div style="font-size: 7.3pt; line-height: 1.25; margin-top: 4px; text-align: justify;">
                 Application for any type of leave shall be made on this Form and <u>to be accomplished at least in duplicate</u> with documentary requirements, as follows:
             </div>
         </div>
 
         <!-- Two-Column Layout matching the Scanned Back Sheet -->
-        <div style="display: flex; flex: 1; padding: 0 12px 6px 12px; gap: 14px; font-size: 7pt; line-height: 1.25;">
+        <div style="display: flex; flex: 1; padding: 0 12px 4px 12px; gap: 12px; font-size: 6.6pt; line-height: 1.18;">
             
             <!-- Left Column: Items 1 to 9 -->
             <div style="width: 50%; display: flex; flex-direction: column; justify-content: space-between;">
@@ -966,222 +960,23 @@
 
         </div>
 
-        <!-- Footer Asterisk Note -->
-        <div style="border-top: 1px solid #000; padding: 6px 14px; font-size: 6.8pt; line-height: 1.25; text-align: justify;">
-            * For leave of absence for thirty (30) calendar days or more and terminal leave, application shall be accompanied by a <u>clearance from money, property and work-related accountabilities</u> (pursuant to CSC Memorandum Circular No. 2, s. 1985).
-        </div>
-
-    </div>
-
-
-    <!-- =======================================================================
-         PAGE 3: C-LACTS QR TRACKING & STAPLING CUTOUT SLIP
-         INNOVATIVE ZERO-ALTERATION PHYSICAL ROUTING ATTACHMENT
-         ======================================================================= -->
-    <div class="page-badge-screen">
-        <span>Page 3 of 3: C-LACTS QR Document Tracking Slip (Cut & Staple to Upper-Right of Form 6)</span>
-        <span style="color: #64748b; font-weight: normal;">Hybrid Physical Routing Terminal Attachment</span>
-    </div>
-
-    <div class="a4-page page-qr-slip" style="padding: 14px 16px; justify-content: space-between;">
-        
-        <!-- Header with Official Basud Seal -->
-        <div style="border-bottom: 1.5px solid #000; padding-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <img src="{{ asset('images/basud-logo.png') }}" alt="Seal of Basud" style="width: 48px; height: 48px; object-fit: contain;">
-                <div>
-                    <div style="font-size: 8pt; line-height: 1.2;">Republic of the Philippines • Province of Camarines Norte</div>
-                    <div style="font-size: 10pt; font-weight: bold; line-height: 1.2; text-transform: uppercase;">Municipality of Basud</div>
-                    <div style="font-size: 8.5pt; font-weight: bold; color: #1e3a8a; line-height: 1.2;">
-                        Human Resource Management Unit (HRMU)
-                    </div>
+        <!-- Footer Asterisk Note + Embedded C-LACTS QR Code (Fits on Page 2) -->
+        <div style="border-top: 1px solid #000; padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            <div style="flex: 1; font-size: 6.6pt; line-height: 1.25; text-align: justify;">
+                * For leave of absence for thirty (30) calendar days or more and terminal leave, application shall be accompanied by a <u>clearance from money, property and work-related accountabilities</u> (pursuant to CSC Memorandum Circular No. 2, s. 1985).
+                <div style="margin-top: 4px; font-size: 6.5pt; font-family: monospace; color: #334155;">
+                    C-LACTS REF: <strong>{{ $application->reference_code }}</strong>
                 </div>
             </div>
-            <div style="text-align: right;">
-                <div style="font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">C-LACTS Physical Routing</div>
-                <div style="font-size: 6.8pt; color: #475569; font-mono;">CSC Rule XVI • RA 10173 Compliant</div>
-            </div>
-        </div>
-
-        <!-- Purpose & Legal Notice Banner -->
-        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; margin-top: 6px; font-size: 7.5pt; line-height: 1.35; text-align: justify;">
-            <strong>MUNICIPAL POLICY & LEGAL RETENTION COMPLIANCE:</strong><br>
-            In strict compliance with Civil Service Commission (CSC) laws and local audit rules, <strong>Civil Service Form No. 6 must maintain its official legal format without alteration</strong>. To facilitate real-time digital tracking across municipal stations (Department Offices, HRMU, and Office of the Municipal Mayor), please cut out the tracking slip below and staple it securely to the top-right corner of the physical CS Form No. 6.
-        </div>
-
-        <!-- ===================================================================
-             THE CUTOUT QR TRACKING SLIP (DIMENSIONED TO FIT TOP-RIGHT CORNER)
-             =================================================================== -->
-        <div style="margin: 12px 0;">
-            
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size: 7.5pt; font-weight: bold;">
-                <span style="display: flex; align-items: center; gap: 4px;">
-                    <span>✂️</span>
-                    <span>CUT ALONG THE DASHED BORDER BELOW AND STAPLE TO CS FORM NO. 6</span>
-                </span>
-                <span style="font-family: monospace; color: #475569;">TARGET: UPPER RIGHT CORNER ("STAMP OF DATE OF RECEIPT")</span>
-            </div>
-
-            <!-- Cutout Container -->
-            <div class="cutout-slip-card" style="width: 100%; border: 2px dashed #000; padding: 12px 16px; background: #fff; position: relative;">
-                
-                <!-- Staple Target Indicator in Corner -->
-                <div style="position: absolute; top: 8px; right: 8px; border: 1px dashed #64748b; background: #f8fafc; padding: 3px 6px; border-radius: 3px; font-size: 6.5pt; font-weight: bold; text-transform: uppercase; color: #334155;">
-                    📎 STAPLE HERE
+            <div style="text-align: center; border: 1px solid #000; padding: 3px; background: #fff; border-radius: 4px; flex-shrink: 0;">
+                <img 
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($application->reference_code) }}" 
+                    alt="Scannable QR Tracking Payload" 
+                    style="width: 19mm; height: 19mm; display: block; margin: 0 auto;"
+                >
+                <div style="font-size: 5pt; font-weight: bold; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px;">
+                    SCAN FOR CUSTODY
                 </div>
-
-                <div style="display: flex; align-items: center; gap: 16px;">
-                    
-                    <!-- QR Code (Crisp 110x110) -->
-                    <div style="text-align: center; border: 1px solid #000; padding: 4px; background: #fff; border-radius: 4px; shrink-0;">
-                        <img 
-                            src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($application->reference_code) }}" 
-                            alt="Scannable QR Tracking Payload" 
-                            style="width: 24mm; height: 24mm; display: block;"
-                        >
-                        <div style="font-size: 5.5pt; font-weight: bold; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px;">
-                            SCAN FOR CUSTODY
-                        </div>
-                    </div>
-
-                    <!-- Metadata -->
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #000; padding-bottom: 3px; margin-bottom: 5px;">
-                            <div>
-                                <span style="font-size: 7pt; font-weight: bold; text-transform: uppercase; color: #475569;">C-LACTS REFERENCE:</span>
-                                <span style="font-size: 13pt; font-weight: 900; font-family: monospace; color: #000; margin-left: 4px; letter-spacing: 0.5px;">
-                                    {{ $application->reference_code }}
-                                </span>
-                            </div>
-                            <span style="font-size: 7pt; font-weight: bold; background: #f1f5f9; padding: 2px 6px; border-radius: 3px; border: 1px solid #cbd5e1;">
-                                {{ $application->leaveType->code }} • {{ number_format($application->days_requested, 1) }} DAY(S)
-                            </span>
-                        </div>
-
-                        <table style="width: 100%; font-size: 7.5pt; line-height: 1.3;">
-                            <tr>
-                                <td style="width: 22%; font-weight: bold; text-transform: uppercase;">Employee:</td>
-                                <td style="width: 78%; font-weight: bold; text-transform: uppercase;">
-                                    {{ $application->employee->last_first_middle }}
-                                    <span style="font-weight: normal; font-family: monospace; font-size: 6.8pt; color: #475569;">({{ $application->employee->employee_no }})</span>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: bold; text-transform: uppercase;">Office / Dept:</td>
-                                <td style="font-weight: bold; text-transform: uppercase;">
-                                    {{ $application->employee->office->office_name ?? 'LGU BASUD' }}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: bold; text-transform: uppercase;">Leave Type:</td>
-                                <td>
-                                    {{ $application->leaveType->type_name }}
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: bold; text-transform: uppercase;">Inclusive:</td>
-                                <td>
-                                    {{ $application->date_from->format('M d, Y') }} to {{ $application->date_to->format('M d, Y') }}
-                                </td>
-                            </tr>
-                        </table>
-
-                        <div style="margin-top: 5px; font-size: 6.5pt; color: #475569; display: flex; align-items: center; justify-content: space-between;">
-                            <span>Filing Date: {{ $application->date_of_filing ? $application->date_of_filing->format('M d, Y') : $application->created_at->format('M d, Y') }}</span>
-                            <span style="font-style: italic;">Privacy Protected (Data Privacy Act of 2012)</span>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- ===================================================================
-             INSTRUCTIONS FOR EMPLOYEE & RECEIVING CLERKS
-             =================================================================== -->
-        <div style="display: flex; gap: 12px; margin-top: 2px;">
-            
-            <!-- 4-Step Instructions -->
-            <div style="width: 55%; border: 1px solid #000; border-radius: 4px; padding: 8px 10px;">
-                <div style="font-size: 7.5pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
-                    <span>Step-by-Step Operator Guide</span>
-                    <span style="font-weight: normal; font-size: 6.8pt; color: #475569;">Municipal Physical Routing</span>
-                </div>
-
-                <div style="font-size: 7pt; line-height: 1.35; space-y-2;">
-                    <div style="margin-bottom: 4px;">
-                        <strong>1. Cut the QR Slip:</strong> Using scissors, carefully cut along the dashed rectangle above.
-                    </div>
-                    <div style="margin-bottom: 4px;">
-                        <strong>2. Staple to Form 6:</strong> Attach the cut slip to the upper-right corner of Page 1 (over or beside the <em>Stamp of Date of Receipt</em> text).
-                    </div>
-                    <div style="margin-bottom: 4px;">
-                        <strong>3. Physical Signatures:</strong> Complete handwritten wet signatures on CS Form No. 6:
-                        <ul style="margin: 2px 0 2px 14px; padding: 0; font-size: 6.8pt;">
-                            <li>Box 6.D: Applicant Signature</li>
-                            <li>Box 7.B: Department Head Recommendation</li>
-                            <li>Box 7.C: Municipal Mayor Approval</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <strong>4. Municipal Receiver Check-in:</strong> Station receivers at Department Offices, HRMU, and Mayor's Office will scan the stapled QR code (or enter the reference code) to update transit location without writing on the official form.
-                    </div>
-                </div>
-            </div>
-
-            <!-- Application Routing Record Summary -->
-            <div style="width: 45%; border: 1px solid #000; border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;">
-                <div>
-                    <div style="font-size: 7.5pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 3px; margin-bottom: 6px;">
-                        Application Summary & Verification
-                    </div>
-
-                    <table style="width: 100%; font-size: 6.8pt; line-height: 1.35;">
-                        <tr>
-                            <td style="color: #475569; width: 42%;">Reference Code:</td>
-                            <td style="font-weight: bold; font-family: monospace;">{{ $application->reference_code }}</td>
-                        </tr>
-                        <tr>
-                            <td style="color: #475569;">Working Days:</td>
-                            <td style="font-weight: bold;">{{ number_format($application->days_requested, 3) }} Day(s)</td>
-                        </tr>
-                        <tr>
-                            <td style="color: #475569;">Commutation:</td>
-                            <td style="font-weight: bold;">{{ $application->commutation_requested ? 'Requested' : 'Not Requested' }}</td>
-                        </tr>
-                        <tr>
-                            <td style="color: #475569;">Certified VL Balance:</td>
-                            <td style="font-weight: bold; font-family: monospace;">{{ number_format($vlBalance, 3) }}</td>
-                        </tr>
-                        <tr>
-                            <td style="color: #475569;">Certified SL Balance:</td>
-                            <td style="font-weight: bold; font-family: monospace;">{{ number_format($slBalance, 3) }}</td>
-                        </tr>
-                        <tr>
-                            <td style="color: #475569;">Statutory Target:</td>
-                            <td style="font-weight: bold; color: #166534;">5 Working Days SLA</td>
-                        </tr>
-                    </table>
-                </div>
-
-                <!-- Certification Seal Line -->
-                <div style="border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 6px; text-align: center; font-size: 6.5pt; color: #475569;">
-                    <div>C-LACTS Verification System • HRMU Basud</div>
-                    <div style="font-mono; font-size: 5.8pt; margin-top: 1px;">Generated on: {{ now()->format('Y-m-d H:i:s') }}</div>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Bottom Certification Footer -->
-        <div style="border-top: 1px solid #000; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 6.8pt; color: #334155;">
-            <div>
-                <strong>Centralized Leave Application and Credit Tracking System (C-LACTS)</strong> • HRMU Basud, Camarines Norte
-            </div>
-            <div style="font-family: monospace;">
-                GOVTECH-IT116 • FORM 6 PRE-FILLING ENGINE
             </div>
         </div>
 
@@ -1192,18 +987,6 @@
         function printAll() {
             document.body.className = '';
             window.print();
-        }
-
-        function printFormOnly() {
-            document.body.className = 'print-form-only';
-            window.print();
-            setTimeout(() => { document.body.className = ''; }, 1000);
-        }
-
-        function printSlipOnly() {
-            document.body.className = 'print-slip-only';
-            window.print();
-            setTimeout(() => { document.body.className = ''; }, 1000);
         }
     </script>
 </body>
