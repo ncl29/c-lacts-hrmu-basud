@@ -286,6 +286,21 @@ class EmployeeDashboardController extends Controller
                 ->with('error', "Job Order personnel ({$employee->full_name}) are not eligible to file Civil Service leave applications under CSC rules.");
         }
 
+        // PERMITTED FILING WINDOW: Leave applications are only allowed 3 to 5 days before the leave start date
+        if (!$isMonetization) {
+            $filingDate = Carbon::parse($validated['date_of_filing'])->startOfDay();
+            $leaveStart = Carbon::parse($validated['date_from'])->startOfDay();
+            $daysBefore = (int) $filingDate->diffInDays($leaveStart, false);
+
+            if ($daysBefore < 3 || $daysBefore > 5) {
+                $earliest = $filingDate->copy()->addDays(3)->format('M d, Y');
+                $latest = $filingDate->copy()->addDays(5)->format('M d, Y');
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', "Filing Period Restriction: Leave applications are only permitted 3 to 5 days before the actual leave start date ({$earliest} to {$latest}).");
+            }
+        }
+
         // STRICT PREVENTION OF DUPLICATE / OVERLAPPING INCLUSIVE DATES FOR A SINGLE EMPLOYEE
         // Note: Excluded for monetization since monetization converts credits into cash without requiring absence from work.
         if (!$isMonetization) {

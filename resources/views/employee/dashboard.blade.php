@@ -695,7 +695,7 @@
                     <span>Date of Filing (Box 3)</span>
                     <span class="text-rose-500">*</span>
                 </label>
-                <input type="date" id="date_of_filing" name="date_of_filing" value="{{ date('Y-m-d') }}" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-900 focus:border-gov-600 focus:ring-2 focus:ring-gov-600/20 bg-white min-h-11">
+                <input type="date" id="date_of_filing" name="date_of_filing" value="{{ date('Y-m-d') }}" required onchange="syncPermittedLeaveWindow()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-900 focus:border-gov-600 focus:ring-2 focus:ring-gov-600/20 bg-white min-h-11">
             </div>
 
             <!-- Salary (Box 5) -->
@@ -759,6 +759,9 @@
                         <input type="date" id="date_to" name="date_to" required onchange="calculateDays()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-900 focus:border-gov-600 focus:ring-2 focus:ring-gov-600/20 bg-white min-h-11">
                     </div>
                 </div>
+                <p id="permittedWindowHint" class="text-xs font-medium text-gov-800 bg-gov-50 border border-gov-200 rounded-lg px-3 py-1.5">
+                    Permitted filing window: Leave start date must be 3 to 5 days after the filing date.
+                </p>
             </div>
 
             <!-- Contextual Monetization Notice (Revealed when monetization is selected) -->
@@ -1584,6 +1587,51 @@
     function closeFilingModal() {
         document.getElementById('filingModal').classList.add('hidden');
     }
+
+    function syncPermittedLeaveWindow() {
+        const filingInput = document.getElementById('date_of_filing');
+        const fromInput = document.getElementById('date_from');
+        const toInput = document.getElementById('date_to');
+        const hint = document.getElementById('permittedWindowHint');
+        const detailsSelect = document.getElementById('details_type');
+        const isMonetization = detailsSelect && (detailsSelect.value === 'monetization' || detailsSelect.value === 'monetization_special');
+        if (!filingInput || !fromInput || isMonetization) return;
+
+        const baseVal = filingInput.value || '{{ date('Y-m-d') }}';
+        const parts = baseVal.split('-').map(Number);
+        if (parts.length !== 3) return;
+
+        const addDays = (days) => {
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            d.setDate(d.getDate() + days);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return { iso: `${yyyy}-${mm}-${dd}`, label: d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) };
+        };
+
+        const minWindow = addDays(3);
+        const maxWindow = addDays(5);
+
+        fromInput.min = minWindow.iso;
+        fromInput.max = maxWindow.iso;
+
+        if (fromInput.value && (fromInput.value < minWindow.iso || fromInput.value > maxWindow.iso)) {
+            fromInput.value = minWindow.iso;
+            if (toInput && (!toInput.value || toInput.value < minWindow.iso)) {
+                toInput.value = minWindow.iso;
+            }
+            calculateDays();
+        }
+
+        if (hint) {
+            hint.textContent = `Permitted filing window: Leave start date must be 3–5 days after filing (${minWindow.label} to ${maxWindow.label}).`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        syncPermittedLeaveWindow();
+    });
 
     function calculateDays() {
         const detailsSelect = document.getElementById('details_type');
