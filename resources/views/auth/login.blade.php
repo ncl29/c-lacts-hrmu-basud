@@ -264,22 +264,58 @@
                     </div>
                 @endif
 
-                @if(session('error'))
-                    <div class="p-4 bg-rose-50 border-l-4 border-rose-500 text-rose-950 rounded-r-2xl text-xs sm:text-sm font-bold flex items-center gap-3 shadow-xs">
-                        <i class="ph-fill ph-warning-circle text-rose-600 text-xl shrink-0"></i>
-                        <span>{{ session('error') }}</span>
-                    </div>
-                @endif
+                @php
+                    $loginErrors = [];
+                    if (session('error')) {
+                        $loginErrors[] = session('error');
+                    }
+                    if (isset($errors) && $errors->any()) {
+                        foreach ($errors->all() as $err) {
+                            $loginErrors[] = $err;
+                        }
+                    }
+                @endphp
 
-                @if (isset($errors) && $errors->any())
-                    <div class="p-4 bg-rose-50 border-l-4 border-rose-500 rounded-r-2xl text-xs sm:text-sm text-rose-900 space-y-2 font-bold shadow-xs">
-                        @foreach ($errors->all() as $error)
-                            <div class="flex items-center gap-2.5">
-                                <i class="ph-bold ph-x-circle text-rose-600 text-lg shrink-0"></i>
-                                <span>{{ $error }}</span>
+                @if(count($loginErrors) > 0)
+                    <!-- Floating Login Error Dialog -->
+                    <div id="loginErrorModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeLoginErrorModal()" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+                        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-rose-200 overflow-hidden" onclick="event.stopPropagation()">
+                            <div class="bg-rose-50 px-5 py-4 border-b border-rose-200 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                                        <i class="ph-bold ph-warning-circle text-xl"></i>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-bold text-rose-950 truncate">Sign-In Failed</h3>
+                                </div>
+                                <button type="button" onclick="closeLoginErrorModal()" class="text-rose-400 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-100 transition cursor-pointer" aria-label="Close error dialog">
+                                    <i class="ph ph-x text-lg"></i>
+                                </button>
                             </div>
-                        @endforeach
+                            <div class="p-5 space-y-2 text-sm text-slate-700">
+                                @foreach($loginErrors as $errMsg)
+                                    <p class="leading-relaxed font-semibold text-slate-800">{{ $errMsg }}</p>
+                                @endforeach
+                            </div>
+                            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                                <button type="button" id="loginErrorOkBtn" onclick="closeLoginErrorModal()" autofocus class="px-5 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2">
+                                    OK, Try Again
+                                </button>
+                            </div>
+                        </div>
                     </div>
+                    <script>
+                        function closeLoginErrorModal() {
+                            const modal = document.getElementById('loginErrorModal');
+                            if (modal) modal.remove();
+                            const userInput = document.getElementById('username');
+                            if (userInput) userInput.focus();
+                        }
+                        document.addEventListener('keydown', function(event) {
+                            if (event.key === 'Escape') {
+                                closeLoginErrorModal();
+                            }
+                        });
+                    </script>
                 @endif
 
                     <!-- Client-side Reset Success Banner -->
