@@ -1206,6 +1206,66 @@ class EmployeeDashboardController extends Controller
     }
 
     /**
+     * Attach the Mayor-approved physical Letter of Request (scan/photo/PDF)
+     * to an already-approved monetization leave application.
+     */
+    public function attachApprovedLetter(Request $request, $id)
+    {
+        $application = LeaveApplication::with('employee')
+            ->where('application_id', $id)
+            ->orWhere('reference_code', $id)
+            ->firstOrFail();
+
+        $user = Auth::user();
+        $isOwner = $user && $user->employee_id && (int) $user->employee_id === (int) $application->employee_id;
+        $isHrOrAdmin = $user && in_array($user->role, ['hrmu_staff', 'admin'], true);
+        $isMayor = $user && $user->isMayor();
+        $isDeptHead = $user && $user->isDepartmentHead($application->employee?->office_id);
+
+        if (!$user || (!$isOwner && !$isHrOrAdmin && !$isMayor && !$isDeptHead)) {
+            abort(403, 'Unauthorized: You are not permitted to attach documents to this application.');
+        }
+
+        if (!in_array($application->details_type, ['monetization', 'monetization_special'], true)) {
+            return redirect()->back()->with('error', "Only monetization applications accept an approved Letter of Request attachment.");
+        }
+
+        if ($application->status !== 'Approved') {
+            return redirect()->back()->with('error', "Approved Letter of Request can only be attached once the monetization request is Approved (current status: {$application->status}).");
+        }
+
+        $request->validate([
+            'approved_letter' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:25600'],
+        ], [
+            'approved_letter.required' => 'Please select the scanned/photographed Mayor-approved Letter of Request (PDF, JPG, or PNG).',
+            'approved_letter.mimes' => 'The approved letter must be a PDF, JPG, or PNG file.',
+        ]);
+
+        $file = $request->file('approved_letter');
+        FileStorageService::storeAttachment(
+            $file,
+            $application,
+            'APPROVED_LETTER',
+            'Approved Letter of Request (Mayor-Signed Physical Copy)'
+        );
+
+        AuditLog::create([
+            'user_id' => $user->user_id,
+            'action' => 'ATTACH_APPROVED_MONETIZATION_LETTER',
+            'table_name' => 'leave_applications',
+            'record_id' => $application->application_id,
+            'details' => json_encode([
+                'reference_code' => $application->reference_code,
+                'filename' => $file->getClientOriginalName(),
+            ]),
+            'ip_address' => $request->ip() ?? '127.0.0.1',
+            'logged_at' => Carbon::now(),
+        ]);
+
+        return redirect()->back()->with('success', "Mayor-approved Letter of Request attached to {$application->reference_code}.");
+    }
+
+    /**
      * Generate printable official Civil Service Form No. 6 (Revised 2020).
      * Before printing, Section 7.A – Certification of Leave Credits is automatically populated
      * with the employee's latest saved balance:

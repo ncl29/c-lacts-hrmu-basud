@@ -69,6 +69,9 @@ Route::middleware('auth')->group(function () {
     // Recall Approved Leave (Authorized exclusively for Head of Department and Municipal Mayor)
     Route::post('/leave/{id}/recall', [EmployeeDashboardController::class, 'recallLeave'])->name('leave.recall');
 
+    // Attach Mayor-Approved Physical Letter of Request to an Approved Monetization Application
+    Route::post('/leave/{id}/attach-approved-letter', [EmployeeDashboardController::class, 'attachApprovedLetter'])->name('leave.attach-letter');
+
     // Printable Civil Service Form No. 6 (Revised 2020)
     Route::get('/forms/form-6/{id}/print', [EmployeeDashboardController::class, 'printForm6'])->name('forms.form6.print');
 

@@ -486,6 +486,18 @@
                                         <span>Form 6</span>
                                     </a>
 
+                                    @if($app->status === 'Approved' && in_array($app->details_type, ['monetization', 'monetization_special'], true))
+                                        <button
+                                            type="button"
+                                            onclick="event.stopPropagation(); openAttachLetterModal('{{ $app->application_id }}', '{{ $app->reference_code }}')"
+                                            class="inline-flex items-center gap-1 px-3 py-2 bg-gov-50 hover:bg-gov-100 text-gov-800 border border-gov-300 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer min-h-10"
+                                            title="Attach Mayor-approved physical Letter of Request"
+                                        >
+                                            <i class="ph ph-paperclip text-base"></i>
+                                            <span>Attach Approved Letter</span>
+                                        </button>
+                                    @endif
+
                                     @if($canCancel)
                                         <button 
                                             type="button" 
@@ -1343,6 +1355,49 @@
 </div>
 @endsection
 
+<!-- Modal: Attach Mayor-Approved Letter of Request (Monetization) -->
+<div id="attachApprovedLetterModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeAttachLetterModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+        <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gov-100 text-gov-700 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-paperclip text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Attach Approved Letter of Request</h3>
+                    <div class="text-xs font-mono text-slate-500" id="attachLetterRefCode">LV-2026-XXXX</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeAttachLetterModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+        </div>
+
+        <form id="attachApprovedLetterForm" method="POST" action="" enctype="multipart/form-data">
+            @csrf
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Upload the scanned or photographed copy of the physically approved <strong>Letter of Request addressed to the Mayor</strong> to attach it to this monetization application.
+                </p>
+                <div>
+                    <label for="approved_letter_input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        Approved Letter (PDF, JPG, PNG) <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="file" id="approved_letter_input" name="approved_letter" accept=".pdf,.jpg,.jpeg,.png" required class="w-full text-xs text-slate-800 border border-slate-300 rounded-xl p-2 bg-white">
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
+                <button type="button" onclick="closeAttachLetterModal()" class="w-full sm:w-auto px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer min-h-10">
+                    Cancel
+                </button>
+                <button type="submit" class="w-full sm:w-auto px-5 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer min-h-10">
+                    Attach Approved Letter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @section('scripts')
 <script>
     const leaveAllowances = @json($leaveAllowances);
@@ -1362,6 +1417,17 @@
 
     function closeLimitsModal() {
         document.getElementById('limitsModal').classList.add('hidden');
+    }
+
+    function openAttachLetterModal(appId, refCode) {
+        document.getElementById('attachLetterRefCode').innerText = refCode;
+        document.getElementById('attachApprovedLetterForm').action = `/leave/${appId}/attach-approved-letter`;
+        document.getElementById('approved_letter_input').value = '';
+        document.getElementById('attachApprovedLetterModal').classList.remove('hidden');
+    }
+
+    function closeAttachLetterModal() {
+        document.getElementById('attachApprovedLetterModal').classList.add('hidden');
     }
 
     function openCancelModal(appId, refCode, deadline, daysLeft, status) {
@@ -1611,6 +1677,12 @@
         const salaryInput = document.getElementById('declared_salary');
         if (salaryInput && !(salaryInput.value && salaryInput.value.trim())) {
             salaryInput.focus();
+            if (form) form.reportValidity();
+            return false;
+        }
+        const docsInput = document.getElementById('supporting_documents');
+        if (docsInput && docsInput.required && (!docsInput.files || docsInput.files.length === 0)) {
+            docsInput.focus();
             if (form) form.reportValidity();
             return false;
         }
