@@ -66,7 +66,7 @@ class AuthController extends Controller
         // Verify existence and active state
         if ($candidates->isEmpty()) {
             return back()->withInput($request->only('username', 'remember'))
-                ->withErrors(['username' => 'The Employee ID / Email entered was incorrect. Please check your credentials and try again.']);
+                ->withErrors(['username' => 'The Employee ID / Email or password was incorrect.']);
         }
 
         $activeCandidates = $candidates->where('is_active', true);
@@ -83,7 +83,7 @@ class AuthController extends Controller
 
         if (!$user || !Auth::attempt(['username' => $user->username, 'password' => $credentials['password']], $remember)) {
             return back()->withInput($request->only('username', 'remember'))
-                ->withErrors(['username' => 'The Employee ID / Email entered was incorrect. Please check your credentials and try again.']);
+                ->withErrors(['username' => 'The Employee ID / Email or password was incorrect.']);
         }
 
         // 3. Prevent session fixation & stamp login time for remote force-logout checks
