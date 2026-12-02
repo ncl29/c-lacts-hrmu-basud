@@ -195,6 +195,7 @@
                                     @endif
                                     @php
                                         $canRecallRow = $app->status === 'Approved'
+                                            && (!$app->date_to || \Carbon\Carbon::parse($app->date_to)->gte(\Carbon\Carbon::today()))
                                             && !$isHrOrAdmin
                                             && ($isMayor || ($isDeptHead && (int) Auth::user()->employee_id !== (int) $app->employee_id));
                                     @endphp

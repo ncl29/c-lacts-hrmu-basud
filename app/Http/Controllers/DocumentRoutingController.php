@@ -623,6 +623,7 @@ class DocumentRoutingController extends Controller
                 'is_hrmu_office' => self::isHrmuOffice($currentOffice),
                 'has_reached_hrmu' => $application->hasReachedHrmu(),
                 'can_recall' => $application->status === 'Approved'
+                    && (!$application->date_to || Carbon::parse($application->date_to)->gte(Carbon::today()))
                     && $user
                     && $user->role !== 'hrmu_staff'
                     && ($user->isMayor() || ($user->isDepartmentHead($application->employee?->office_id) && (int) $user->employee_id !== (int) $application->employee_id)),

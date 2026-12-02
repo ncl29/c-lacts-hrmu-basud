@@ -1046,6 +1046,15 @@ class EmployeeDashboardController extends Controller
             return redirect()->back()->with('error', $msg);
         }
 
+        if ($application->date_to && Carbon::parse($application->date_to)->lt(Carbon::today())) {
+            $endedDate = Carbon::parse($application->date_to)->format('M d, Y');
+            $msg = "Leave Application {$application->reference_code} cannot be recalled because its inclusive leave dates already ended on {$endedDate}.";
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->back()->with('error', $msg);
+        }
+
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
             'recall_reason' => ['required', 'string', 'min:5', 'max:500'],
         ], [
