@@ -927,15 +927,20 @@ class EmployeeDashboardController extends Controller
             ->firstOrFail();
 
         $user = Auth::user();
+        $isOwner = $user && $user->employee_id && (int) $user->employee_id === (int) $application->employee_id;
         $isDeptHead = $user && $user->isDepartmentHead($application->employee?->office_id);
         $isMayor = $user && $user->isMayor();
 
-        if (!$user || $user->role === 'hrmu_staff' || (!$isDeptHead && !$isMayor)) {
-            abort(403, "Unauthorized: Only the Head of Department or Municipal Mayor can cancel leave applications. HR Staff may only add remarks or notes.");
+        if (!$user || ($user->role === 'hrmu_staff' && !$isOwner) || (!$isOwner && !$isDeptHead && !$isMayor)) {
+            abort(403, "Unauthorized: Only the applicant, Head of Department, or Municipal Mayor can cancel leave applications. HR Staff may only add remarks or notes.");
         }
 
         if ($application->status === 'Cancelled') {
             return redirect()->back()->with('error', "Application {$application->reference_code} is already cancelled.");
+        }
+
+        if ($application->status === 'Recalled') {
+            return redirect()->back()->with('error', "Application {$application->reference_code} cannot be cancelled because it was already recalled.");
         }
 
         if ($application->status === 'Disapproved') {
