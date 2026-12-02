@@ -563,6 +563,106 @@
             </div>
         </div>
 
+        <!-- Working Days & Basud Holiday Calendar Configuration -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gov-50 text-gov-700 border border-gov-200 flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-calendar-blank text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">Working Days &amp; Basud Holiday Calendar</h3>
+                        <p class="text-xs text-slate-500">Configure municipal working days and click any date on the calendar to add Basud local holidays.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Interactive Monthly Calendar -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                        <button type="button" onclick="changeAdminCalMonth(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+                            &larr; Prev
+                        </button>
+                        <div id="adminCalMonthLabel" class="text-sm font-extrabold text-slate-900"></div>
+                        <button type="button" onclick="changeAdminCalMonth(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+                            Next &rarr;
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold uppercase text-slate-500 py-1">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div id="adminCalGrid" class="grid grid-cols-7 gap-1"></div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> Working Day</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 border border-slate-300 inline-block"></span> Non-Working Day</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-300 inline-block"></span> Holiday (PH / Basud)</span>
+                    </div>
+                </div>
+
+                <!-- Right: Working Days Checkboxes + Custom Holiday Form -->
+                <div class="lg:col-span-5 space-y-5">
+                    <!-- 1. Working Weekdays Form -->
+                    <form method="POST" action="{{ route('admin.calendar.weekdays') }}" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                        @csrf
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-800">1. Municipal Working Days</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+                            @foreach([1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'] as $isoDay => $dayName)
+                                <label class="flex items-center gap-2 px-2.5 py-2 rounded-lg border bg-white text-xs font-semibold text-slate-800 cursor-pointer hover:bg-slate-50">
+                                    <input type="checkbox" name="working_weekdays[]" value="{{ $isoDay }}" {{ in_array($isoDay, $workingWeekdays ?? [1,2,3,4], true) ? 'checked' : '' }} class="rounded border-slate-300 text-gov-700 focus:ring-gov-600">
+                                    <span>{{ $dayName }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <button type="submit" class="w-full py-2 px-4 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-bold transition cursor-pointer">
+                            Save Working Days
+                        </button>
+                    </form>
+
+                    <!-- 2. Add Basud Local Holiday Form -->
+                    <form method="POST" action="{{ route('admin.calendar.holidays.store') }}" class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
+                        @csrf
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-950">2. Add Basud Local Holiday</div>
+                        <div>
+                            <label for="admin_holiday_date" class="block text-[11px] font-bold text-slate-700 mb-1">Selected Date</label>
+                            <input type="date" id="admin_holiday_date" name="holiday_date" required value="{{ date('Y-m-d') }}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 bg-white">
+                        </div>
+                        <div>
+                            <label for="admin_holiday_name" class="block text-[11px] font-bold text-slate-700 mb-1">Holiday Name / Description</label>
+                            <input type="text" id="admin_holiday_name" name="holiday_name" required maxlength="120" placeholder="e.g. Basud Founding Anniversary / Municipal Fiesta" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 bg-white">
+                        </div>
+                        <button type="submit" class="w-full py-2 px-4 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition cursor-pointer">
+                            Save Basud Holiday
+                        </button>
+                    </form>
+
+                    <!-- 3. Custom Basud Holidays List -->
+                    @if(!empty($customHolidays))
+                        <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2 max-h-48 overflow-y-auto">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Custom Basud Holidays</div>
+                            @foreach($customHolidays as $hDate => $hName)
+                                <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-slate-100 last:border-0">
+                                    <div class="min-w-0">
+                                        <span class="font-mono font-bold text-rose-700">{{ $hDate }}</span>
+                                        <span class="text-slate-700 font-medium block truncate">{{ $hName }}</span>
+                                    </div>
+                                    <form method="POST" action="{{ route('admin.calendar.holidays.destroy', $hDate) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2 py-1 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded cursor-pointer">
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
     </div>
 
 </div>
@@ -1806,5 +1906,84 @@
             openCreateUserModal();
         });
     @endif
+
+    // Admin Working Days & Basud Holiday Calendar
+    const adminWorkingWeekdays = @json($workingWeekdays ?? [1, 2, 3, 4]);
+    const adminHolidaysMap = @json($allHolidaysMap ?? []);
+    let adminCalDate = new Date();
+    adminCalDate.setDate(1);
+
+    function changeAdminCalMonth(delta) {
+        adminCalDate.setMonth(adminCalDate.getMonth() + delta);
+        renderAdminCalendar();
+    }
+
+    function selectAdminCalDate(isoDate) {
+        const input = document.getElementById('admin_holiday_date');
+        if (input) {
+            input.value = isoDate;
+            const nameInput = document.getElementById('admin_holiday_name');
+            if (nameInput) {
+                if (adminHolidaysMap[isoDate]) {
+                    nameInput.value = adminHolidaysMap[isoDate];
+                }
+                nameInput.focus();
+            }
+        }
+    }
+
+    function renderAdminCalendar() {
+        const label = document.getElementById('adminCalMonthLabel');
+        const grid = document.getElementById('adminCalGrid');
+        if (!label || !grid) return;
+
+        const year = adminCalDate.getFullYear();
+        const month = adminCalDate.getMonth();
+        label.textContent = adminCalDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        grid.innerHTML = '';
+
+        for (let i = 0; i < firstDay; i++) {
+            const empty = document.createElement('div');
+            empty.className = 'h-14 rounded-lg bg-slate-50/50';
+            grid.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const mm = String(month + 1).padStart(2, '0');
+            const dd = String(day).padStart(2, '0');
+            const iso = `${year}-${mm}-${dd}`;
+            const jsDay = new Date(year, month, day).getDay();
+            const isoWeekday = jsDay === 0 ? 7 : jsDay;
+            const isWorkingWeekday = adminWorkingWeekdays.includes(isoWeekday);
+            const holidayName = adminHolidaysMap[iso] || null;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.onclick = () => selectAdminCalDate(iso);
+
+            let cellClass = 'h-14 p-1.5 rounded-lg border text-left flex flex-col justify-between transition cursor-pointer ';
+            if (holidayName) {
+                cellClass += 'bg-rose-50 border-rose-300 text-rose-900 hover:bg-rose-100';
+            } else if (!isWorkingWeekday) {
+                cellClass += 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200';
+            } else {
+                cellClass += 'bg-white border-slate-200 text-slate-900 hover:border-gov-500 hover:bg-gov-50';
+            }
+            btn.className = cellClass;
+            btn.title = holidayName ? `${iso}: ${holidayName}` : (isWorkingWeekday ? `${iso}: Working Day (Click to add holiday)` : `${iso}: Non-Working Day`);
+            btn.innerHTML = `
+                <span class="text-xs font-bold">${day}</span>
+                ${holidayName ? `<span class="text-[9px] font-bold leading-tight truncate text-rose-700">${holidayName}</span>` : (!isWorkingWeekday ? `<span class="text-[9px] font-semibold text-slate-400">Off</span>` : '')}
+            `;
+            grid.appendChild(btn);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        renderAdminCalendar();
+    });
 </script>
 @endsection

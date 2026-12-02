@@ -97,6 +97,14 @@ class AdminController extends Controller
         $totalBackupSizeFormatted = BackupService::formatBytes($totalBackupBytes);
         $lastBackupDate = !empty($backups) ? $backups[0]['created_at'] : 'None Recorded';
 
+        // 9. Working Days & Basud Local Holiday Calendar
+        $workingWeekdays = \App\Services\WorkingDayService::getWorkingWeekdays();
+        $customHolidays = \App\Services\WorkingDayService::getCustomHolidays();
+        $allHolidaysMap = array_merge(
+            \App\Services\WorkingDayService::getHolidays($currentYear),
+            \App\Services\WorkingDayService::getHolidays($currentYear + 1)
+        );
+
         return view('admin.dashboard', compact(
             'totalEmployees',
             'activeEmployees',
@@ -120,7 +128,10 @@ class AdminController extends Controller
             'currentYear',
             'backups',
             'totalBackupSizeFormatted',
-            'lastBackupDate'
+            'lastBackupDate',
+            'workingWeekdays',
+            'customHolidays',
+            'allHolidaysMap'
         ));
     }
 
@@ -627,5 +638,62 @@ class AdminController extends Controller
 
         return redirect()->route('admin.dashboard')
             ->with('success', "User account @{$username} ({$employeeName}) has been permanently deleted from the system.");
+    }
+
+    /**
+     * Update which days of the week are considered working days (ISO 1=Mon .. 7=Sun).
+     */
+    public function updateWorkingWeekdays(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'working_weekdays' => ['required', 'array', 'min:1'],
+            'working_weekdays.*' => ['integer', 'between:1,7'],
+        ], [
+            'working_weekdays.required' => 'Please select at least one working day.',
+        ]);
+
+        $settings = \App\Services\WorkingDayService::getCalendarSettings();
+        $settings['working_weekdays'] = array_values(array_unique(array_map('intval', $validated['working_weekdays'])));
+        sort($settings['working_weekdays']);
+        \App\Services\WorkingDayService::saveCalendarSettings($settings);
+
+        return redirect()->route('admin.dashboard')->with('success', 'Municipal working days configuration updated successfully.');
+    }
+
+    /**
+     * Add or update a Basud local holiday on the Admin calendar.
+     */
+    public function saveCustomHoliday(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'holiday_date' => ['required', 'date_format:Y-m-d'],
+            'holiday_name' => ['required', 'string', 'min:3', 'max:120'],
+        ], [
+            'holiday_date.required' => 'Please select a holiday date from the calendar.',
+            'holiday_name.required' => 'Please enter the name of the holiday.',
+        ]);
+
+        $settings = \App\Services\WorkingDayService::getCalendarSettings();
+        $settings['custom_holidays'][$validated['holiday_date']] = trim($validated['holiday_name']);
+        ksort($settings['custom_holidays']);
+        \App\Services\WorkingDayService::saveCalendarSettings($settings);
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', "Holiday '{$validated['holiday_name']}' ({$validated['holiday_date']}) added to the municipal calendar.");
+    }
+
+    /**
+     * Remove a custom Basud holiday from the Admin calendar.
+     */
+    public function deleteCustomHoliday(string $date): RedirectResponse
+    {
+        $settings = \App\Services\WorkingDayService::getCalendarSettings();
+        if (isset($settings['custom_holidays'][$date])) {
+            unset($settings['custom_holidays'][$date]);
+            \App\Services\WorkingDayService::saveCalendarSettings($settings);
+        }
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', "Custom holiday for {$date} removed from the municipal calendar.");
     }
 }

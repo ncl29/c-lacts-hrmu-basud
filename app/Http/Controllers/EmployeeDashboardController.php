@@ -233,6 +233,7 @@ class EmployeeDashboardController extends Controller
             WorkingDayService::getHolidays($currentYear),
             WorkingDayService::getHolidays($currentYear + 1)
         );
+        $workingWeekdays = WorkingDayService::getWorkingWeekdays();
 
         return view('employee.dashboard', compact(
             'employee',
@@ -247,7 +248,8 @@ class EmployeeDashboardController extends Controller
             'allEmployees',
             'leaveDocRules',
             'monetizationInfo',
-            'holidaysMap'
+            'holidaysMap',
+            'workingWeekdays'
         ));
     }
 

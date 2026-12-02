@@ -23,6 +23,63 @@ class WorkingDayService
      * @var array<int, array<string, string>>
      */
     protected static array $holidayCache = [];
+    protected static ?array $settingsCache = null;
+
+    /**
+     * Load Admin-configured working days and custom municipal holidays.
+     * Defaults to Monday–Thursday (ISO 1..4) for LGU Basud.
+     */
+    public static function getCalendarSettings(): array
+    {
+        if (self::$settingsCache !== null) {
+            return self::$settingsCache;
+        }
+
+        $defaults = [
+            'working_weekdays' => [1, 2, 3, 4], // Mon-Thu
+            'custom_holidays' => [],
+        ];
+
+        $path = storage_path('app/work_calendar_settings.json');
+        if (file_exists($path)) {
+            $decoded = json_decode((string) file_get_contents($path), true);
+            if (is_array($decoded)) {
+                $weekdays = array_values(array_unique(array_map('intval', $decoded['working_weekdays'] ?? $defaults['working_weekdays'])));
+                $weekdays = array_values(array_filter($weekdays, fn($d) => $d >= 1 && $d <= 7));
+                $custom = is_array($decoded['custom_holidays'] ?? null) ? $decoded['custom_holidays'] : [];
+                self::$settingsCache = [
+                    'working_weekdays' => $weekdays,
+                    'custom_holidays' => $custom,
+                ];
+                return self::$settingsCache;
+            }
+        }
+
+        self::$settingsCache = $defaults;
+        return self::$settingsCache;
+    }
+
+    public static function saveCalendarSettings(array $settings): void
+    {
+        $path = storage_path('app/work_calendar_settings.json');
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        file_put_contents($path, json_encode($settings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        self::$settingsCache = null;
+        self::$holidayCache = [];
+    }
+
+    public static function getWorkingWeekdays(): array
+    {
+        return self::getCalendarSettings()['working_weekdays'];
+    }
+
+    public static function getCustomHolidays(): array
+    {
+        return self::getCalendarSettings()['custom_holidays'];
+    }
 
     /**
      * Retrieve all recognized regular, special non-working, and municipal holidays for a given year.
@@ -98,6 +155,13 @@ class WorkingDayService
             $holidays = array_merge($holidays, $configHolidays);
         }
 
+        // Merge Admin-configured custom Basud municipal holidays for this year
+        foreach (self::getCustomHolidays() as $dateKey => $label) {
+            if (str_starts_with((string) $dateKey, sprintf('%04d-', $year))) {
+                $holidays[$dateKey] = $label;
+            }
+        }
+
         ksort($holidays);
         self::$holidayCache[$year] = $holidays;
 
@@ -127,13 +191,13 @@ class WorkingDayService
     }
 
     /**
-     * Determines whether a given date is a working day (Monday–Thursday, excluding Fridays, weekends, and holidays).
+     * Determines whether a given date is a working day based on Admin-configured weekdays and holidays.
      */
     public static function isWorkingDay(Carbon|string $date): bool
     {
         $d = $date instanceof Carbon ? $date : Carbon::parse($date);
 
-        if ($d->isWeekend() || $d->isFriday()) {
+        if (!in_array($d->dayOfWeekIso, self::getWorkingWeekdays(), true)) {
             return false;
         }
 

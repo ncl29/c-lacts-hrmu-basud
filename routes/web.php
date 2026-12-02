@@ -116,6 +116,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/backups/create', [AdminController::class, 'createBackup'])->name('backups.create');
         Route::get('/backups/download/{filename}', [AdminController::class, 'downloadBackup'])->name('backups.download');
         Route::delete('/backups/{filename}', [AdminController::class, 'destroyBackup'])->name('backups.destroy');
+
+        // Working Days & Basud Local Holiday Calendar Configuration
+        Route::post('/calendar/weekdays', [AdminController::class, 'updateWorkingWeekdays'])->name('calendar.weekdays');
+        Route::post('/calendar/holidays', [AdminController::class, 'saveCustomHoliday'])->name('calendar.holidays.store');
+        Route::delete('/calendar/holidays/{date}', [AdminController::class, 'deleteCustomHoliday'])->name('calendar.holidays.destroy');
     });
 
     // 5. Document Routing & QR Traceability API Endpoints
