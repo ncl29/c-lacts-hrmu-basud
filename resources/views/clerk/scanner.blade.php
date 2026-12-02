@@ -795,6 +795,11 @@
             }
         } catch (e) {
             console.error(e);
+            document.getElementById('resolved_application_id').value = '';
+            currentLoadedApp = null;
+            document.getElementById('previewCard').classList.add('hidden');
+            document.getElementById('lookupErrorText').innerText = 'Failed to look up application details. Please check your connection or refresh the page.';
+            document.getElementById('lookupError').classList.remove('hidden');
         }
     }
 
@@ -1331,6 +1336,13 @@
         if (!str) return '';
         return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const refInput = document.getElementById('reference_code');
+        if (refInput && refInput.value.trim().length >= 6) {
+            lookupReference();
+        }
+    });
 
 </script>
 @endsection
