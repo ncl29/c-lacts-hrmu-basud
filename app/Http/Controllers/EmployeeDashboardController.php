@@ -106,7 +106,7 @@ class EmployeeDashboardController extends Controller
             $currentYear,
             $leaveTypes->keyBy('code'),
             $employeeRecords,
-            $allEmployeeApps->whereNotIn('status', ['Disapproved', 'Cancelled'])->values()
+            $allEmployeeApps->whereNotIn('status', ['Disapproved', 'Cancelled', 'Recalled'])->values()
         );
         $usedByCode = $leaveUsage['usedByCode'];
         $takenItems = $leaveUsage['takenItems'];
@@ -152,7 +152,7 @@ class EmployeeDashboardController extends Controller
         // Compute on-screen reminders using already-loaded applications
         $reminders = $this->getEmployeeReminders(
             $employee->employee_id,
-            $allEmployeeApps->whereNotIn('status', ['Cancelled', 'Disapproved'])->sortBy('date_from')->values()
+            $allEmployeeApps->whereNotIn('status', ['Cancelled', 'Disapproved', 'Recalled'])->sortBy('date_from')->values()
         );
 
         // Fetch CSC Form 6 rules map for supporting document auto-determination
@@ -290,7 +290,7 @@ class EmployeeDashboardController extends Controller
         // Note: Excluded for monetization since monetization converts credits into cash without requiring absence from work.
         if (!$isMonetization) {
             $overlap = LeaveApplication::where('employee_id', $validated['employee_id'])
-                ->whereNotIn('status', ['Disapproved', 'Cancelled'])
+                ->whereNotIn('status', ['Disapproved', 'Cancelled', 'Recalled'])
                 ->whereNotIn('details_type', ['monetization', 'monetization_special'])
                 ->where(function ($query) use ($validated) {
                     $query->where('date_from', '<=', $validated['date_to'])
@@ -603,7 +603,7 @@ class EmployeeDashboardController extends Controller
 
         $applications = $preloadedApplications ?? LeaveApplication::with('leaveType')
             ->where('employee_id', $employeeId)
-            ->whereNotIn('status', ['Disapproved', 'Cancelled'])
+            ->whereNotIn('status', ['Disapproved', 'Cancelled', 'Recalled'])
             ->get();
 
         $service = app(LeaveRecordService::class);
@@ -762,7 +762,7 @@ class EmployeeDashboardController extends Controller
 
         $activeApps = $preloadedActiveApps ?? LeaveApplication::with(['leaveType', 'currentLocation'])
             ->where('employee_id', $employeeId)
-            ->whereNotIn('status', ['Cancelled', 'Disapproved'])
+            ->whereNotIn('status', ['Cancelled', 'Disapproved', 'Recalled'])
             ->orderBy('date_from', 'asc')
             ->get();
 
@@ -969,46 +969,11 @@ class EmployeeDashboardController extends Controller
 
             // 3. If application was approved, remove ledger entry and restore specific leave balances
             if ($wasApproved) {
-                LeaveLedgerEntry::where('application_id', $application->application_id)->delete();
-
-                $year = Carbon::parse($application->date_from)->year;
-                $balance = LeaveBalance::where('employee_id', $application->employee_id)
-                    ->where('leave_type_id', $application->leave_type_id)
-                    ->where('year', $year)
-                    ->first();
-                if ($balance) {
-                    $balance->update([
-                        'balance' => round((float)$balance->balance + (float)$application->days_requested, 3),
-                        'last_posted_at' => Carbon::now(),
-                    ]);
-                }
-
-                // If FL, also restore VL balance
-                if ($application->leaveType && $application->leaveType->code === 'FL') {
-                    $vlType = LeaveType::where('code', 'VL')->first();
-                    if ($vlType) {
-                        $vlBal = LeaveBalance::where('employee_id', $application->employee_id)
-                            ->where('leave_type_id', $vlType->leave_type_id)
-                            ->where('year', $year)
-                            ->first();
-                        if ($vlBal) {
-                            $vlBal->update([
-                                'balance' => round((float)$vlBal->balance + (float)$application->days_requested, 3),
-                                'last_posted_at' => Carbon::now(),
-                            ]);
-                        }
-                    }
-                }
+                $this->restoreApprovedLeaveCredits($application);
             }
 
             // 4. Remove row from employee's Leave Record Card if present, and recalculate running balances
-            $record = LeaveRecord::where('application_id', $application->application_id)->first();
-            if ($record) {
-                $record->delete();
-            }
-
-            $leaveRecordService = app(\App\Services\LeaveRecordService::class);
-            $leaveRecordService->recalculateEmployeeBalances($application->employee_id);
+            $this->removeLeaveRecordAndRecalculate($application);
 
             // 5. Record audit log
             AuditLog::create([
@@ -1046,6 +1011,167 @@ class EmployeeDashboardController extends Controller
                 ->with('cancelled_reference_code', $application->reference_code)
                 ->with('cancellation_was_approved', $wasApproved);
         });
+    }
+
+    /**
+     * Recall an already-approved leave application due to unforeseen circumstances
+     * (e.g., typhoons, calamities, or emergencies in the exigency of the service).
+     * Authorized exclusively for the Head of Department (for their department) and Municipal Mayor.
+     */
+    public function recallLeave(Request $request, $id)
+    {
+        $application = LeaveApplication::with(['employee.office', 'leaveType'])
+            ->where('application_id', $id)
+            ->orWhere('reference_code', $id)
+            ->firstOrFail();
+
+        $user = Auth::user();
+        $isDeptHead = $user && $user->isDepartmentHead($application->employee?->office_id)
+            && (int) $user->employee_id !== (int) $application->employee_id;
+        $isMayor = $user && $user->isMayor();
+
+        if (!$user || $user->role === 'hrmu_staff' || (!$isDeptHead && !$isMayor)) {
+            $msg = 'Unauthorized: Only the Head of Department or Municipal Mayor can recall an approved leave application.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            abort(403, $msg);
+        }
+
+        if ($application->status !== 'Approved') {
+            $msg = "Only approved leave applications can be recalled. Application {$application->reference_code} is currently {$application->status}.";
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return redirect()->back()->with('error', $msg);
+        }
+
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'recall_reason' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'recall_reason.required' => 'Please provide remarks explaining the reason for recalling this approved leave (e.g., typhoon, emergency).',
+            'recall_reason.min' => 'Recall remarks must be at least 5 characters.',
+        ]);
+
+        if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $validator->errors()->first('recall_reason'),
+                ], 422);
+            }
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        $reasonText = trim($validator->validated()['recall_reason']);
+
+        return DB::transaction(function () use ($application, $request, $user, $isMayor, $reasonText) {
+            $userId = $user?->user_id ?? 1;
+            $actorOfficeId = $user->employee?->office_id ?? $application->current_location_office_id ?? $application->employee?->office_id ?? 1;
+
+            $application->update([
+                'status' => 'Recalled',
+            ]);
+
+            $log = RoutingLog::create([
+                'application_id' => $application->application_id,
+                'office_id' => $actorOfficeId,
+                'scanned_by' => $userId,
+                'action' => 'RECALLED',
+                'method' => $request->expectsJson() ? 'QR_SCAN' : 'SYSTEM',
+                'scanned_at' => Carbon::now(),
+                'remarks' => "Approved Leave Recalled: {$reasonText} (Credits restored)",
+            ]);
+
+            $this->restoreApprovedLeaveCredits($application);
+            $this->removeLeaveRecordAndRecalculate($application);
+
+            AuditLog::create([
+                'user_id' => $userId,
+                'action' => 'RECALL_APPROVED_LEAVE_APPLICATION',
+                'table_name' => 'leave_applications',
+                'record_id' => $application->application_id,
+                'details' => json_encode([
+                    'reference_code' => $application->reference_code,
+                    'reason' => $reasonText,
+                    'recalled_by_role' => $isMayor ? 'Mayor' : 'Department Head',
+                ]),
+                'ip_address' => $request->ip() ?? '127.0.0.1',
+                'logged_at' => Carbon::now(),
+            ]);
+
+            $successMsg = "Approved Leave Application {$application->reference_code} has been recalled. Deducted leave credits have been restored.";
+
+            DB::afterCommit(function () use ($application, $user, $reasonText) {
+                $application->loadMissing(['employee.office', 'employee.user', 'leaveType']);
+                \App\Services\LeaveNotificationService::notifyStatusUpdate(
+                    $application,
+                    'RECALLED',
+                    $user->employee?->office ?? $application->employee?->office,
+                    $reasonText
+                );
+            });
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $successMsg,
+                    'data' => $log,
+                ]);
+            }
+
+            return redirect()->back()->with('success', $successMsg);
+        });
+    }
+
+    /**
+     * Restore leave ledger entries and balances when an Approved application is cancelled or recalled.
+     */
+    private function restoreApprovedLeaveCredits(LeaveApplication $application): void
+    {
+        LeaveLedgerEntry::where('application_id', $application->application_id)->delete();
+
+        $year = Carbon::parse($application->date_from)->year;
+        $balance = LeaveBalance::where('employee_id', $application->employee_id)
+            ->where('leave_type_id', $application->leave_type_id)
+            ->where('year', $year)
+            ->first();
+        if ($balance) {
+            $balance->update([
+                'balance' => round((float) $balance->balance + (float) $application->days_requested, 3),
+                'last_posted_at' => Carbon::now(),
+            ]);
+        }
+
+        if ($application->leaveType && $application->leaveType->code === 'FL') {
+            $vlType = LeaveType::where('code', 'VL')->first();
+            if ($vlType) {
+                $vlBal = LeaveBalance::where('employee_id', $application->employee_id)
+                    ->where('leave_type_id', $vlType->leave_type_id)
+                    ->where('year', $year)
+                    ->first();
+                if ($vlBal) {
+                    $vlBal->update([
+                        'balance' => round((float) $vlBal->balance + (float) $application->days_requested, 3),
+                        'last_posted_at' => Carbon::now(),
+                    ]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Remove pending/approved row from Leave Record Card and recalculate running balances.
+     */
+    private function removeLeaveRecordAndRecalculate(LeaveApplication $application): void
+    {
+        $record = LeaveRecord::where('application_id', $application->application_id)->first();
+        if ($record) {
+            $record->delete();
+        }
+
+        $leaveRecordService = app(\App\Services\LeaveRecordService::class);
+        $leaveRecordService->recalculateEmployeeBalances($application->employee_id);
     }
 
     /**

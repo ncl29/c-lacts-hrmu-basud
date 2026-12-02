@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
         })->name('leave-record.print');
         Route::post('/leave/store', [EmployeeDashboardController::class, 'storeLeave'])->name('leave.store');
         Route::post('/leave/{id}/cancel', [EmployeeDashboardController::class, 'cancelLeave'])->name('leave.cancel');
+        Route::post('/leave/{id}/recall', [EmployeeDashboardController::class, 'recallLeave'])->name('leave.recall');
     });
 
     // Printable Civil Service Form No. 6 (Revised 2020)
@@ -73,6 +74,9 @@ Route::middleware('auth')->group(function () {
     Route::prefix('clerk')->name('clerk.')->middleware('role:scanner_authorized')->group(function () {
         Route::get('/scanner', [DocumentRoutingController::class, 'scannerView'])->name('scanner');
     });
+
+    // Department Filings Oversight (HRMU Staff, Admin, Mayor, and Department Heads scoped to their office)
+    Route::get('/hr/department-filings', [\App\Http\Controllers\HrDepartmentFilingsController::class, 'index'])->name('hr.department-filings.index');
 
     // 3. HR Attendance Encoding & Starla Computation Engine (HR Staff, Admin)
     Route::prefix('hr')->name('hr.')->middleware('role:hrmu_staff,admin')->group(function () {
@@ -91,7 +95,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/tardiness', [HrAttendanceController::class, 'create'])->name('tardiness.create');
         Route::post('/tardiness/store', [HrAttendanceController::class, 'store'])->name('tardiness.store');
         Route::get('/starla-tables', [HrAttendanceController::class, 'starlaTables'])->name('starla.tables');
-        Route::get('/department-filings', [\App\Http\Controllers\HrDepartmentFilingsController::class, 'index'])->name('department-filings.index');
         Route::post('/department-filings/{id}/remark', [\App\Http\Controllers\HrDepartmentFilingsController::class, 'addRemark'])->name('department-filings.remark');
     });
 

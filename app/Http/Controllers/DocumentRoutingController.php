@@ -127,14 +127,17 @@ class DocumentRoutingController extends Controller
         $allLogs = $application->routingLogs;
         $latestLog = $application->latestRoutingLog;
 
-        // Check for cancellation
-        if ($status === 'Cancelled') {
+        // Check for cancellation or emergency recall
+        if (in_array($status, ['Cancelled', 'Recalled'], true)) {
+            $isRecalled = $status === 'Recalled';
             return [
                 'is_completed' => true,
                 'can_act' => false,
-                'completion_type' => 'CANCELLED',
-                'title' => 'Application Cancelled',
-                'reason' => 'This leave application has been cancelled. No further physical routing actions are permitted.',
+                'completion_type' => $isRecalled ? 'RECALLED' : 'CANCELLED',
+                'title' => $isRecalled ? 'Approved Leave Recalled' : 'Application Cancelled',
+                'reason' => $isRecalled
+                    ? 'This approved leave application has been recalled due to unforeseen circumstances or emergency. Deducted leave credits have been restored.'
+                    : 'This leave application has been cancelled. No further physical routing actions are permitted.',
                 'suggested_action' => null,
                 'allowed_actions' => [],
             ];
@@ -619,6 +622,10 @@ class DocumentRoutingController extends Controller
                 'is_mayor_office' => self::isMayorOffice($currentOffice),
                 'is_hrmu_office' => self::isHrmuOffice($currentOffice),
                 'has_reached_hrmu' => $application->hasReachedHrmu(),
+                'can_recall' => $application->status === 'Approved'
+                    && $user
+                    && $user->role !== 'hrmu_staff'
+                    && ($user->isMayor() || ($user->isDepartmentHead($application->employee?->office_id) && (int) $user->employee_id !== (int) $application->employee_id)),
                 'attachments' => $application->attachments->map(fn($att) => [
                     'attachment_id' => $att->attachment_id,
                     'document_type' => $att->document_type,
@@ -1161,6 +1168,7 @@ class DocumentRoutingController extends Controller
             'RECOMMENDED_DISAPPROVAL' => 'Recommended for Disapproval',
             'APPROVED_PHYSICAL' => 'Approved',
             'DISAPPROVED_PHYSICAL' => 'Disapproved',
+            'RECALLED' => 'Recalled',
             default => 'Under Processing',
         };
     }
@@ -1177,6 +1185,7 @@ class DocumentRoutingController extends Controller
             'RECOMMENDED_DISAPPROVAL' => "Recommended for Disapproval by Dept Head",
             'APPROVED_PHYSICAL' => "Approved by Municipal Mayor (Physical Signature)",
             'DISAPPROVED_PHYSICAL' => "Disapproved by Municipal Mayor",
+            'RECALLED' => "Approved Leave Recalled (Unforeseen Circumstances / Emergency)",
             default => "{$action} at {$officeName}",
         };
     }
@@ -1292,7 +1301,7 @@ class DocumentRoutingController extends Controller
         }, $now);
 
         $slaLimitWorkingDays = 5;
-        $isTerminal = in_array($application->status, ['Approved', 'Disapproved', 'Cancelled']);
+        $isTerminal = in_array($application->status, ['Approved', 'Disapproved', 'Cancelled', 'Recalled']);
 
         $complianceStatus = 'ON_TIME';
         if (!$isTerminal) {

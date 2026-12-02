@@ -774,24 +774,47 @@
 
                 const isFull = (app.completion_type === 'FULLY_COMPLETED' || app.is_completed);
                 const isCancelled = (app.completion_type === 'CANCELLED' || app.status === 'Cancelled');
+                const isRecalled = (app.completion_type === 'RECALLED' || app.status === 'Recalled');
+                const recallPanelHtml = app.can_recall ? `
+                    <div class="mt-4 pt-4 border-t border-rose-200 bg-rose-50/70 p-3 rounded-xl border">
+                        <div class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                            <i class="ph-bold ph-arrow-u-up-left text-base"></i>
+                            <span>Emergency Recall of Approved Leave (Dept Head / Mayor Only)</span>
+                        </div>
+                        <p class="text-xs text-rose-800 mt-1">
+                            Recall this approved leave due to unforeseen circumstances (e.g., typhoon, calamity, or exigency of service). Deducted leave credits will be restored.
+                        </p>
+                        <div class="mt-2 flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="scannerRecallReason_${app.application_id}" maxlength="500" placeholder="Enter recall remarks / reason (Required, min 5 chars)..." class="flex-1 border border-rose-300 rounded-lg px-3 py-2 text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-rose-600">
+                            <button type="button" id="scannerRecallBtn_${app.application_id}" onclick="submitScannerRecall(${app.application_id})" class="px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer shrink-0">
+                                Recall Leave
+                            </button>
+                        </div>
+                    </div>
+                ` : '';
 
-                if (isCancelled) {
+                if (isCancelled || isRecalled) {
+                    const badgeLabel = isRecalled ? 'Recalled' : 'Cancelled';
+                    const titleLabel = isRecalled ? 'Approved Leave Recalled' : 'Application Cancelled';
+                    const defaultReason = isRecalled
+                        ? 'This approved leave application has been recalled due to unforeseen circumstances or emergency. Deducted leave credits have been restored.'
+                        : 'This leave application has been cancelled. No further physical routing actions are permitted.';
                     completedCard.innerHTML = `
-                        <div class="bg-rose-50 border border-rose-300 rounded-xl p-4 shadow-xs text-rose-950">
+                        <div class="${isRecalled ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-rose-50 border-rose-300 text-rose-950'} border rounded-xl p-4 shadow-xs">
                             <div class="flex items-start gap-3">
-                                <div class="w-12 h-12 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                                    <i class="ph ph-x-circle text-2xl"></i>
+                                <div class="w-12 h-12 rounded-xl ${isRecalled ? 'bg-amber-600' : 'bg-rose-600'} text-white flex items-center justify-center shrink-0 shadow-xs">
+                                    <i class="ph ${isRecalled ? 'ph-arrow-u-up-left' : 'ph-x-circle'} text-2xl"></i>
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold bg-rose-700 text-white uppercase tracking-wider">
-                                            <i class="ph ph-prohibit text-base"></i> Cancelled
+                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold ${isRecalled ? 'bg-amber-700' : 'bg-rose-700'} text-white uppercase tracking-wider">
+                                            <i class="ph ${isRecalled ? 'ph-warning' : 'ph-prohibit'} text-base"></i> ${badgeLabel}
                                         </span>
-                                        <span class="text-xs font-mono font-bold text-rose-900">${app.reference_code}</span>
+                                        <span class="text-xs font-mono font-bold">${app.reference_code}</span>
                                     </div>
-                                    <h4 class="text-base font-bold text-slate-950 mt-1">Application Cancelled</h4>
+                                    <h4 class="text-base font-bold text-slate-950 mt-1">${titleLabel}</h4>
                                     <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-                                        ${app.suggested_reason || 'This leave application has been cancelled. No further physical routing actions are permitted.'}
+                                        ${app.suggested_reason || defaultReason}
                                     </p>
                                 </div>
                             </div>
@@ -871,6 +894,7 @@
                                         </a>
                                         ` : ''}
                                     </div>
+                                    ${recallPanelHtml}
                                 </div>
                             </div>
                         </div>
@@ -903,6 +927,7 @@
                                         <i class="ph ph-info text-base shrink-0"></i>
                                         <span>The physical document is en route or undergoing review at the next destination. Routing actions at this desk are locked to prevent premature or duplicate records.</span>
                                     </div>
+                                    ${recallPanelHtml}
                                 </div>
                             </div>
                         </div>
@@ -1114,6 +1139,57 @@
             showToast('Failed to update routing status. Please check connection.', 'error');
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="ph ph-paper-plane-right text-xl"></i> <span>Update Routing Log</span>';
+        }
+    }
+
+    async function submitScannerRecall(appId) {
+        const input = document.getElementById(`scannerRecallReason_${appId}`);
+        const btn = document.getElementById(`scannerRecallBtn_${appId}`);
+        const reason = input ? input.value.trim() : '';
+
+        if (reason.length < 5) {
+            showToast('Please enter recall remarks (at least 5 characters) before recalling this approved leave.', 'warning');
+            if (input) input.focus();
+            return;
+        }
+
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Recalling...';
+        }
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        try {
+            const res = await fetch(`/leave/${appId}/recall`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ recall_reason: reason }),
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                playSuccessChime();
+                showToast(data.message, 'success');
+                lookupReference();
+            } else {
+                showToast(data.message || 'Failed to recall approved leave.', 'error');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'Recall Leave';
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Failed to recall approved leave. Please check connection.', 'error');
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Recall Leave';
+            }
         }
     }
 

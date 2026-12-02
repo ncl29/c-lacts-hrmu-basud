@@ -21,8 +21,25 @@ class HrDepartmentFilingsController extends Controller
 {
     public function index(Request $request): View
     {
-        $offices = Office::orderBy('office_name')->get();
-        $selectedOfficeId = $request->query('office_id');
+        $user = Auth::user();
+        $isHrOrAdmin = $user && in_array($user->role, ['hrmu_staff', 'admin'], true);
+        $isMayor = $user && $user->isMayor();
+        $isDeptHead = $user && $user->isDepartmentHead();
+
+        if (!$isHrOrAdmin && !$isMayor && !$isDeptHead) {
+            abort(403, 'Unauthorized: Department Filings is restricted to HRMU Staff, Administrators, the Municipal Mayor, and Department Heads.');
+        }
+
+        $isScopedDeptHead = !$isHrOrAdmin && !$isMayor && $isDeptHead;
+        $userOfficeId = $user->employee?->office_id;
+
+        $offices = $isScopedDeptHead && $userOfficeId
+            ? Office::where('office_id', $userOfficeId)->orderBy('office_name')->get()
+            : Office::orderBy('office_name')->get();
+
+        $selectedOfficeId = $isScopedDeptHead && $userOfficeId
+            ? (string) $userOfficeId
+            : $request->query('office_id');
         $selectedStatus = $request->query('status', 'all');
         $search = trim((string) $request->query('search', ''));
 
@@ -75,7 +92,11 @@ class HrDepartmentFilingsController extends Controller
             'totalApplications',
             'uniqueEmployeesCount',
             'inTransitCount',
-            'approvedCount'
+            'approvedCount',
+            'isHrOrAdmin',
+            'isMayor',
+            'isDeptHead',
+            'isScopedDeptHead'
         ));
     }
 

@@ -432,6 +432,10 @@
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
                                         <i class="ph-bold ph-check text-base"></i> Approved
                                     </span>
+                                @elseif($app->status === 'Recalled')
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                        <i class="ph-bold ph-arrow-u-up-left text-base"></i> Recalled
+                                    </span>
                                 @elseif($app->status === 'Cancelled')
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-800 border border-slate-300">
                                         <i class="ph-bold ph-prohibit text-base"></i> Cancelled

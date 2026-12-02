@@ -211,7 +211,7 @@ class WorkingDayService
     public static function isCancellationAllowed(LeaveApplication|Carbon|string $applicationOrDate, int $workingDays = 7): bool
     {
         if ($applicationOrDate instanceof LeaveApplication) {
-            if (in_array($applicationOrDate->status, ['Cancelled', 'Disapproved'], true)) {
+            if (in_array($applicationOrDate->status, ['Cancelled', 'Disapproved', 'Recalled'], true)) {
                 return false;
             }
             $filedAt = $applicationOrDate->created_at ?? $applicationOrDate->date_of_filing;

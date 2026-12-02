@@ -41,7 +41,7 @@ class SendLeaveScheduleReminders extends Command
         // A) Start within the next 7 days
         // B) Have an active 7-working-day cancellation window closing soon (within 24 hours / 1 working day)
         $query = LeaveApplication::with(['employee.user', 'leaveType'])
-            ->whereNotIn('status', ['Cancelled', 'Disapproved']);
+            ->whereNotIn('status', ['Cancelled', 'Disapproved', 'Recalled']);
 
         if ($targetEmployeeId) {
             $query->where('employee_id', $targetEmployeeId);
@@ -60,7 +60,7 @@ class SendLeaveScheduleReminders extends Command
 
         foreach ($allActiveApps as $app) {
             // Strict Negative Guardrail: Cancelled or Disapproved never receive reminders
-            if (in_array($app->status, ['Cancelled', 'Disapproved'])) {
+            if (in_array($app->status, ['Cancelled', 'Disapproved', 'Recalled'])) {
                 continue;
             }
 

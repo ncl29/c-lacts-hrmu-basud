@@ -119,6 +119,7 @@ class LeaveNotificationService
             'ATTACHMENT_REJECTED' => 'Supporting Document Rejected by HRMU',
             'ATTACHMENT_PENDING' => 'Supporting Document Status Reset to Pending',
             'CANCELLED' => 'Application Cancelled within 7-Working-Day Period',
+            'RECALLED' => 'Approved Leave Recalled due to Unforeseen Circumstances / Emergency',
             default => str_replace('_', ' ', $actionName),
         };
 
@@ -180,7 +181,7 @@ class LeaveNotificationService
         bool $force = false
     ): bool {
         // 1. Strict Negative Guardrail: Refrain if application is already cancelled or disapproved
-        if (in_array($application->status, ['Cancelled', 'Disapproved'])) {
+        if (in_array($application->status, ['Cancelled', 'Disapproved', 'Recalled'])) {
             Log::info("Upcoming leave reminder skipped: Application #{$application->reference_code} is already {$application->status}.");
             return false;
         }

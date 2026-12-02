@@ -445,6 +445,17 @@
                                 <div class="truncate">QR Document Scanner</div>
                             </div>
                         </a>
+
+                        @if(!in_array(Auth::user()->role, ['hrmu_staff', 'admin']) && (Auth::user()->isMayor() || Auth::user()->isDepartmentHead()))
+                            <a href="{{ route('hr.department-filings.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.department-filings.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}" title="View department leave filings and recall approved leaves in emergencies">
+                                <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.department-filings.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
+                                    <i class="ph-bold ph-buildings text-base"></i>
+                                </div>
+                                <div class="min-w-0 flex-1 leading-tight">
+                                    <div class="truncate">Department Filings</div>
+                                </div>
+                            </a>
+                        @endif
                     @endif
 
                     <!-- Section Label: HR Management -->
