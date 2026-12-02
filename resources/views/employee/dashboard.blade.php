@@ -765,9 +765,9 @@
                         <i class="ph-bold ph-calendar-check text-lg"></i>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Permitted Filing Window (3–5 Days Notice)</div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Permitted Filing Window (5-Day Advance Notice)</div>
                         <p id="permittedWindowText" class="text-xs sm:text-sm font-bold text-amber-950 mt-0.5">
-                            Leave start date must be 3 to 5 days after the filing date.
+                            Leave start date must be at least 5 days after the filing date.
                         </p>
                     </div>
                 </div>
@@ -1619,7 +1619,7 @@
             return { iso: `${yyyy}-${mm}-${dd}`, label: d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) };
         };
 
-        const minWindow = addDays(3);
+        const minWindow = addDays(5);
 
         fromInput.min = minWindow.iso;
         fromInput.removeAttribute('max');
@@ -1633,7 +1633,7 @@
         }
 
         if (hintText) {
-            hintText.textContent = `Earliest permitted leave start date: ${minWindow.label} (must be at least 3 days after filing; 3–5 days advance notice). You may pick any future date from ${minWindow.label} onward.`;
+            hintText.textContent = `Earliest permitted leave start date: ${minWindow.label} (at least 5 days before leave). You may pick any future date from ${minWindow.label} onward.`;
         }
     }
 
