@@ -1061,8 +1061,10 @@ class EmployeeDashboardController extends Controller
         ->firstOrFail();
 
         $user = Auth::user();
-        if (!$user || !$user->canViewApplicationDocument($application)) {
-            abort(403, "Unauthorized access to application document.");
+        $isHrOrAdmin = $user && in_array($user->role, ['hrmu_staff', 'admin'], true);
+        $isOwner = $user && $user->employee_id && (int) $user->employee_id === (int) $application->employee_id;
+        if (!$isHrOrAdmin && !$isOwner) {
+            abort(403, "Unauthorized: Only HRMU Staff and the respective employee may view or print Form 6 leave balances.");
         }
 
         // Before the employee prints the application, automatically populate Section 7.A

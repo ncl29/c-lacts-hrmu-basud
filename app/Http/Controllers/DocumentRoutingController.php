@@ -635,43 +635,52 @@ class DocumentRoutingController extends Controller
                     'view_url' => route('documents.view', $att->attachment_id),
                     'download_url' => route('documents.download', $att->attachment_id),
                 ]),
-                'certification' => [
-                    'is_certified' => (bool) $application->is_certified,
-                    'certified_as_of' => $application->certified_as_of ? $application->certified_as_of->format('F d, Y') : null,
-                    'vl_earned' => $application->certified_vl_earned !== null ? (float) $application->certified_vl_earned : null,
-                    'vl_less' => $application->certified_vl_less !== null ? (float) $application->certified_vl_less : null,
-                    'vl_balance' => $application->certified_vl_balance !== null ? (float) $application->certified_vl_balance : null,
-                    'sl_earned' => $application->certified_sl_earned !== null ? (float) $application->certified_sl_earned : null,
-                    'sl_less' => $application->certified_sl_less !== null ? (float) $application->certified_sl_less : null,
-                    'sl_balance' => $application->certified_sl_balance !== null ? (float) $application->certified_sl_balance : null,
-                    'certified_by' => $application->certifiedBy?->employee?->full_name ?? $application->certifiedBy?->username,
-                    'certified_at' => $application->certified_at ? $application->certified_at->format('M d, Y h:i A') : null,
-                    'system_live_balances' => (function() use ($application) {
-                        $year = Carbon::parse($application->date_from)->year;
-                        $vl = (float) (LeaveBalance::where('employee_id', $application->employee_id)
-                            ->whereHas('leaveType', fn($q) => $q->where('code', 'VL'))
-                            ->where('year', $year)
-                            ->value('balance') ?? 0.000);
-                        $sl = (float) (LeaveBalance::where('employee_id', $application->employee_id)
-                            ->whereHas('leaveType', fn($q) => $q->where('code', 'SL'))
-                            ->where('year', $year)
-                            ->value('balance') ?? 0.000);
-                        $isVl = in_array($application->leaveType->code, ['VL', 'FL']);
-                        $isSl = ($application->leaveType->code === 'SL');
-                        $vlLess = $isVl ? (float)$application->days_requested : 0.000;
-                        $slLess = $isSl ? (float)$application->days_requested : 0.000;
-                        return [
-                            'as_of_date' => Carbon::now()->format('Y-m-d'),
-                            'as_of_formatted' => Carbon::now()->format('F d, Y'),
-                            'vl_earned' => $vl,
-                            'vl_less' => $vlLess,
-                            'vl_balance' => max(0.000, round($vl - $vlLess, 3)),
-                            'sl_earned' => $sl,
-                            'sl_less' => $slLess,
-                            'sl_balance' => max(0.000, round($sl - $slLess, 3)),
-                        ];
-                    })(),
-                ],
+                'certification' => (function() use ($application) {
+                    $authUser = Auth::user();
+                    $canViewBalances = $authUser && (
+                        in_array($authUser->role, ['hrmu_staff', 'admin'], true) ||
+                        ($authUser->employee_id && (int) $authUser->employee_id === (int) $application->employee_id)
+                    );
+
+                    return [
+                        'can_view_balances' => $canViewBalances,
+                        'is_certified' => (bool) $application->is_certified,
+                        'certified_as_of' => $application->certified_as_of ? $application->certified_as_of->format('F d, Y') : null,
+                        'vl_earned' => ($canViewBalances && $application->certified_vl_earned !== null) ? (float) $application->certified_vl_earned : null,
+                        'vl_less' => ($canViewBalances && $application->certified_vl_less !== null) ? (float) $application->certified_vl_less : null,
+                        'vl_balance' => ($canViewBalances && $application->certified_vl_balance !== null) ? (float) $application->certified_vl_balance : null,
+                        'sl_earned' => ($canViewBalances && $application->certified_sl_earned !== null) ? (float) $application->certified_sl_earned : null,
+                        'sl_less' => ($canViewBalances && $application->certified_sl_less !== null) ? (float) $application->certified_sl_less : null,
+                        'sl_balance' => ($canViewBalances && $application->certified_sl_balance !== null) ? (float) $application->certified_sl_balance : null,
+                        'certified_by' => $application->certifiedBy?->employee?->full_name ?? $application->certifiedBy?->username,
+                        'certified_at' => $application->certified_at ? $application->certified_at->format('M d, Y h:i A') : null,
+                        'system_live_balances' => $canViewBalances ? (function() use ($application) {
+                            $year = Carbon::parse($application->date_from)->year;
+                            $vl = (float) (LeaveBalance::where('employee_id', $application->employee_id)
+                                ->whereHas('leaveType', fn($q) => $q->where('code', 'VL'))
+                                ->where('year', $year)
+                                ->value('balance') ?? 0.000);
+                            $sl = (float) (LeaveBalance::where('employee_id', $application->employee_id)
+                                ->whereHas('leaveType', fn($q) => $q->where('code', 'SL'))
+                                ->where('year', $year)
+                                ->value('balance') ?? 0.000);
+                            $isVl = in_array($application->leaveType->code, ['VL', 'FL']);
+                            $isSl = ($application->leaveType->code === 'SL');
+                            $vlLess = $isVl ? (float)$application->days_requested : 0.000;
+                            $slLess = $isSl ? (float)$application->days_requested : 0.000;
+                            return [
+                                'as_of_date' => Carbon::now()->format('Y-m-d'),
+                                'as_of_formatted' => Carbon::now()->format('F d, Y'),
+                                'vl_earned' => $vl,
+                                'vl_less' => $vlLess,
+                                'vl_balance' => max(0.000, round($vl - $vlLess, 3)),
+                                'sl_earned' => $sl,
+                                'sl_less' => $slLess,
+                                'sl_balance' => max(0.000, round($sl - $slLess, 3)),
+                            ];
+                        })() : null,
+                    ];
+                })(),
             ],
         ]);
     }

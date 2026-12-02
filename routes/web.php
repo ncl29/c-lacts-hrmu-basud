@@ -56,6 +56,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/leave-record', [\App\Http\Controllers\LeaveRecordController::class, 'employeeView'])->name('leave-record');
         Route::get('/leave-record/print', function(\Illuminate\Http\Request $request) {
             $user = Auth::user();
+            if ($user && $user->role === 'employee' && !$user->employee_id) {
+                abort(403, 'No employee profile is linked to this account.');
+            }
             $empId = $user?->employee_id ?? 1;
             return app(\App\Http\Controllers\LeaveRecordController::class)->printCard($request, $empId);
         })->name('leave-record.print');

@@ -675,23 +675,16 @@
                 // Render Section 7.A (Certification of Leave Credits) Panel
                 const certPanel = document.getElementById('section7APanel');
                 const cert = app.certification;
+                const canViewBalances = Boolean(cert && cert.can_view_balances);
                 if (certPanel && cert) {
                     if (cert.is_certified) {
-                        certPanel.innerHTML = `
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="inline-flex items-center gap-2 font-bold text-emerald-900">
-                                        <i class="ph ph-seal-check text-base"></i>
-                                        <span>Section 7.A: Certified by HRMU</span>
-                                    </span>
+                        const certFormLinkHtml = canViewBalances ? `
                                     <a href="/forms/form-6/${app.application_id}/print" target="_blank" class="text-gov-700 hover:text-gov-900 font-semibold underline flex items-center gap-1">
                                         <i class="ph ph-printer text-base"></i>
                                         <span>View Pre-Filled Form 6</span>
                                     </a>
-                                </div>
-                                <div class="text-slate-600 mt-1">
-                                    Certified as of <strong>${cert.certified_as_of || 'Verified'}</strong> by <strong>${cert.certified_by || 'HRMO II'}</strong>
-                                </div>
+                        ` : '';
+                        const certBalancesHtml = canViewBalances ? `
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 pt-2 border-t border-emerald-200 font-mono text-xs">
                                     <div class="bg-white p-2 rounded-lg border border-emerald-100">
                                         <span class="text-slate-500 font-sans block">Vacation Leave:</span>
@@ -702,9 +695,28 @@
                                         <span class="text-slate-800 font-bold">${Number(cert.sl_earned).toFixed(3)} - ${Number(cert.sl_less).toFixed(3)} = <span class="text-emerald-700">${Number(cert.sl_balance).toFixed(3)}</span></span>
                                     </div>
                                 </div>
+                        ` : `
+                                <div class="mt-2 pt-2 border-t border-emerald-200 text-slate-600 flex items-center gap-1.5">
+                                    <i class="ph ph-lock text-sm text-emerald-700"></i>
+                                    <span>Leave credit balances are restricted to HRMU and the applicant.</span>
+                                </div>
+                        `;
+                        certPanel.innerHTML = `
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-2 font-bold text-emerald-900">
+                                        <i class="ph ph-seal-check text-base"></i>
+                                        <span>Section 7.A: Certified by HRMU</span>
+                                    </span>
+                                    ${certFormLinkHtml}
+                                </div>
+                                <div class="text-slate-600 mt-1">
+                                    Certified as of <strong>${cert.certified_as_of || 'Verified'}</strong> by <strong>${cert.certified_by || 'HRMO II'}</strong>
+                                </div>
+                                ${certBalancesHtml}
                             </div>
                         `;
-                    } else if (app.is_hrmu_office) {
+                    } else if (app.is_hrmu_office && canViewBalances) {
                         const live = cert.system_live_balances;
                         // Only HRMU staff or System Administrators can certify Section 7.A
                         const canCertify7A = @json(in_array(Auth::user()->role ?? '', ['hrmu_staff', 'admin']));
@@ -948,8 +960,9 @@
                                         </div>
                                     </div>
 
-                                    <!-- Action Links -->
+                                    <!-- Action Links (Restricted to HR/Admin or Applicant) -->
                                     <div class="mt-4 flex items-center gap-2 flex-wrap">
+                                        ${(app.certification && app.certification.can_view_balances) ? `
                                         <a 
                                             href="/forms/form-6/${app.application_id}/print" 
                                             target="_blank" 
@@ -958,6 +971,8 @@
                                             <i class="ph ph-printer text-base"></i>
                                             <span>Print Completed CS Form 6</span>
                                         </a>
+                                        ` : ''}
+                                        ${@json(in_array(Auth::user()->role ?? '', ['hrmu_staff', 'admin'])) ? `
                                         <a 
                                             href="/hr/leave-records" 
                                             class="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-xs transition"
@@ -965,6 +980,7 @@
                                             <i class="ph ph-table text-base"></i>
                                             <span>View Digital Leave Ledger</span>
                                         </a>
+                                        ` : ''}
                                     </div>
                                 </div>
                             </div>
