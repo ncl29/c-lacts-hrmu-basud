@@ -5,8 +5,30 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Toast Notification Container (Non-blocking feedback per UI rules) -->
-    <div id="scannerToastContainer" class="fixed bottom-4 left-4 right-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
+    <!-- Centered Floating Notice Dialog (Highly noticeable feedback for preview, routing, and errors) -->
+    <div id="scannerNoticeDialog" role="dialog" aria-modal="true" onclick="if(event.target === this) closeScannerNoticeDialog()" class="fixed inset-0 z-50 hidden bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+            <div id="scannerNoticeHeader" class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="scannerNoticeIconBox" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gov-100 text-gov-700">
+                        <i id="scannerNoticeIcon" class="ph-bold ph-info text-xl"></i>
+                    </div>
+                    <h3 id="scannerNoticeTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">Document Notice</h3>
+                </div>
+                <button type="button" onclick="closeScannerNoticeDialog()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close notice">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5">
+                <p id="scannerNoticeMessage" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" id="scannerNoticeOkBtn" onclick="closeScannerNoticeDialog()" class="px-5 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-gov-600 focus:ring-offset-2">
+                    OK, Got It
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Station Location Header -->
     <div class="bg-white rounded-xl p-3.5 sm:p-6 border border-slate-200 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4">
@@ -366,40 +388,68 @@
     let isCameraActive = false;
 
     function showToast(message, type = 'success') {
-        const container = document.getElementById('scannerToastContainer');
-        if (!container) return;
+        const dialog = document.getElementById('scannerNoticeDialog');
+        const header = document.getElementById('scannerNoticeHeader');
+        const iconBox = document.getElementById('scannerNoticeIconBox');
+        const icon = document.getElementById('scannerNoticeIcon');
+        const title = document.getElementById('scannerNoticeTitle');
+        const msgEl = document.getElementById('scannerNoticeMessage');
+        const okBtn = document.getElementById('scannerNoticeOkBtn');
+        if (!dialog || !msgEl) return;
 
-        const toast = document.createElement('div');
-        const styles = {
-            success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
-            error: 'bg-rose-50 border-rose-300 text-rose-900',
-            warning: 'bg-amber-50 border-amber-300 text-amber-900',
-            info: 'bg-slate-900 border-slate-700 text-white'
-        };
-        const icons = {
-            success: 'ph-check-circle text-emerald-600',
-            error: 'ph-warning-circle text-rose-600',
-            warning: 'ph-warning text-amber-600',
-            info: 'ph-info text-slate-300'
+        const config = {
+            success: {
+                title: 'Routing Action Completed',
+                headerClass: 'px-5 py-4 border-b border-emerald-200 flex items-center justify-between gap-3 bg-emerald-50',
+                iconBoxClass: 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-emerald-600 text-white',
+                iconClass: 'ph-bold ph-check-circle text-xl',
+                btnClass: 'px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2',
+            },
+            error: {
+                title: 'Routing Error / Restriction',
+                headerClass: 'px-5 py-4 border-b border-rose-200 flex items-center justify-between gap-3 bg-rose-50',
+                iconBoxClass: 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-rose-600 text-white',
+                iconClass: 'ph-bold ph-warning-circle text-xl',
+                btnClass: 'px-5 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2',
+            },
+            warning: {
+                title: 'Attention Required',
+                headerClass: 'px-5 py-4 border-b border-amber-200 flex items-center justify-between gap-3 bg-amber-50',
+                iconBoxClass: 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-500 text-white',
+                iconClass: 'ph-bold ph-warning text-xl',
+                btnClass: 'px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-amber-600 focus:ring-offset-2',
+            },
+            info: {
+                title: 'Document Notice',
+                headerClass: 'px-5 py-4 border-b border-gov-200 flex items-center justify-between gap-3 bg-gov-50',
+                iconBoxClass: 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-gov-700 text-white',
+                iconClass: 'ph-bold ph-info text-xl',
+                btnClass: 'px-5 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-gov-600 focus:ring-offset-2',
+            },
         };
 
-        toast.className = `pointer-events-auto border rounded-xl p-4 shadow-lg flex items-start justify-between gap-3 transition-all duration-200 ${styles[type] || styles.info}`;
-        toast.innerHTML = `
-            <div class="flex items-start gap-2 text-xs font-semibold leading-relaxed">
-                <i class="ph ${icons[type] || icons.info} text-base shrink-0 mt-1"></i>
-                <span>${message}</span>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 p-1 rounded cursor-pointer shrink-0">
-                <i class="ph ph-x text-base"></i>
-            </button>
-        `;
-        container.appendChild(toast);
-        setTimeout(() => {
-            if (toast && toast.parentElement) {
-                toast.remove();
-            }
-        }, 4500);
+        const cfg = config[type] || config.info;
+        if (header) header.className = cfg.headerClass;
+        if (iconBox) iconBox.className = cfg.iconBoxClass;
+        if (icon) icon.className = cfg.iconClass;
+        if (title) title.textContent = cfg.title;
+        if (okBtn) okBtn.className = cfg.btnClass;
+        msgEl.textContent = message;
+
+        dialog.classList.remove('hidden');
+        if (okBtn) okBtn.focus();
     }
+
+    function closeScannerNoticeDialog() {
+        const dialog = document.getElementById('scannerNoticeDialog');
+        if (dialog) dialog.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeScannerNoticeDialog();
+        }
+    });
 
     async function toggleCameraScanner() {
         if (isCameraActive) {
