@@ -939,10 +939,16 @@ class EmployeeDashboardController extends Controller
             );
         }
 
-        return DB::transaction(function () use ($application, $request, $user, $filedAt) {
+        $validated = $request->validate([
+            'cancellation_reason' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'cancellation_reason.required' => 'Please provide a reason or explanation for cancelling this leave application.',
+            'cancellation_reason.min' => 'Cancellation reason must be at least 5 characters.',
+        ]);
+
+        return DB::transaction(function () use ($application, $request, $validated, $user, $filedAt) {
             $userId = $user?->user_id ?? 1;
-            $reason = trim($request->input('cancellation_reason') ?? '');
-            $reasonText = !empty($reason) ? $reason : 'Cancelled by employee within the 7-working-day cancellation window.';
+            $reasonText = trim($validated['cancellation_reason']);
             $wasApproved = ($application->status === 'Approved');
 
             // 1. Mark application as Cancelled

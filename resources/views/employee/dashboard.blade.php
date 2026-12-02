@@ -1296,9 +1296,9 @@
 
                 <div>
                     <label for="cancellation_reason" class="block text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-                        Reason for Cancellation <span class="text-slate-500 font-normal normal-case">(Optional)</span>
+                        Reason / Explanation for Cancellation <span class="text-rose-500">*</span>
                     </label>
-                    <textarea id="cancellation_reason" name="cancellation_reason" rows="2" placeholder="e.g. Schedule changed, emergency resolved, personal reasons..." class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-rose-500 bg-white"></textarea>
+                    <textarea id="cancellation_reason" name="cancellation_reason" rows="2" required minlength="5" maxlength="500" placeholder="Enter the reason or explanation for cancelling this leave application..." class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-rose-500 bg-white"></textarea>
                 </div>
             </div>
 
