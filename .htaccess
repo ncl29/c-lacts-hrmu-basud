@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Protect sensitive root files
+    <FilesMatch "^\.(env|git)|composer\.(json|lock)|artisan$">
+        Require all denied
+    </FilesMatch>
+
+    # Route all web traffic into Laravel's public/ folder
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
