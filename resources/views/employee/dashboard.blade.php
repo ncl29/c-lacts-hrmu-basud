@@ -456,7 +456,9 @@
                                 $canCancel = false;
                                 $cancelDeadline = null;
                                 $workdaysRemainingToCancel = 0;
-                                if ($app->status !== 'Cancelled' && $app->status !== 'Disapproved') {
+                                $authUser = Auth::user();
+                                $canCancelRole = $authUser && $authUser->role !== 'hrmu_staff' && ($authUser->isMayor() || $authUser->isDepartmentHead($employee->office_id));
+                                if ($canCancelRole && $app->status !== 'Cancelled' && $app->status !== 'Disapproved') {
                                     $filedAt = \Carbon\Carbon::parse($app->created_at ?? $app->date_of_filing);
                                     $deadline = \App\Services\WorkingDayService::getCancellationDeadline($filedAt, 7);
                                     if (\Carbon\Carbon::now()->lte($deadline)) {

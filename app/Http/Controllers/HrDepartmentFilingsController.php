@@ -4,7 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\LeaveApplication;
 use App\Models\Office;
+use App\Models\RoutingLog;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
@@ -73,5 +77,36 @@ class HrDepartmentFilingsController extends Controller
             'inTransitCount',
             'approvedCount'
         ));
+    }
+
+    /**
+     * Allow HR Staff / Admin to add remarks or notes on a leave application (without cancelling).
+     */
+    public function addRemark(Request $request, int $id): RedirectResponse
+    {
+        $application = LeaveApplication::with('employee')->findOrFail($id);
+
+        $validated = $request->validate([
+            'remarks' => ['required', 'string', 'max:1000'],
+        ], [
+            'remarks.required' => 'Please enter a remark or note before saving.',
+        ]);
+
+        $user = Auth::user();
+        $hrmuOffice = Office::where('office_name', 'like', '%HRMU%')
+            ->orWhere('office_name', 'like', '%Human Resource%')
+            ->first();
+
+        RoutingLog::create([
+            'application_id' => $application->application_id,
+            'office_id' => $hrmuOffice?->office_id ?? $application->current_location_office_id ?? $application->employee?->office_id ?? 1,
+            'scanned_by' => $user?->user_id ?? 1,
+            'action' => 'HR_REMARK',
+            'method' => 'SYSTEM',
+            'scanned_at' => Carbon::now(),
+            'remarks' => trim($validated['remarks']),
+        ]);
+
+        return back()->with('success', "Remark added to {$application->reference_code}.");
     }
 }

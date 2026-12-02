@@ -92,6 +92,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/tardiness/store', [HrAttendanceController::class, 'store'])->name('tardiness.store');
         Route::get('/starla-tables', [HrAttendanceController::class, 'starlaTables'])->name('starla.tables');
         Route::get('/department-filings', [\App\Http\Controllers\HrDepartmentFilingsController::class, 'index'])->name('department-filings.index');
+        Route::post('/department-filings/{id}/remark', [\App\Http\Controllers\HrDepartmentFilingsController::class, 'addRemark'])->name('department-filings.remark');
     });
 
     // 4. System Administrator & Governance Module (Admin Level 4 Only)

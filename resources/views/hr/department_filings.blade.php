@@ -180,6 +180,15 @@
                                         <i class="ph ph-notebook text-sm"></i>
                                         <span class="hidden sm:inline">Ledger</span>
                                     </a>
+                                    <button
+                                        type="button"
+                                        onclick="openHrRemarkModal('{{ $app->application_id }}', '{{ $app->reference_code }}', '{{ addslashes($app->employee?->full_name ?? '') }}')"
+                                        class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition inline-flex items-center gap-1 cursor-pointer"
+                                        title="Add HR remark or note (HR Staff cannot cancel applications)"
+                                    >
+                                        <i class="ph ph-note-pencil text-sm"></i>
+                                        <span class="hidden sm:inline">Remark</span>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -202,4 +211,68 @@
     </div>
 
 </div>
+
+<!-- Modal: Add HR Remark / Note -->
+<div id="hrRemarkModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeHrRemarkModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
+        <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-note-pencil text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Add HR Remark / Note</h3>
+                    <div class="text-xs font-mono text-slate-500" id="hrRemarkSubtitle">LV-2026-XXXX</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeHrRemarkModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+        </div>
+
+        <form id="hrRemarkForm" method="POST" action="">
+            @csrf
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600">
+                    Add an official HRMU note or remark to this application's routing log. *(Only the Department Head or Mayor can cancel leave applications.)*
+                </p>
+                <div>
+                    <label for="hr_remark_input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        Remark / Note <span class="text-rose-500">*</span>
+                    </label>
+                    <textarea id="hr_remark_input" name="remarks" rows="3" required maxlength="1000" placeholder="Enter HR verification note or remark..." class="w-full border border-slate-300 rounded-xl p-3 text-xs sm:text-sm text-slate-900 focus:ring-2 focus:ring-gov-600 bg-white"></textarea>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
+                <button type="button" onclick="closeHrRemarkModal()" class="w-full sm:w-auto px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer min-h-10">
+                    Cancel
+                </button>
+                <button type="submit" class="w-full sm:w-auto px-5 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer min-h-10">
+                    Save Remark
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openHrRemarkModal(appId, refCode, empName) {
+        const form = document.getElementById('hrRemarkForm');
+        form.action = `/hr/department-filings/${appId}/remark`;
+        document.getElementById('hrRemarkSubtitle').textContent = `${refCode}${empName ? ' • ' + empName : ''}`;
+        document.getElementById('hr_remark_input').value = '';
+        document.getElementById('hrRemarkModal').classList.remove('hidden');
+        document.getElementById('hr_remark_input').focus();
+    }
+
+    function closeHrRemarkModal() {
+        document.getElementById('hrRemarkModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeHrRemarkModal();
+        }
+    });
+</script>
 @endsection

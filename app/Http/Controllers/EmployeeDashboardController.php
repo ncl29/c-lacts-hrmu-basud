@@ -912,8 +912,11 @@ class EmployeeDashboardController extends Controller
             ->firstOrFail();
 
         $user = Auth::user();
-        if ($user && $user->role === 'employee' && $application->employee_id !== $user->employee_id) {
-            abort(403, "Unauthorized: You may only cancel your own leave applications.");
+        $isDeptHead = $user && $user->isDepartmentHead($application->employee?->office_id);
+        $isMayor = $user && $user->isMayor();
+
+        if (!$user || $user->role === 'hrmu_staff' || (!$isDeptHead && !$isMayor)) {
+            abort(403, "Unauthorized: Only the Head of Department or Municipal Mayor can cancel leave applications. HR Staff may only add remarks or notes.");
         }
 
         if ($application->status === 'Cancelled') {
