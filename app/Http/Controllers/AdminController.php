@@ -227,13 +227,17 @@ class AdminController extends Controller
         $newRole = $validated['role'];
         $isActive = $request->boolean('is_active', true);
 
-        // Require Admin password authentication when changing a user's email
+        // Require Email OTP verification when changing a user's email address
         $oldEmail = $targetUser->email ? strtolower(trim($targetUser->email)) : null;
         $newEmail = !empty($validated['email']) ? strtolower(trim($validated['email'])) : null;
         if ($newEmail !== $oldEmail) {
-            $adminPassword = (string) $request->input('admin_password', '');
-            if ($adminPassword === '' || !Hash::check($adminPassword, Auth::user()->password_hash)) {
-                return back()->with('error', 'Administrator authentication failed: Please enter your valid Admin password to change a user email address.');
+            $otp = trim((string) $request->input('email_otp', ''));
+            $sessionOtp = (string) session('admin_email_otp', '');
+            $sessionTarget = (string) session('admin_email_otp_target', '');
+            $sessionExpires = (int) session('admin_email_otp_expires', 0);
+
+            if ($otp === '' || $sessionOtp === '' || $otp !== $sessionOtp || $sessionTarget !== $newEmail || Carbon::now()->timestamp > $sessionExpires) {
+                return back()->with('error', 'Email verification failed: Please click "Send Code" and enter the valid 6-digit verification code sent to the new email address.');
             }
         }
 
@@ -337,6 +341,65 @@ class AdminController extends Controller
     }
 
     /**
+     * Send a 6-digit verification OTP to verify an email address before saving a new user or updating email.
+     */
+    public function sendEmailVerificationOtp(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:191'],
+            'exclude_user_id' => ['nullable', 'integer'],
+        ], [
+            'email.required' => 'Please enter an email address first.',
+            'email.email' => 'Please enter a valid email address.',
+        ]);
+
+        $targetEmail = strtolower(trim($validated['email']));
+        $excludeUserId = $validated['exclude_user_id'] ?? null;
+
+        $exists = User::whereRaw('LOWER(email) = ?', [$targetEmail])
+            ->when($excludeUserId, fn($q) => $q->where('user_id', '!=', (int) $excludeUserId))
+            ->exists();
+
+        if ($exists) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This email address is already registered to another user account.',
+            ], 422);
+        }
+
+        $otp = sprintf('%06d', mt_rand(100000, 999999));
+        $expiresAt = Carbon::now()->addMinutes(10);
+
+        session([
+            'admin_email_otp' => $otp,
+            'admin_email_otp_target' => $targetEmail,
+            'admin_email_otp_expires' => $expiresAt->timestamp,
+        ]);
+
+        try {
+            \App\Services\LeaveNotificationService::deliverEmail(
+                $targetEmail,
+                'Municipal Personnel',
+                'C-LACTS Email Verification Code',
+                "HRMU - Municipality of Basud (C-LACTS)\n\n" .
+                "Your 6-digit email verification code is: {$otp}\n\n" .
+                "Please provide this code to the HRMU System Administrator to verify your email address. This code expires in 10 minutes.\n\n" .
+                "HRMU Basud (Automated Notice — Do Not Reply)\n"
+            );
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to send verification code to this email: ' . $e->getMessage(),
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "6-digit verification code sent to {$targetEmail}. Ask the employee for the code to verify.",
+        ]);
+    }
+
+    /**
      * Backward-compatible alias for legacy role updates.
      */
     public function updateUserRole(Request $request, $id): RedirectResponse
@@ -366,17 +429,23 @@ class AdminController extends Controller
             'fl_balance' => ['nullable', 'numeric', 'min:0', 'max:5.000'],
             'spl_balance' => ['nullable', 'numeric', 'min:0', 'max:3.000'],
             'wl_balance' => ['nullable', 'numeric', 'min:0', 'max:5.000'],
-            'admin_password' => ['required', 'string'],
+            'email_otp' => ['required', 'string', 'size:6'],
         ], [
             'employee_no.regex' => 'The employee control number may contain letters, numbers, and hyphens (e.g. HRMU-0001).',
-            'admin_password.required' => 'Please enter your Administrator password to authorize adding a new user.',
+            'email_otp.required' => 'Please send and enter the 6-digit verification code sent to the employee email address.',
+            'email_otp.size' => 'The email verification code must be exactly 6 digits.',
         ]);
 
-        if (!Hash::check($validated['admin_password'], Auth::user()->password_hash)) {
+        $targetEmail = strtolower(trim($validated['email']));
+        $sessionOtp = (string) session('admin_email_otp', '');
+        $sessionTarget = (string) session('admin_email_otp_target', '');
+        $sessionExpires = (int) session('admin_email_otp_expires', 0);
+
+        if ($validated['email_otp'] !== $sessionOtp || $sessionTarget !== $targetEmail || Carbon::now()->timestamp > $sessionExpires) {
             return back()
-                ->withInput($request->except('password', 'admin_password'))
-                ->withErrors(['admin_password' => 'Administrator authentication failed: Incorrect Admin password.'])
-                ->with('error', 'Administrator authentication failed: Incorrect Admin password.');
+                ->withInput($request->except('password'))
+                ->withErrors(['email_otp' => 'Invalid or expired email verification code. Click "Send Code" to send a new 6-digit code to this email.'])
+                ->with('error', 'Email verification failed: Invalid or expired 6-digit verification code.');
         }
 
         $currentYear = Carbon::now()->year;

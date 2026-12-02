@@ -107,6 +107,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
+        Route::post('/users/send-email-otp', [AdminController::class, 'sendEmailVerificationOtp'])->name('users.send-email-otp');
         Route::post('/users/{id}/role', [AdminController::class, 'updateUserRole'])->name('users.role.update');
         Route::post('/users/{id}/reset-password', [AdminController::class, 'resetUserPassword'])->name('users.password.reset');
         Route::post('/users/{id}/force-logout', [AdminController::class, 'forceLogoutUser'])->name('users.force-logout');

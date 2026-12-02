@@ -902,19 +902,26 @@
                         >
                     </div>
 
-                    <!-- Admin Authentication Required When Changing Email -->
-                    <div id="editEmailAdminAuthBox" class="hidden sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
-                        <label for="edit_admin_password" class="block text-xs font-bold text-amber-950 uppercase tracking-wider font-mono">
-                            Admin Password (Required for Email Change) <span class="text-rose-500">*</span>
-                        </label>
+                    <!-- Email OTP Verification Required When Changing Email -->
+                    <div id="editEmailAdminAuthBox" class="hidden sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="edit_email_otp" class="block text-xs font-bold text-amber-950 uppercase tracking-wider font-mono">
+                                Verify New Email (6-Digit Code) <span class="text-rose-500">*</span>
+                            </label>
+                            <button type="button" id="btnSendEditEmailOtp" onclick="sendAdminEmailOtp('edit')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition cursor-pointer shrink-0">
+                                Send Code
+                            </button>
+                        </div>
                         <input
-                            type="password"
-                            id="edit_admin_password"
-                            name="admin_password"
-                            autocomplete="current-password"
-                            placeholder="Enter your Administrator password to confirm email change"
-                            class="w-full border border-amber-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 bg-white focus:ring-2 focus:ring-amber-500"
+                            type="text"
+                            id="edit_email_otp"
+                            name="email_otp"
+                            maxlength="6"
+                            inputmode="numeric"
+                            placeholder="Enter 6-digit code sent to the new email"
+                            class="w-full border border-amber-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-slate-900 bg-white focus:ring-2 focus:ring-amber-500"
                         >
+                        <p id="editEmailOtpStatus" class="text-[11px] text-amber-900"></p>
                     </div>
 
                     <div>
@@ -1250,18 +1257,24 @@
                         <label for="create_email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                             Email Address <span class="text-rose-500">*</span>
                         </label>
-                        <input 
-                            type="email" 
-                            id="create_email" 
-                            name="email" 
-                            required
-                            placeholder="e.g. juanita@basud.gov.ph"
-                            value="{{ old('email') }}"
-                            class="w-full border @error('email') border-rose-500 ring-1 ring-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white"
-                        >
+                        <div class="flex gap-2">
+                            <input 
+                                type="email" 
+                                id="create_email" 
+                                name="email" 
+                                required
+                                placeholder="e.g. juanita@basud.gov.ph"
+                                value="{{ old('email') }}"
+                                class="flex-1 min-w-0 border @error('email') border-rose-500 ring-1 ring-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white"
+                            >
+                            <button type="button" id="btnSendCreateEmailOtp" onclick="sendAdminEmailOtp('create')" class="px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition cursor-pointer shrink-0">
+                                Send Code
+                            </button>
+                        </div>
                         @error('email')
                             <p class="text-xs text-rose-600 font-medium mt-1">{{ $message }}</p>
                         @enderror
+                        <p id="createEmailOtpStatus" class="text-[11px] text-slate-600 mt-1"></p>
                     </div>
 
                     <div>
@@ -1407,21 +1420,22 @@
                 </div>
             </div>
 
-            <!-- Section 4: Administrator Authentication -->
+            <!-- Section 4: Email Verification Code -->
             <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
-                <label for="create_admin_password" class="block text-xs font-bold text-amber-950 uppercase tracking-wider font-mono">
-                    Administrator Password (Required to Add User) <span class="text-rose-500">*</span>
+                <label for="create_email_otp" class="block text-xs font-bold text-amber-950 uppercase tracking-wider font-mono">
+                    Email Verification Code (6-Digit OTP) <span class="text-rose-500">*</span>
                 </label>
                 <input
-                    type="password"
-                    id="create_admin_password"
-                    name="admin_password"
+                    type="text"
+                    id="create_email_otp"
+                    name="email_otp"
                     required
-                    autocomplete="current-password"
-                    placeholder="Enter your current Admin password to authorize"
-                    class="w-full border @error('admin_password') border-rose-500 ring-1 ring-rose-500 @else border-amber-300 @enderror rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 bg-white focus:ring-2 focus:ring-amber-500"
+                    maxlength="6"
+                    inputmode="numeric"
+                    placeholder="Click 'Send Code' beside Email and enter the 6-digit code"
+                    class="w-full border @error('email_otp') border-rose-500 ring-1 ring-rose-500 @else border-amber-300 @enderror rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-slate-900 bg-white focus:ring-2 focus:ring-amber-500"
                 >
-                @error('admin_password')
+                @error('email_otp')
                     <p class="text-xs text-rose-600 font-medium mt-1">{{ $message }}</p>
                 @enderror
             </div>
@@ -1686,13 +1700,70 @@
     function syncEditEmailAdminAuth() {
         const emailInput = document.getElementById('edit_email');
         const box = document.getElementById('editEmailAdminAuthBox');
-        const passInput = document.getElementById('edit_admin_password');
-        if (!emailInput || !box || !passInput) return;
+        const otpInput = document.getElementById('edit_email_otp');
+        const statusEl = document.getElementById('editEmailOtpStatus');
+        if (!emailInput || !box || !otpInput) return;
 
         const changed = emailInput.value.trim().toLowerCase() !== (originalEditEmail || '').trim().toLowerCase();
         box.classList.toggle('hidden', !changed);
-        passInput.required = changed;
-        if (!changed) passInput.value = '';
+        otpInput.required = changed;
+        if (!changed) {
+            otpInput.value = '';
+            if (statusEl) statusEl.textContent = '';
+        }
+    }
+
+    async function sendAdminEmailOtp(mode) {
+        const isEdit = (mode === 'edit');
+        const emailInput = document.getElementById(isEdit ? 'edit_email' : 'create_email');
+        const btn = document.getElementById(isEdit ? 'btnSendEditEmailOtp' : 'btnSendCreateEmailOtp');
+        const statusEl = document.getElementById(isEdit ? 'editEmailOtpStatus' : 'createEmailOtpStatus');
+        const email = emailInput ? emailInput.value.trim() : '';
+
+        if (!email) {
+            if (statusEl) {
+                statusEl.className = 'text-[11px] font-semibold text-rose-600 mt-1';
+                statusEl.textContent = 'Please enter an email address first.';
+            }
+            if (emailInput) emailInput.focus();
+            return;
+        }
+
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+        }
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const res = await fetch('{{ route("admin.users.send-email-otp") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    email: email,
+                    exclude_user_id: isEdit ? currentEditUserId : null,
+                }),
+            });
+            const data = await res.json();
+            if (statusEl) {
+                statusEl.className = `text-[11px] font-semibold mt-1 ${data.success ? 'text-emerald-700' : 'text-rose-600'}`;
+                statusEl.textContent = data.message || (data.success ? 'Verification code sent.' : 'Failed to send code.');
+            }
+        } catch (err) {
+            if (statusEl) {
+                statusEl.className = 'text-[11px] font-semibold text-rose-600 mt-1';
+                statusEl.textContent = 'Failed to send verification code. Please check connection.';
+            }
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Send Code';
+            }
+        }
     }
 
     function openEditRoleModal(userId, username, employeeName, role, isActive, employeeNo, position, officeId, employmentType, employeeStatus, dateHired, email) {
