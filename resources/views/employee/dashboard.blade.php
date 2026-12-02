@@ -793,6 +793,10 @@
                         </p>
                     </div>
                 </div>
+                <div id="nonWorkingDateAlert" class="hidden mt-2 p-3 bg-rose-50 border-2 border-rose-300 rounded-xl flex items-start gap-2.5 text-rose-950">
+                    <i class="ph-bold ph-warning-circle text-lg text-rose-600 shrink-0 mt-0.5"></i>
+                    <p id="nonWorkingDateText" class="text-xs sm:text-sm font-bold text-rose-900"></p>
+                </div>
             </div>
 
             <!-- Contextual Monetization Notice (Revealed when monetization is selected) -->
@@ -1401,6 +1405,7 @@
 @section('scripts')
 <script>
     const leaveAllowances = @json($leaveAllowances);
+    const holidaysMap = @json($holidaysMap ?? []);
 
     @if(session('new_application_id'))
         // Auto-open printable CS Form 6 in new window upon filing
@@ -1691,6 +1696,9 @@
             if (form) form.reportValidity();
             return false;
         }
+        if (!validateLeaveWorkingDates()) {
+            return false;
+        }
         if (form && !form.checkValidity()) {
             return true;
         }
@@ -1752,6 +1760,52 @@
         syncPermittedLeaveWindow();
     });
 
+    function getNonWorkingReason(dateStr) {
+        if (!dateStr) return null;
+        if (holidaysMap && holidaysMap[dateStr]) {
+            return holidaysMap[dateStr];
+        }
+        const parts = dateStr.split('-').map(Number);
+        if (parts.length !== 3) return null;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const day = d.getDay();
+        if (day === 0) return 'Sunday (Weekend)';
+        if (day === 6) return 'Saturday (Weekend)';
+        return null;
+    }
+
+    function validateLeaveWorkingDates() {
+        const detailsSelect = document.getElementById('details_type');
+        const isMonetization = detailsSelect && (detailsSelect.value === 'monetization' || detailsSelect.value === 'monetization_special');
+        const alertBox = document.getElementById('nonWorkingDateAlert');
+        const alertText = document.getElementById('nonWorkingDateText');
+        const fromInput = document.getElementById('date_from');
+        const toInput = document.getElementById('date_to');
+
+        if (isMonetization) {
+            if (alertBox) alertBox.classList.add('hidden');
+            return true;
+        }
+
+        const fromReason = fromInput ? getNonWorkingReason(fromInput.value) : null;
+        const toReason = toInput ? getNonWorkingReason(toInput.value) : null;
+
+        if (fromInput) fromInput.classList.toggle('border-rose-500', !!fromReason);
+        if (toInput) toInput.classList.toggle('border-rose-500', !!toReason);
+
+        if (fromReason || toReason) {
+            const msgs = [];
+            if (fromReason) msgs.push(`Date From (${fromInput.value}) is a non-working day: ${fromReason}.`);
+            if (toReason) msgs.push(`Date To (${toInput.value}) is a non-working day: ${toReason}.`);
+            if (alertText) alertText.textContent = msgs.join(' ') + ' Please select working days only.';
+            if (alertBox) alertBox.classList.remove('hidden');
+            return false;
+        }
+
+        if (alertBox) alertBox.classList.add('hidden');
+        return true;
+    }
+
     function calculateDays() {
         const detailsSelect = document.getElementById('details_type');
         if (detailsSelect && (detailsSelect.value === 'monetization' || detailsSelect.value === 'monetization_special')) {
@@ -1770,15 +1824,28 @@
             }
         }
 
+        validateLeaveWorkingDates();
+
         const effectiveTo = toInput ? toInput.value : to;
         if (from && effectiveTo) {
-            const start = new Date(from);
-            const end = new Date(effectiveTo);
+            const p1 = from.split('-').map(Number);
+            const p2 = effectiveTo.split('-').map(Number);
+            const start = new Date(p1[0], p1[1] - 1, p1[2]);
+            const end = new Date(p2[0], p2[1] - 1, p2[2]);
             if (end >= start) {
-                const diffTime = Math.abs(end - start);
-                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                let workingDays = 0;
+                const cur = new Date(start);
+                while (cur <= end) {
+                    const yyyy = cur.getFullYear();
+                    const mm = String(cur.getMonth() + 1).padStart(2, '0');
+                    const dd = String(cur.getDate()).padStart(2, '0');
+                    if (!getNonWorkingReason(`${yyyy}-${mm}-${dd}`)) {
+                        workingDays++;
+                    }
+                    cur.setDate(cur.getDate() + 1);
+                }
                 const daysInput = document.getElementById('days_requested');
-                if (daysInput) daysInput.value = diffDays.toFixed(3);
+                if (daysInput) daysInput.value = workingDays.toFixed(3);
             }
         }
         evaluateSupportingDocumentRequirements();
@@ -2066,14 +2133,14 @@
         // 3. Sick Leave
         else if (code === 'SL') {
             const isInAdvance = (dateFrom && dateOfFiling) ? (new Date(dateFrom) > new Date(dateOfFiling)) : false;
-            const isExceeding5 = daysRequested > 5.0;
+            const isExceeding3 = daysRequested > 3.0;
             const isInHospital = (detailsType === 'in_hospital');
 
-            if (isExceeding5 || isInAdvance || isInHospital) {
+            if (isExceeding3 || isInAdvance || isInHospital) {
                 required = true;
                 title = 'Sick Leave';
                 const triggers = [];
-                if (isExceeding5) triggers.push(`exceeding 5 working days (${daysRequested.toFixed(1)} days)`);
+                if (isExceeding3) triggers.push(`exceeding 3 working days (${daysRequested.toFixed(1)} days)`);
                 if (isInAdvance) triggers.push('filed in advance of medical leave');
                 if (isInHospital) triggers.push('hospital confinement');
                 reason = `Application requires medical certification due to: ${triggers.join(', ')}.`;

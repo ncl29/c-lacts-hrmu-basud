@@ -229,6 +229,11 @@ class EmployeeDashboardController extends Controller
             ? Employee::with('office')->eligibleForLeave()->orderBy('full_name')->get()
             : collect();
 
+        $holidaysMap = array_merge(
+            WorkingDayService::getHolidays($currentYear),
+            WorkingDayService::getHolidays($currentYear + 1)
+        );
+
         return view('employee.dashboard', compact(
             'employee',
             'balances',
@@ -241,7 +246,8 @@ class EmployeeDashboardController extends Controller
             'currentYear',
             'allEmployees',
             'leaveDocRules',
-            'monetizationInfo'
+            'monetizationInfo',
+            'holidaysMap'
         ));
     }
 
@@ -289,10 +295,11 @@ class EmployeeDashboardController extends Controller
                 ->with('error', "Job Order personnel ({$employee->full_name}) are not eligible to file Civil Service leave applications under CSC rules.");
         }
 
-        // PERMITTED FILING WINDOW: Leave applications must be filed at least 5 days before the leave start date
+        // PERMITTED FILING WINDOW & WORKING DAY RESTRICTIONS
         if (!$isMonetization) {
             $filingDate = Carbon::parse($validated['date_of_filing'])->startOfDay();
             $leaveStart = Carbon::parse($validated['date_from'])->startOfDay();
+            $leaveEnd = Carbon::parse($validated['date_to'])->startOfDay();
             $daysBefore = (int) $filingDate->diffInDays($leaveStart, false);
 
             if ($daysBefore < 5) {
@@ -300,6 +307,17 @@ class EmployeeDashboardController extends Controller
                 return redirect()->back()
                     ->withInput()
                     ->with('error', "Filing Period Restriction: Leave applications must be filed at least 5 days before the actual leave start date (earliest permitted date: {$earliest}).");
+            }
+
+            // Prevent selecting non-working days (weekends) or official holidays
+            foreach (['Date From' => $leaveStart, 'Date To' => $leaveEnd] as $fieldLabel => $targetDate) {
+                if (!WorkingDayService::isWorkingDay($targetDate)) {
+                    $holidayName = WorkingDayService::getHolidayName($targetDate);
+                    $reason = $holidayName ?: ($targetDate->format('l') . ' (Weekend)');
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', "Non-Working Day / Holiday Restricted: {$fieldLabel} ({$targetDate->format('M d, Y')}) falls on {$reason}. Employees cannot select non-working days or holidays.");
+                }
             }
         }
 

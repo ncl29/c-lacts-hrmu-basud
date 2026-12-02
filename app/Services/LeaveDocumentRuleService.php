@@ -119,12 +119,12 @@ class LeaveDocumentRuleService
                     } catch (\Throwable $e) {}
                 }
 
-                $isExceeding5Days = $daysRequested > 5.0;
+                $isExceeding3Days = $daysRequested > 3.0;
                 $isInHospital = ($details === 'in_hospital');
 
-                if ($isExceeding5Days || $isInAdvance || $isInHospital) {
+                if ($isExceeding3Days || $isInAdvance || $isInHospital) {
                     $triggers = [];
-                    if ($isExceeding5Days) $triggers[] = 'exceeding 5 working days (' . number_format($daysRequested, 1) . ' days applied)';
+                    if ($isExceeding3Days) $triggers[] = 'exceeding 3 working days (' . number_format($daysRequested, 1) . ' days applied)';
                     if ($isInAdvance) $triggers[] = 'filed in advance of medical leave';
                     if ($isInHospital) $triggers[] = 'confinement in hospital';
                     $triggerStr = implode(', ', $triggers);
@@ -144,8 +144,8 @@ class LeaveDocumentRuleService
 
                 return [
                     'required' => false,
-                    'leave_title' => 'Sick Leave (Routine Out-Patient <= 5 Days)',
-                    'reason' => 'Routine out-patient sick leave of 5 days or fewer filed upon return does not strictly mandate a medical certificate under CSC Form 6 instructions (optional doctor slip may be uploaded if available).',
+                    'leave_title' => 'Sick Leave (Routine Out-Patient <= 3 Days)',
+                    'reason' => 'Routine out-patient sick leave of 3 days or fewer filed upon return does not strictly mandate a medical certificate (optional doctor slip may be uploaded if available).',
                     'documents' => [],
                     'legal_basis' => 'CSC Omnibus Rules on Leave (Sec. 43, Rule XVI) & CSC Form No. 6, Item 3',
                 ];
@@ -331,7 +331,7 @@ class LeaveDocumentRuleService
             ],
             'SL' => [
                 'conditional' => true,
-                'max_days_without_cert' => 5.0,
+                'max_days_without_cert' => 3.0,
                 'require_if_in_advance' => true,
                 'require_if_in_hospital' => true,
                 'docs' => [
