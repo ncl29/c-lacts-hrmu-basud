@@ -651,7 +651,17 @@
 <!-- MODAL 1: FILE NEW LEAVE APPLICATION FORM                                -->
 <!-- ======================================================================= -->
 <div id="filingModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeFilingModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl sm:max-w-2xl w-full max-h-[92vh] sm:max-h-[88vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto">
+    <div class="bg-white rounded-2xl max-w-xl sm:max-w-2xl w-full max-h-[92vh] sm:max-h-[88vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto relative">
+        <!-- Loading Indicator Overlay while CS Form 6 is being generated -->
+        <div id="filingLoadingOverlay" class="hidden absolute inset-0 z-30 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-gov-700 text-white flex items-center justify-center shadow-lg mb-4">
+                <i class="ph ph-spinner animate-spin text-3xl"></i>
+            </div>
+            <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Generating CS Form No. 6 & QR Code...</h4>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-sm">
+                Please wait while your leave application is recorded and your printable Civil Service Form is prepared.
+            </p>
+        </div>
         <!-- Modal Header (Pinned) -->
         <div class="bg-slate-50 px-5 sm:px-6 py-4 border-b border-slate-200/90 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
@@ -670,7 +680,7 @@
         </div>
 
         <!-- Modal Form (Flex Column with scrollable body and pinned footer) -->
-        <form method="POST" action="{{ route('employee.leave.store') }}" enctype="multipart/form-data" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <form id="filingForm" method="POST" action="{{ route('employee.leave.store') }}" enctype="multipart/form-data" onsubmit="return handleFilingSubmit(this)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
             <input type="hidden" name="employee_id" value="{{ $employee->employee_id }}">
 
@@ -894,10 +904,10 @@
 
         <!-- Pinned Modal Footer -->
         <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 shrink-0">
-            <button type="button" onclick="closeFilingModal()" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition min-h-11 cursor-pointer">
+            <button type="button" id="filingCancelBtn" onclick="closeFilingModal()" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition min-h-11 cursor-pointer">
                 Cancel
             </button>
-            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-sm sm:text-base font-bold shadow-sm transition flex items-center justify-center gap-2 min-h-11 cursor-pointer">
+            <button type="submit" id="filingSubmitBtn" class="w-full sm:w-auto px-6 py-2.5 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-sm sm:text-base font-bold shadow-sm transition flex items-center justify-center gap-2 min-h-11 cursor-pointer">
                 <i class="ph-bold ph-paper-plane-tilt text-lg"></i>
                 <span>Generate CS Form 6 & QR</span>
             </button>
@@ -1595,6 +1605,24 @@
 
     function closeFilingModal() {
         document.getElementById('filingModal').classList.add('hidden');
+    }
+
+    function handleFilingSubmit(form) {
+        if (form && !form.checkValidity()) {
+            return true;
+        }
+        const submitBtn = document.getElementById('filingSubmitBtn');
+        const cancelBtn = document.getElementById('filingCancelBtn');
+        const overlay = document.getElementById('filingLoadingOverlay');
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            submitBtn.innerHTML = '<i class="ph ph-spinner animate-spin text-lg"></i> <span>Generating CS Form 6...</span>';
+        }
+        if (cancelBtn) cancelBtn.disabled = true;
+        if (overlay) overlay.classList.remove('hidden');
+        return true;
     }
 
     function syncPermittedLeaveWindow() {
