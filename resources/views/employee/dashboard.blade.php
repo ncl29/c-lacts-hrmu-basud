@@ -712,9 +712,9 @@
             <!-- Salary (Box 5) -->
             <div>
                 <label for="declared_salary" class="block text-sm font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-                    Monthly Salary (Box 5)
+                    Monthly Salary (Box 5) <span class="text-rose-500">*</span>
                 </label>
-                <input type="number" id="declared_salary" name="declared_salary" value="{{ old('declared_salary') }}" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 25000.00 (Optional)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold font-mono text-slate-900 focus:ring-2 focus:ring-gov-600 bg-white">
+                <input type="number" id="declared_salary" name="declared_salary" value="{{ old('declared_salary') }}" step="0.01" min="0.01" required inputmode="decimal" placeholder="e.g. 25000.00" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold font-mono text-slate-900 focus:ring-2 focus:ring-gov-600 bg-white">
                 @error('declared_salary')<span class="text-xs font-bold text-rose-600 mt-1 block">{{ $message }}</span>@enderror
             </div>
 
@@ -1608,6 +1608,12 @@
     }
 
     function handleFilingSubmit(form) {
+        const salaryInput = document.getElementById('declared_salary');
+        if (salaryInput && !(salaryInput.value && salaryInput.value.trim())) {
+            salaryInput.focus();
+            if (form) form.reportValidity();
+            return false;
+        }
         if (form && !form.checkValidity()) {
             return true;
         }

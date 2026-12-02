@@ -257,7 +257,7 @@ class EmployeeDashboardController extends Controller
             'leave_type_id' => ['required', 'integer', 'exists:leave_types,leave_type_id'],
             'other_leave_type' => ['nullable', 'string', 'max:150'],
             'date_of_filing' => ['required', 'date'],
-            'declared_salary' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'declared_salary' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
             'date_from' => [$isMonetization ? 'nullable' : 'required', 'date'],
             'date_to' => [$isMonetization ? 'nullable' : 'required', 'date', 'after_or_equal:date_from'],
             'days_requested' => ['required', 'numeric', 'min:0.5', 'max:120'],
@@ -267,6 +267,9 @@ class EmployeeDashboardController extends Controller
             'details_of_leave' => ['nullable', 'string', 'max:1000'],
             'attachments' => ['nullable', 'array'],
             'attachments.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:25600'],
+        ], [
+            'declared_salary.required' => 'Please enter your Monthly Salary (Box 5) before generating CS Form No. 6.',
+            'declared_salary.min' => 'Monthly Salary (Box 5) must be greater than zero.',
         ]);
 
         if ($isMonetization) {
