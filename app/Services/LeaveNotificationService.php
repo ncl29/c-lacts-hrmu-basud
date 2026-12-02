@@ -51,6 +51,7 @@ class LeaveNotificationService
             return true;
         }
 
+        config(['mail.mailers.smtp.timeout' => 5]);
         Mail::raw($messageBody, function ($message) use ($recipientEmail, $recipientName, $subject) {
             $message->to($recipientEmail, $recipientName)
                 ->subject($subject);

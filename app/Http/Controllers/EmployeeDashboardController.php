@@ -1017,15 +1017,13 @@ class EmployeeDashboardController extends Controller
                 : "Leave Application {$application->reference_code} has been successfully cancelled within the 7-working-day period.";
 
             DB::afterCommit(function () use ($application, $reasonText) {
-                dispatch(function () use ($application, $reasonText) {
-                    $application->loadMissing(['employee.office', 'employee.user', 'leaveType']);
-                    \App\Services\LeaveNotificationService::notifyStatusUpdate(
-                        $application,
-                        'CANCELLED',
-                        $application->employee?->office,
-                        $reasonText
-                    );
-                })->afterResponse();
+                $application->loadMissing(['employee.office', 'employee.user', 'leaveType']);
+                \App\Services\LeaveNotificationService::notifyStatusUpdate(
+                    $application,
+                    'CANCELLED',
+                    $application->employee?->office,
+                    $reasonText
+                );
             });
 
             return redirect()->back()
@@ -1134,15 +1132,13 @@ class EmployeeDashboardController extends Controller
             $successMsg = "Approved Leave Application {$application->reference_code} has been recalled. Deducted leave credits have been restored.";
 
             DB::afterCommit(function () use ($application, $user, $reasonText) {
-                dispatch(function () use ($application, $user, $reasonText) {
-                    $application->loadMissing(['employee.office', 'employee.user', 'leaveType']);
-                    \App\Services\LeaveNotificationService::notifyStatusUpdate(
-                        $application,
-                        'RECALLED',
-                        $user->employee?->office ?? $application->employee?->office,
-                        $reasonText
-                    );
-                })->afterResponse();
+                $application->loadMissing(['employee.office', 'employee.user', 'leaveType']);
+                \App\Services\LeaveNotificationService::notifyStatusUpdate(
+                    $application,
+                    'RECALLED',
+                    $user->employee?->office ?? $application->employee?->office,
+                    $reasonText
+                );
             });
 
             if ($request->expectsJson()) {
