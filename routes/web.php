@@ -64,8 +64,10 @@ Route::middleware('auth')->group(function () {
         })->name('leave-record.print');
         Route::post('/leave/store', [EmployeeDashboardController::class, 'storeLeave'])->name('leave.store');
         Route::post('/leave/{id}/cancel', [EmployeeDashboardController::class, 'cancelLeave'])->name('leave.cancel');
-        Route::post('/leave/{id}/recall', [EmployeeDashboardController::class, 'recallLeave'])->name('leave.recall');
     });
+
+    // Recall Approved Leave (Authorized exclusively for Head of Department and Municipal Mayor)
+    Route::post('/leave/{id}/recall', [EmployeeDashboardController::class, 'recallLeave'])->name('leave.recall');
 
     // Printable Civil Service Form No. 6 (Revised 2020)
     Route::get('/forms/form-6/{id}/print', [EmployeeDashboardController::class, 'printForm6'])->name('forms.form6.print');
