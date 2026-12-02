@@ -896,8 +896,24 @@
                             id="edit_email" 
                             name="email" 
                             required
+                            oninput="syncEditEmailAdminAuth()"
                             placeholder="e.g. user@basud.gov.ph"
                             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white"
+                        >
+                    </div>
+
+                    <!-- Admin Authentication Required When Changing Email -->
+                    <div id="editEmailAdminAuthBox" class="hidden sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+                        <label for="edit_admin_password" class="block text-xs font-bold text-amber-950 uppercase tracking-wider font-mono">
+                            Admin Password (Required for Email Change) <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            type="password"
+                            id="edit_admin_password"
+                            name="admin_password"
+                            autocomplete="current-password"
+                            placeholder="Enter your Administrator password to confirm email change"
+                            class="w-full border border-amber-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 bg-white focus:ring-2 focus:ring-amber-500"
                         >
                     </div>
 
@@ -1391,6 +1407,25 @@
                 </div>
             </div>
 
+            <!-- Section 4: Administrator Authentication -->
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+                <label for="create_admin_password" class="block text-xs font-bold text-amber-950 uppercase tracking-wider font-mono">
+                    Administrator Password (Required to Add User) <span class="text-rose-500">*</span>
+                </label>
+                <input
+                    type="password"
+                    id="create_admin_password"
+                    name="admin_password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="Enter your current Admin password to authorize"
+                    class="w-full border @error('admin_password') border-rose-500 ring-1 ring-rose-500 @else border-amber-300 @enderror rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-900 bg-white focus:ring-2 focus:ring-amber-500"
+                >
+                @error('admin_password')
+                    <p class="text-xs text-rose-600 font-medium mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
             </div>
 
             <!-- Footer Buttons (Pinned) -->
@@ -1646,11 +1681,25 @@
     let currentEditUserId = null;
     let currentEditUsername = '';
     let currentEditEmployeeName = '';
+    let originalEditEmail = '';
+
+    function syncEditEmailAdminAuth() {
+        const emailInput = document.getElementById('edit_email');
+        const box = document.getElementById('editEmailAdminAuthBox');
+        const passInput = document.getElementById('edit_admin_password');
+        if (!emailInput || !box || !passInput) return;
+
+        const changed = emailInput.value.trim().toLowerCase() !== (originalEditEmail || '').trim().toLowerCase();
+        box.classList.toggle('hidden', !changed);
+        passInput.required = changed;
+        if (!changed) passInput.value = '';
+    }
 
     function openEditRoleModal(userId, username, employeeName, role, isActive, employeeNo, position, officeId, employmentType, employeeStatus, dateHired, email) {
         currentEditUserId = userId;
         currentEditUsername = username;
         currentEditEmployeeName = employeeName || username;
+        originalEditEmail = email || '';
 
         const modal = document.getElementById('roleModal');
         const form = document.getElementById('editRoleForm');
@@ -1658,6 +1707,7 @@
 
         document.getElementById('edit_username').value = username || '';
         document.getElementById('edit_email').value = email || '';
+        syncEditEmailAdminAuth();
         document.getElementById('modalRoleSelect').value = role || 'employee';
         document.getElementById('modalIsActive').checked = isActive === 1;
 

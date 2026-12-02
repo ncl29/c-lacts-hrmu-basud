@@ -227,6 +227,16 @@ class AdminController extends Controller
         $newRole = $validated['role'];
         $isActive = $request->boolean('is_active', true);
 
+        // Require Admin password authentication when changing a user's email
+        $oldEmail = $targetUser->email ? strtolower(trim($targetUser->email)) : null;
+        $newEmail = !empty($validated['email']) ? strtolower(trim($validated['email'])) : null;
+        if ($newEmail !== $oldEmail) {
+            $adminPassword = (string) $request->input('admin_password', '');
+            if ($adminPassword === '' || !Hash::check($adminPassword, Auth::user()->password_hash)) {
+                return back()->with('error', 'Administrator authentication failed: Please enter your valid Admin password to change a user email address.');
+            }
+        }
+
         // Security Guard: Prevent self-demotion or self-deactivation of the active superadmin
         if ($targetUser->user_id === Auth::id()) {
             if ($newRole !== 'admin') {
@@ -356,9 +366,18 @@ class AdminController extends Controller
             'fl_balance' => ['nullable', 'numeric', 'min:0', 'max:5.000'],
             'spl_balance' => ['nullable', 'numeric', 'min:0', 'max:3.000'],
             'wl_balance' => ['nullable', 'numeric', 'min:0', 'max:5.000'],
+            'admin_password' => ['required', 'string'],
         ], [
             'employee_no.regex' => 'The employee control number may contain letters, numbers, and hyphens (e.g. HRMU-0001).',
+            'admin_password.required' => 'Please enter your Administrator password to authorize adding a new user.',
         ]);
+
+        if (!Hash::check($validated['admin_password'], Auth::user()->password_hash)) {
+            return back()
+                ->withInput($request->except('password', 'admin_password'))
+                ->withErrors(['admin_password' => 'Administrator authentication failed: Incorrect Admin password.'])
+                ->with('error', 'Administrator authentication failed: Incorrect Admin password.');
+        }
 
         $currentYear = Carbon::now()->year;
 
