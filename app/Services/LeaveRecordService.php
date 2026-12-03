@@ -1664,12 +1664,52 @@ class LeaveRecordService
                 ->whereNull('application_id')
                 ->where('particular', 'like', 'Earned%')
                 ->where(function ($q) use ($newAccrualMonth) {
-                    $q->where(function ($sub) use ($newAccrualMonth) {
-                        $sub->whereNotNull('accrual_month')
-                            ->where('accrual_month', '<=', $newAccrualMonth);
-                    });
+                    $q->whereNotNull('accrual_month')
+                      ->where('accrual_month', '<=', $newAccrualMonth);
                 })
                 ->delete();
+
+            // Backfill monthly Earned rows from the month after hire date up to the current month
+            $currentMonth = Carbon::now()->startOfMonth();
+            $monthCursor = $hireDate->copy()->startOfMonth()->addMonth();
+
+            while ($monthCursor->lte($currentMonth)) {
+                $accrualMonth = $monthCursor->format('Y-m');
+                $periodName = $monthCursor->format('F Y');
+
+                $earnedExists = LeaveRecord::where('employee_id', $employee->employee_id)
+                    ->where(function ($q) use ($accrualMonth, $periodName) {
+                        $q->where(function ($sub) use ($accrualMonth) {
+                            $sub->where('accrual_month', $accrualMonth)
+                                ->where(function ($p) {
+                                    $p->where('particular', 'like', '%Earned%')
+                                      ->orWhere('vl_earned', '>', 0)
+                                      ->orWhere('sl_earned', '>', 0);
+                                });
+                        })->orWhere(function ($sub) use ($periodName) {
+                            $sub->where('period', $periodName)
+                                ->where('particular', 'like', '%Earned%');
+                        });
+                    })
+                    ->exists();
+
+                if (!$earnedExists) {
+                    LeaveRecord::create([
+                        'employee_id' => $employee->employee_id,
+                        'period' => $periodName,
+                        'particular' => 'Earned',
+                        'accrual_month' => $accrualMonth,
+                        'is_prorated' => false,
+                        'vl_earned' => '1.25',
+                        'sl_earned' => '1.25',
+                        'row_order' => 999,
+                        'date_action_taken' => 'Monthly Accrual (CSC Table II - 30 days of service)',
+                        'encoded_by' => $encodedBy ?? 1,
+                    ]);
+                }
+
+                $monthCursor->addMonth();
+            }
 
             $this->recalculateEmployeeBalances($employee->employee_id);
         });
