@@ -395,7 +395,7 @@
             <div id="sidePanelBackdrop" onclick="toggleSidePanel()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-30 hidden md:hidden"></div>
 
             <!-- Side Panel (Desktop Fixed + Mobile Off-Canvas: Stationary while screen scrolls) -->
-            <aside id="sidePanel" class="fixed top-0 md:top-24 bottom-0 left-0 z-50 md:z-30 w-72 bg-slate-900 text-slate-200 border-r border-slate-800 shrink-0 flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full md:translate-x-0 h-full md:h-[calc(100vh-84px)] overflow-hidden">
+            <aside id="sidePanel" class="fixed top-0 md:top-[5.75rem] bottom-0 left-0 z-50 md:z-30 w-72 bg-slate-900 text-slate-200 border-r border-slate-800 shrink-0 flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full md:translate-x-0 h-full md:h-[calc(100vh-5.75rem)] overflow-hidden">
                 
                 <!-- Mobile Close Bar -->
                 <div class="md:hidden flex items-center justify-between p-3 border-b border-slate-800 bg-slate-950 shrink-0">
@@ -547,17 +547,6 @@
                     </button>
                 </div>
             </aside>
-            <script>
-                (function() {
-                    var h = document.getElementById('mainAppHeader');
-                    var p = document.getElementById('sidePanel');
-                    if (h && p && window.innerWidth >= 768) {
-                        var hh = h.offsetHeight;
-                        p.style.top = hh + 'px';
-                        p.style.height = 'calc(100vh - ' + hh + 'px)';
-                    }
-                })();
-            </script>
         @endauth
 
         <!-- Main Content Area Column (Offset by stationary sidebar width on desktop) -->
@@ -1203,15 +1192,17 @@
             if (!header || !panel) return;
             if (window.innerWidth >= 768) {
                 const headerHeight = header.offsetHeight;
-                panel.style.top = headerHeight + 'px';
-                panel.style.height = 'calc(100vh - ' + headerHeight + 'px)';
+                if (headerHeight >= 68) {
+                    panel.style.top = headerHeight + 'px';
+                    panel.style.height = 'calc(100vh - ' + headerHeight + 'px)';
+                }
             } else {
                 panel.style.top = '';
                 panel.style.height = '';
             }
         }
-        syncSidePanelOffset();
         document.addEventListener('DOMContentLoaded', syncSidePanelOffset);
+        window.addEventListener('load', syncSidePanelOffset);
         window.addEventListener('resize', syncSidePanelOffset);
         if (window.ResizeObserver) {
             const headerEl = document.getElementById('mainAppHeader');
