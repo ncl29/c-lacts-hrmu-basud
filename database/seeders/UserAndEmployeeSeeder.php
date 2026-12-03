@@ -35,11 +35,11 @@ class UserAndEmployeeSeeder extends Seeder
         // 1. Definition of Roles, Personnel & Test Cases
         // ---------------------------------------------------------------------
         $personnelData = [
-            // Admin / HR Head (Primary Generic Admin Account)
+            // Admin / HR Head (Primary Admin: Vicky C. Alvaro)
             [
                 'employee_no' => 'HRMU-001',
-                'full_name' => 'HRMU System Administrator',
-                'position' => 'System Administrator — HRMU',
+                'full_name' => 'Vicky C. Alvaro',
+                'position' => 'Administrative Officer IV - HRMU II',
                 'employment_type' => 'Permanent',
                 'office_id' => $hrmuOffice->office_id ?? 1,
                 'username' => 'admin_hrmu',
@@ -48,18 +48,18 @@ class UserAndEmployeeSeeder extends Seeder
                 'date_hired' => '2012-03-01',
                 'balances' => ['VL' => 35.250, 'SL' => 28.125, 'FL' => 5.0, 'SPL' => 3.0, 'WL' => 5.0],
             ],
-            // Admin / HR Head (Secondary / Backup Generic Admin Account)
+            // Admin / HR Head (Secondary Admin with separate Self-Service & Leave Records)
             [
                 'employee_no' => 'HRMU-ADMIN-2',
-                'full_name' => 'HRMU Backup Administrator',
-                'position' => 'Backup System Administrator / OIC — HRMU',
+                'full_name' => 'Juan Dela Cruz',
+                'position' => 'Administrative Officer II (OIC - Admin)',
                 'employment_type' => 'Permanent',
                 'office_id' => $hrmuOffice->office_id ?? 1,
                 'username' => 'admin_hrmu_2',
                 'email' => 'mikyllanicolen+admin2@gmail.com',
                 'role' => 'admin',
-                'date_hired' => '2026-01-01',
-                'balances' => [],
+                'date_hired' => '2022-06-01',
+                'balances' => ['VL' => 15.000, 'SL' => 12.500, 'FL' => 5.0, 'SPL' => 3.0, 'WL' => 5.0],
             ],
             // HR Staff / Record Keeper (Job Order personnel per HRMU operational policy)
             [
