@@ -2211,9 +2211,7 @@
             input.value = isoDate;
             const nameInput = document.getElementById('admin_holiday_name');
             if (nameInput) {
-                if (adminHolidaysMap[isoDate]) {
-                    nameInput.value = adminHolidaysMap[isoDate];
-                }
+                nameInput.value = adminHolidaysMap[isoDate] || '';
                 nameInput.focus();
             }
         }
