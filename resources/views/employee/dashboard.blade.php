@@ -700,14 +700,14 @@
             <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
 
             <!-- Applicant Snapshot (Read-only) -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-sm flex justify-between">
-                <div>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
                     <span class="text-slate-600 font-semibold">Applicant:</span>
-                    <strong class="text-slate-950 block text-base font-bold">{{ $employee->last_first_middle }}</strong>
+                    <strong class="text-slate-950 block text-base font-bold truncate">{{ $employee->last_first_middle }}</strong>
                 </div>
-                <div class="text-right">
+                <div class="sm:text-right min-w-0">
                     <span class="text-slate-600 font-semibold">Office:</span>
-                    <strong class="text-slate-950 block text-base font-bold">{{ $employee->office->office_name ?? 'LGU' }}</strong>
+                    <strong class="text-slate-950 block text-base font-bold truncate">{{ $employee->office->office_name ?? 'LGU' }}</strong>
                 </div>
             </div>
 
@@ -1250,7 +1250,7 @@
                 </div>
 
                 @if(count($takenItems) > 0)
-                    <div class="border border-slate-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+                    <div class="border border-slate-200 rounded-xl overflow-auto max-h-48">
                         <table class="w-full text-left text-xs text-slate-700">
                             <thead class="bg-slate-50 text-[11px] font-semibold uppercase text-slate-500 border-b border-slate-200 sticky top-0 z-10 bg-slate-50 tracking-wider">
                                 <tr>
@@ -1361,25 +1361,25 @@
 
 <!-- Modal: Attach Mayor-Approved Letter of Request (Monetization) -->
 <div id="attachApprovedLetterModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeAttachLetterModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-        <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div class="shrink-0 bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <div class="w-9 h-9 rounded-xl bg-gov-100 text-gov-700 flex items-center justify-center shrink-0">
                     <i class="ph-bold ph-paperclip text-lg"></i>
                 </div>
-                <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Attach Approved Letter of Request</h3>
-                    <div class="text-xs font-mono text-slate-500" id="attachLetterRefCode">LV-2026-XXXX</div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Attach Approved Letter of Request</h3>
+                    <div class="text-xs font-mono text-slate-500 truncate" id="attachLetterRefCode">LV-2026-XXXX</div>
                 </div>
             </div>
-            <button type="button" onclick="closeAttachLetterModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
+            <button type="button" onclick="closeAttachLetterModal()" class="text-slate-400 hover:text-slate-700 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
                 <i class="ph ph-x text-lg"></i>
             </button>
         </div>
 
-        <form id="attachApprovedLetterForm" method="POST" action="" enctype="multipart/form-data">
+        <form id="attachApprovedLetterForm" method="POST" action="" enctype="multipart/form-data" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
-            <div class="p-5 space-y-3">
+            <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-3">
                 <p class="text-xs text-slate-600 leading-relaxed">
                     Upload the scanned or photographed copy of the physically approved <strong>Letter of Request addressed to the Mayor</strong> to attach it to this monetization application.
                 </p>

@@ -13,7 +13,7 @@
             role="dialog"
             aria-modal="true"
             aria-labelledby="passwordSuccessTitle"
-            class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-300"
+            class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto transition-all duration-300"
             onclick="if(event.target === this) closePasswordSuccessModal()"
         >
             <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] sm:max-h-[88vh] flex flex-col shadow-2xl border-t-4 border-t-emerald-500 border-x border-b border-slate-200 overflow-hidden transform animate-in fade-in zoom-in-95 duration-200 my-auto" onclick="event.stopPropagation()">
@@ -97,15 +97,15 @@
         </div>
 
         <!-- Quick Direct Links -->
-        <div class="flex items-center gap-2 self-start md:self-auto shrink-0">
+        <div class="flex flex-wrap items-center gap-2 self-start md:self-auto shrink-0">
             @if(in_array($user->role, ['employee', 'admin']))
-                <a href="{{ route('employee.dashboard') }}" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                <a href="{{ route('employee.dashboard') }}" class="px-3.5 py-2 min-h-[40px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
                     <i class="ph-bold ph-squares-four text-base text-slate-600"></i>
                     <span>Dashboard</span>
                 </a>
             @endif
             @if(in_array($user->role, ['employee', 'admin']))
-                <a href="{{ route('employee.leave-record') }}" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
+                <a href="{{ route('employee.leave-record') }}" class="px-3.5 py-2 min-h-[40px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center gap-1.5 shadow-2xs">
                     <i class="ph-bold ph-notebook text-base text-slate-600"></i>
                     <span>Leave Record</span>
                 </a>
@@ -294,17 +294,17 @@
                     <!-- Email Security Verification (OTP) Section - Initially Hidden -->
                     <!-- Appears ONLY after user clicks "Verify & Update Password" and fields match -->
                     <div id="otpVerificationContainer" class="{{ $errors->has('otp_code') ? '' : 'hidden' }} p-4 bg-slate-50 border border-amber-400/60 rounded-xl space-y-3 animate-in fade-in zoom-in-95 duration-200">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="flex items-start gap-2.5">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-2.5 min-w-0 flex-1">
                                 <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-700 flex items-center justify-center font-bold shrink-0 mt-0.5">
                                     <i class="ph-bold ph-envelope-simple text-base"></i>
                                 </div>
-                                <div>
+                                <div class="min-w-0 flex-1">
                                     <label for="otp_code_input" class="block text-xs font-bold text-slate-900 uppercase tracking-wider font-mono">
                                         Email Security Verification Code <span class="text-rose-500">*</span>
                                     </label>
-                                    <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
-                                        Enter the 6-digit code sent to <strong class="text-slate-900 font-mono">{{ $user->email }}</strong>.
+                                    <p class="text-[11px] text-slate-600 mt-0.5 leading-snug break-words">
+                                        Enter the 6-digit code sent to <strong class="text-slate-900 font-mono break-all">{{ $user->email }}</strong>.
                                     </p>
                                 </div>
                             </div>
@@ -313,7 +313,7 @@
                                 type="button" 
                                 id="btnResendOtp" 
                                 onclick="triggerOtpDispatch()" 
-                                class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-[11px] font-bold shadow-2xs transition cursor-pointer flex items-center gap-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-amber-400 min-h-[32px]"
+                                class="w-full sm:w-auto px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg text-[11px] font-bold shadow-2xs transition cursor-pointer flex items-center justify-center gap-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-amber-400 min-h-[40px] sm:min-h-[34px]"
                             >
                                 <i class="ph ph-arrow-clockwise text-xs"></i>
                                 <span id="btnResendOtpText">Resend Code</span>

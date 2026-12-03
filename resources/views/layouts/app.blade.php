@@ -347,7 +347,7 @@
                                 <button 
                                     type="button" 
                                     onclick="closeAccessibilityDropdown()" 
-                                    class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                                    class="text-slate-400 hover:text-slate-700 p-2 sm:p-1 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-lg hover:bg-slate-100 transition cursor-pointer"
                                     aria-label="Close accessibility settings"
                                 >
                                     <i class="ph ph-x text-sm"></i>
@@ -360,7 +360,7 @@
                                     type="button" 
                                     onclick="setAccessibilityTextSize('standard')" 
                                     id="optTextStandard" 
-                                    class="py-1.5 px-2 text-xs font-bold rounded-lg transition cursor-pointer text-center"
+                                    class="py-2 sm:py-1.5 px-2 min-h-[40px] sm:min-h-0 text-xs font-bold rounded-lg transition cursor-pointer text-center"
                                 >
                                     Standard
                                 </button>
@@ -368,7 +368,7 @@
                                     type="button" 
                                     onclick="setAccessibilityTextSize('large')" 
                                     id="optTextLarge" 
-                                    class="py-1.5 px-2 text-xs font-bold rounded-lg transition cursor-pointer text-center"
+                                    class="py-2 sm:py-1.5 px-2 min-h-[40px] sm:min-h-0 text-xs font-bold rounded-lg transition cursor-pointer text-center"
                                 >
                                     Large
                                 </button>
@@ -376,7 +376,7 @@
                                     type="button" 
                                     onclick="setAccessibilityTextSize('xl')" 
                                     id="optTextXl" 
-                                    class="py-1.5 px-2 text-xs font-bold rounded-lg transition cursor-pointer text-center"
+                                    class="py-2 sm:py-1.5 px-2 min-h-[40px] sm:min-h-0 text-xs font-bold rounded-lg transition cursor-pointer text-center"
                                 >
                                     Extra Large
                                 </button>
@@ -400,7 +400,7 @@
                 <!-- Mobile Close Bar -->
                 <div class="md:hidden flex items-center justify-between p-3 border-b border-slate-800 bg-slate-950 shrink-0">
                     <span class="text-xs font-bold text-slate-300 uppercase tracking-widest font-mono">Navigation Menu</span>
-                    <button type="button" onclick="toggleSidePanel()" class="text-slate-300 hover:text-white p-1 rounded-lg cursor-pointer">
+                    <button type="button" onclick="toggleSidePanel()" class="text-slate-300 hover:text-white p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg cursor-pointer" aria-label="Close navigation menu">
                         <i class="ph ph-x text-lg"></i>
                     </button>
                 </div>
@@ -538,7 +538,7 @@
                     <button 
                         type="button" 
                         onclick="openLogoutModal()" 
-                        class="w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 hover:text-rose-200 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400 min-h-[36px]"
+                        class="w-full py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 hover:text-rose-200 text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-400 min-h-[40px]"
                         title="Sign out of C-LACTS terminal"
                         aria-haspopup="dialog"
                     >
@@ -2008,20 +2008,20 @@
         >
             <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] sm:max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden transform transition-all my-auto" onclick="event.stopPropagation()">
                 <!-- Header -->
-                <div class="shrink-0 bg-gov-navy text-white px-5 sm:px-6 py-4 flex items-center justify-between border-b border-slate-800">
-                    <div class="flex items-center gap-3">
+                <div class="shrink-0 bg-gov-navy text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-3 border-b border-slate-800">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
                         <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
                             <i class="ph-bold ph-key text-xl"></i>
                         </div>
-                        <div>
-                            <h3 id="changePasswordModalTitle" class="text-base font-bold text-white leading-tight">Change Password</h3>
-                            <p class="text-xs text-slate-300 font-mono">{{ Auth::user()->employee->employee_no ?? Auth::user()->email ?? 'Civil Service Account' }}</p>
+                        <div class="min-w-0 flex-1">
+                            <h3 id="changePasswordModalTitle" class="text-base font-bold text-white leading-tight truncate">Change Password</h3>
+                            <p class="text-xs text-slate-300 font-mono truncate">{{ Auth::user()->employee->employee_no ?? Auth::user()->email ?? 'Civil Service Account' }}</p>
                         </div>
                     </div>
                     <button 
                         type="button" 
                         onclick="closeChangePasswordModal()" 
-                        class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        class="text-slate-400 hover:text-white p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-slate-800 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400"
                         aria-label="Close dialog"
                     >
                         <i class="ph ph-x text-lg"></i>

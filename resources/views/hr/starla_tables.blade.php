@@ -475,27 +475,27 @@
 
                     <!-- Breakdown & Result Box -->
                     <div class="bg-white border border-slate-200 rounded-xl p-4 text-xs space-y-3">
-                        <div class="font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center justify-between">
+                        <div class="font-bold text-slate-800 border-b border-slate-100 pb-2 flex flex-wrap items-center justify-between gap-2">
                             <span>Calculation Breakdown:</span>
                             <span class="text-[10px] text-gov-700 font-mono font-semibold" id="calcSourceLabel">Table IV + Table II Discrete Matches</span>
                         </div>
 
-                        <div class="flex items-center justify-between text-slate-600">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
                             <span>Hours Portion (Table IV):</span>
                             <span class="font-mono font-bold text-gov-900" id="calcHoursEquiv">0.000 days</span>
                         </div>
 
-                        <div class="flex items-center justify-between text-slate-600">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
                             <span>Minutes Portion (Table IV):</span>
                             <span class="font-mono font-bold text-gov-900" id="calcMinsEquiv">0.000 days</span>
                         </div>
 
-                        <div class="flex items-center justify-between text-slate-600">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
                             <span>Absence Deduction (Table II):</span>
                             <span class="font-mono font-bold text-gov-900" id="calcAbsenceEquiv">0.000 days</span>
                         </div>
 
-                        <div class="pt-3 border-t-2 border-slate-200 flex items-center justify-between text-sm">
+                        <div class="pt-3 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm">
                             <span class="font-bold text-slate-900">Total Leave Credit Deducted:</span>
                             <span class="text-xl font-extrabold font-mono text-rose-600" id="calcTotalDeduction">0.000 days</span>
                         </div>

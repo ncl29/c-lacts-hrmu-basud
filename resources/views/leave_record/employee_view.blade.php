@@ -126,7 +126,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] min-[400px]:text-xs font-mono">
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] min-[400px]:text-xs font-mono">
                     <span class="text-emerald-700 font-bold" title="Total earned credits">+{{ number_format((float) ($totalVlEarned ?? 0), 3) }}</span>
                     <span class="text-rose-700 font-bold" title="Total used credits">-{{ number_format((float) ($totalVlUsed ?? 0), 3) }}</span>
                 </div>
@@ -149,7 +149,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] min-[400px]:text-xs font-mono">
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] min-[400px]:text-xs font-mono">
                     <span class="text-emerald-700 font-bold" title="Total earned credits">+{{ number_format((float) ($totalSlEarned ?? 0), 3) }}</span>
                     <span class="text-rose-700 font-bold" title="Total used credits">-{{ number_format((float) ($totalSlUsed ?? 0), 3) }}</span>
                 </div>
@@ -172,7 +172,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] min-[400px]:text-xs font-mono">
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] min-[400px]:text-xs font-mono">
                     <span class="text-emerald-700 font-bold">+{{ number_format((float) (($totalVlEarned ?? 0) + ($totalSlEarned ?? 0)), 3) }}</span>
                     <span class="text-rose-700 font-bold">-{{ number_format((float) (($totalVlUsed ?? 0) + ($totalSlUsed ?? 0)), 3) }}</span>
                 </div>
@@ -195,7 +195,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] min-[400px]:text-xs font-mono">
+                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] min-[400px]:text-xs font-mono">
                     <span class="text-slate-600 font-medium">VL: -{{ number_format((float) ($totalVlUsed ?? 0), 3) }}</span>
                     <span class="text-slate-600 font-medium">SL: -{{ number_format((float) ($totalSlUsed ?? 0), 3) }}</span>
                 </div>
@@ -218,9 +218,9 @@
                 </div>
 
                 <!-- Year Tab Selector -->
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 max-w-full">
                     <span class="text-xs font-bold text-slate-700 uppercase font-mono">Year:</span>
-                    <div class="inline-flex items-center rounded-lg bg-slate-200/90 p-1 border border-slate-300 gap-1" role="tablist">
+                    <div class="inline-flex flex-wrap items-center rounded-lg bg-slate-200/90 p-1 border border-slate-300 gap-1 max-w-full overflow-x-auto" role="tablist">
                         @foreach($availableYears as $yr)
                             <button 
                                 type="button" 
@@ -438,7 +438,7 @@
                                 </div>
 
                                 <!-- Remaining Balances Strip -->
-                                <div class="pt-1 flex items-center justify-between text-xs font-mono">
+                                <div class="pt-1 flex flex-wrap items-center justify-between gap-1 text-xs font-mono">
                                     <span class="text-slate-500 font-sans">Your Balance:</span>
                                     <span class="font-bold text-slate-900">
                                         {{ $m['closing_vl'] }} Vacation • {{ $m['closing_sl'] }} Sick

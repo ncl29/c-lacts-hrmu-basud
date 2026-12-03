@@ -251,25 +251,25 @@
 
 <!-- Modal: Add HR Remark / Note -->
 <div id="hrRemarkModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeHrRemarkModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-        <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div class="shrink-0 bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
                     <i class="ph-bold ph-note-pencil text-lg"></i>
                 </div>
-                <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Add HR Remark / Note</h3>
-                    <div class="text-xs font-mono text-slate-500" id="hrRemarkSubtitle">LV-2026-XXXX</div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Add HR Remark / Note</h3>
+                    <div class="text-xs font-mono text-slate-500 truncate" id="hrRemarkSubtitle">LV-2026-XXXX</div>
                 </div>
             </div>
-            <button type="button" onclick="closeHrRemarkModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
+            <button type="button" onclick="closeHrRemarkModal()" class="text-slate-400 hover:text-slate-700 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
                 <i class="ph ph-x text-lg"></i>
             </button>
         </div>
 
-        <form id="hrRemarkForm" method="POST" action="">
+        <form id="hrRemarkForm" method="POST" action="" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
-            <div class="p-5 space-y-3">
+            <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-3">
                 <p class="text-xs text-slate-600">
                     Add an official HRMU note or remark to this application's routing log. *(Only the Department Head or Mayor can cancel leave applications.)*
                 </p>
@@ -294,25 +294,25 @@
 
 <!-- Modal: Recall Approved Leave (Emergency / Unforeseen Circumstances) -->
 <div id="recallLeaveModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeRecallModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-        <div class="bg-rose-50 px-5 py-4 border-b border-rose-200 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div class="shrink-0 bg-rose-50 px-5 py-4 border-b border-rose-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
                     <i class="ph-bold ph-arrow-u-up-left text-lg"></i>
                 </div>
-                <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Recall Approved Leave</h3>
-                    <div class="text-xs font-mono text-slate-600" id="recallSubtitle">LV-2026-XXXX</div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Recall Approved Leave</h3>
+                    <div class="text-xs font-mono text-slate-600 truncate" id="recallSubtitle">LV-2026-XXXX</div>
                 </div>
             </div>
-            <button type="button" onclick="closeRecallModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-rose-100 transition cursor-pointer" aria-label="Close modal">
+            <button type="button" onclick="closeRecallModal()" class="text-slate-400 hover:text-slate-700 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-rose-100 transition cursor-pointer" aria-label="Close modal">
                 <i class="ph ph-x text-lg"></i>
             </button>
         </div>
 
-        <form id="recallLeaveForm" method="POST" action="">
+        <form id="recallLeaveForm" method="POST" action="" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
-            <div class="p-5 space-y-3">
+            <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-3">
                 <p class="text-xs text-slate-600 leading-relaxed">
                     Recall this already-approved leave due to unforeseen circumstances (e.g., typhoon, calamity, or urgent exigency of service). The status will change to <strong>Recalled</strong> and deducted leave credits will be restored.
                 </p>
@@ -337,25 +337,25 @@
 
 <!-- Modal: Attach Mayor-Approved Letter of Request (Monetization) -->
 <div id="hrAttachLetterModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeHrAttachLetterModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-        <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div class="shrink-0 bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
                 <div class="w-9 h-9 rounded-xl bg-gov-100 text-gov-700 flex items-center justify-center shrink-0">
                     <i class="ph-bold ph-paperclip text-lg"></i>
                 </div>
-                <div>
-                    <h3 class="text-sm sm:text-base font-bold text-slate-900">Attach Approved Letter of Request</h3>
-                    <div class="text-xs font-mono text-slate-500" id="hrAttachLetterSubtitle">LV-2026-XXXX</div>
+                <div class="min-w-0 flex-1">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Attach Approved Letter of Request</h3>
+                    <div class="text-xs font-mono text-slate-500 truncate" id="hrAttachLetterSubtitle">LV-2026-XXXX</div>
                 </div>
             </div>
-            <button type="button" onclick="closeHrAttachLetterModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
+            <button type="button" onclick="closeHrAttachLetterModal()" class="text-slate-400 hover:text-slate-700 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-slate-200 transition cursor-pointer" aria-label="Close modal">
                 <i class="ph ph-x text-lg"></i>
             </button>
         </div>
 
-        <form id="hrAttachLetterForm" method="POST" action="" enctype="multipart/form-data">
+        <form id="hrAttachLetterForm" method="POST" action="" enctype="multipart/form-data" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
-            <div class="p-5 space-y-3">
+            <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-3">
                 <p class="text-xs text-slate-600 leading-relaxed">
                     Attach the physically approved <strong>Letter of Request addressed to the Mayor</strong> (PDF, JPG, or PNG) to this approved monetization application.
                 </p>

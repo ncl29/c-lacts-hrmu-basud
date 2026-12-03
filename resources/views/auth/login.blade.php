@@ -278,25 +278,25 @@
 
                 @if(count($loginErrors) > 0)
                     <!-- Floating Login Error Dialog -->
-                    <div id="loginErrorModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeLoginErrorModal()" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
-                        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-rose-200 overflow-hidden" onclick="event.stopPropagation()">
-                            <div class="bg-rose-50 px-5 py-4 border-b border-rose-200 flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-3 min-w-0">
+                    <div id="loginErrorModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeLoginErrorModal()" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+                        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-rose-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+                            <div class="shrink-0 bg-rose-50 px-5 py-4 border-b border-rose-200 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
                                         <i class="ph-bold ph-warning-circle text-xl"></i>
                                     </div>
                                     <h3 class="text-sm sm:text-base font-bold text-rose-950 truncate">Sign-In Failed</h3>
                                 </div>
-                                <button type="button" onclick="closeLoginErrorModal()" class="text-rose-400 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-100 transition cursor-pointer" aria-label="Close error dialog">
+                                <button type="button" onclick="closeLoginErrorModal()" class="text-rose-400 hover:text-rose-700 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-rose-100 transition cursor-pointer" aria-label="Close error dialog">
                                     <i class="ph ph-x text-lg"></i>
                                 </button>
                             </div>
-                            <div class="p-5 space-y-2 text-sm text-slate-700">
+                            <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-2 text-sm text-slate-700">
                                 @foreach($loginErrors as $errMsg)
                                     <p class="leading-relaxed font-semibold text-slate-800">{{ $errMsg }}</p>
                                 @endforeach
                             </div>
-                            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                            <div class="shrink-0 px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
                                 <button type="button" id="loginErrorOkBtn" onclick="closeLoginErrorModal()" autofocus class="px-5 py-2 bg-rose-700 hover:bg-rose-800 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer min-h-[40px] focus:outline-none focus:ring-2 focus:ring-rose-600 focus:ring-offset-2">
                                     OK, Try Again
                                 </button>
@@ -385,8 +385,8 @@
                     </div>
 
                     <!-- Remember Me & Forgot Password -->
-                    <div class="flex items-center justify-between pt-1">
-                        <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label class="flex items-center gap-2.5 cursor-pointer select-none min-h-[40px]">
                             <input 
                                 type="checkbox" 
                                 name="remember" 
@@ -400,7 +400,7 @@
                         <button
                             type="button"
                             onclick="openForgotPasswordModal()"
-                            class="text-xs font-medium text-gov-700 hover:text-gov-800 hover:underline cursor-pointer"
+                            class="text-xs font-medium text-gov-700 hover:text-gov-800 hover:underline cursor-pointer min-h-[40px] inline-flex items-center"
                         >
                             Forgot Password?
                         </button>
@@ -438,22 +438,22 @@
         aria-modal="true"
         aria-labelledby="forgotModalTitle"
         onclick="if(event.target === this) closeForgotPasswordModal()"
-        class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4"
+        class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
     >
-        <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
-            <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-                <h3 id="forgotModalTitle" class="text-base font-medium text-slate-900">Reset Password</h3>
+        <div class="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden my-auto">
+            <div class="shrink-0 bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                <h3 id="forgotModalTitle" class="text-base font-medium text-slate-900 truncate">Reset Password</h3>
                 <button
                     type="button"
                     onclick="closeForgotPasswordModal()"
-                    class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                    class="text-slate-400 hover:text-slate-700 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                     aria-label="Close dialog"
                 >
                     <i class="ph ph-x text-lg"></i>
                 </button>
             </div>
 
-            <div class="p-5 space-y-4">
+            <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-4">
                 <div id="forgotModalAlert" class="hidden p-3 rounded-xl text-xs font-medium flex items-center gap-2"></div>
 
                 <!-- Step 1: Email -->
@@ -472,11 +472,11 @@
                 <!-- Step 2: OTP & New Passcode -->
                 <div id="forgotStep2" class="hidden space-y-4 pt-2 border-t border-slate-100">
                     <div>
-                        <div class="flex items-center justify-between mb-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                             <label for="forgotOtpInput" class="block text-xs font-medium text-slate-700 uppercase tracking-wider font-mono">
                                 6-Digit Code <span class="text-rose-500">*</span>
                             </label>
-                            <button type="button" id="btnResendForgotOtp" onclick="sendForgotOtp()" class="text-xs text-gov-700 hover:underline cursor-pointer">
+                            <button type="button" id="btnResendForgotOtp" onclick="sendForgotOtp()" class="text-xs text-gov-700 hover:underline cursor-pointer min-h-[40px] sm:min-h-0 inline-flex items-center">
                                 Resend Code
                             </button>
                         </div>
@@ -516,11 +516,11 @@
                 </div>
             </div>
 
-            <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2">
+            <div class="shrink-0 bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
                 <button
                     type="button"
                     onclick="closeForgotPasswordModal()"
-                    class="px-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                    class="w-full sm:w-auto min-h-[40px] px-4 py-2 border border-slate-300 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer"
                 >
                     Cancel
                 </button>
@@ -528,7 +528,7 @@
                     type="button"
                     id="btnSendForgotOtp"
                     onclick="sendForgotOtp()"
-                    class="px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs font-medium transition cursor-pointer"
+                    class="w-full sm:w-auto min-h-[40px] px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs font-medium transition cursor-pointer"
                 >
                     Send Code
                 </button>
@@ -536,7 +536,7 @@
                     type="button"
                     id="btnResetForgotPw"
                     onclick="submitForgotReset()"
-                    class="hidden px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs font-medium transition cursor-pointer"
+                    class="hidden w-full sm:w-auto min-h-[40px] px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-xs font-medium transition cursor-pointer"
                 >
                     Reset Password
                 </button>

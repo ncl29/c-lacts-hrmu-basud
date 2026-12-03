@@ -234,7 +234,7 @@
 
                 <!-- Live Mathematical Preview Card (Instant Starla Lookup - Totaled Separately) -->
                 <div class="bg-gov-50 border border-gov-200 rounded-xl p-4 text-xs space-y-3">
-                    <div class="font-bold text-gov-900 flex items-center justify-between">
+                    <div class="font-bold text-gov-900 flex flex-wrap items-center justify-between gap-2">
                         <span class="flex items-center gap-1.5">
                             <i class="ph-bold ph-scales text-gov-700"></i>
                             <span>Separate Leave Record Deductions:</span>

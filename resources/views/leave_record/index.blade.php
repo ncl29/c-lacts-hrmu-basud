@@ -24,7 +24,7 @@
                         <input type="hidden" name="employee_id" id="selected_employee_id" value="{{ $employee->employee_id }}">
 
                         <!-- Typeable Searchable Employee Combobox -->
-                        <div class="relative min-w-0 w-full sm:w-80 lg:w-[440px]" id="employeeComboboxWrapper">
+                        <div class="relative min-w-0 w-full max-w-full sm:max-w-sm lg:max-w-md" id="employeeComboboxWrapper">
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                                     <i class="ph ph-magnifying-glass text-sm"></i>
@@ -775,7 +775,7 @@ echo method_field('PUT');
             </button>
         </div>
 
-        <div class="overflow-y-auto flex-1 border border-slate-200 rounded-xl">
+        <div class="overflow-auto flex-1 border border-slate-200 rounded-xl">
             <table class="w-full text-xs">
                 <thead class="bg-slate-100 text-slate-700 sticky top-0">
                     <tr>
@@ -993,23 +993,23 @@ $daysNum = preg_replace('/[^0-9]/', '', $item->input_value);
 <!-- ========================================================================= -->
 <!-- 5. CONFIRMATION ALERT DIALOG (Replaces native browser confirm())          -->
 <!-- ========================================================================= -->
-<div id="confirmActionModal" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden" onclick="event.stopPropagation()">
-        <div id="confirmActionHeader" class="bg-rose-50 px-5 py-4 border-b border-rose-100 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+<div id="confirmActionModal" role="dialog" aria-modal="true" aria-labelledby="confirmActionTitle" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div id="confirmActionHeader" class="shrink-0 bg-rose-50 px-5 py-4 border-b border-rose-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
                 <div id="confirmActionIconWrap" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
                     <i id="confirmActionIcon" class="ph-bold ph-warning text-xl"></i>
                 </div>
-                <h3 id="confirmActionTitle" class="text-base font-bold text-slate-900">Confirm Action</h3>
+                <h3 id="confirmActionTitle" class="text-base font-bold text-slate-900 truncate">Confirm Action</h3>
             </div>
-            <button type="button" onclick="closeConfirmActionModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200/60 transition cursor-pointer" aria-label="Close dialog">
+            <button type="button" onclick="closeConfirmActionModal()" class="text-slate-400 hover:text-slate-700 p-2 min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 rounded-lg hover:bg-slate-200/60 transition cursor-pointer" aria-label="Close dialog">
                 <i class="ph ph-x text-lg"></i>
             </button>
         </div>
-        <div class="p-5">
+        <div class="overflow-y-auto flex-1 min-h-0 p-5">
             <p id="confirmActionMessage" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
         </div>
-        <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
+        <div class="shrink-0 bg-slate-50 px-5 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
             <button type="button" onclick="closeConfirmActionModal()" class="w-full sm:w-auto px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition cursor-pointer min-h-10">
                 Cancel
             </button>

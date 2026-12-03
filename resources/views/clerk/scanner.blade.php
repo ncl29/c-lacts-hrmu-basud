@@ -358,19 +358,19 @@
                 @forelse($recentLogs as $log)
                     <div 
                         onclick="fillReference('{{ $log->leaveApplication->reference_code ?? '' }}')" 
-                        class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50 transition cursor-pointer group"
+                        class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 hover:bg-slate-50 transition cursor-pointer group"
                         title="Click to load {{ $log->leaveApplication->reference_code ?? '' }} in scanner"
                     >
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono font-bold text-gov-800 text-sm group-hover:underline">{{ $log->leaveApplication->reference_code ?? 'N/A' }}</span>
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                <span class="font-mono font-bold text-gov-800 text-sm group-hover:underline shrink-0">{{ $log->leaveApplication->reference_code ?? 'N/A' }}</span>
                                 <span class="font-semibold text-slate-900 truncate">{{ $log->leaveApplication->employee->full_name ?? 'Employee' }}</span>
                             </div>
                             <div class="text-xs text-slate-400 truncate mt-1">
                                 {{ $log->office->office_name ?? 'Office' }} • {{ $log->scanner?->employee?->full_name ?? $log->scanner?->employee?->employee_no ?? 'Receiver' }}
                             </div>
                         </div>
-                        <div class="text-right shrink-0">
+                        <div class="sm:text-right shrink-0 flex sm:block items-center justify-between gap-2">
                             <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-semibold {{ str_contains($log->action, 'APPROVED') ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : (str_contains($log->action, 'DISAPPROVED') ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-slate-100 text-slate-800 border border-slate-200') }}">
                                 {{ $log->action }}
                             </span>
