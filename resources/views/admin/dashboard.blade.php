@@ -133,6 +133,72 @@
                 </div>
             </div>
 
+            <!-- Directory Filters -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                    <div class="lg:col-span-4">
+                        <label for="userDirSearch" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">Search Personnel</label>
+                        <div class="relative">
+                            <i class="ph ph-magnifying-glass text-slate-400 text-base absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input
+                                type="text"
+                                id="userDirSearch"
+                                oninput="filterUserDirectory()"
+                                placeholder="Name, ID, username, email, position..."
+                                class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-[40px]"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-3">
+                        <label for="userDirOfficeFilter" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">Assigned Station</label>
+                        <select id="userDirOfficeFilter" onchange="filterUserDirectory()" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-[40px]">
+                            <option value="">All Offices / Stations</option>
+                            @foreach($offices as $off)
+                                <option value="{{ $off->office_id }}">{{ $off->office_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <label for="userDirRoleFilter" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">RBAC Role</label>
+                        <select id="userDirRoleFilter" onchange="filterUserDirectory()" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-[40px]">
+                            <option value="">All Roles</option>
+                            <option value="admin">Administrator</option>
+                            <option value="hrmu_staff">HR Staff</option>
+                            <option value="routing_clerk">Receiver</option>
+                            <option value="employee">Employee</option>
+                        </select>
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <label for="userDirStatusFilter" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">Status</label>
+                        <select id="userDirStatusFilter" onchange="filterUserDirectory()" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-[40px]">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Deactivated</option>
+                        </select>
+                    </div>
+
+                    <div class="lg:col-span-1 flex items-center justify-end">
+                        <button
+                            type="button"
+                            id="userDirResetBtn"
+                            onclick="resetUserDirectoryFilters()"
+                            class="hidden w-full px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer min-h-[40px] items-center justify-center gap-1"
+                            title="Clear all directory filters"
+                        >
+                            <i class="ph ph-x text-sm"></i>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-500 font-mono">
+                    <span id="userDirCount">Showing {{ $users->count() }} of {{ $users->count() }} accounts</span>
+                </div>
+            </div>
+
             <!-- Users Table -->
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
                 <table class="min-w-full divide-y divide-slate-200 text-xs">
@@ -147,9 +213,25 @@
                             <th class="px-3 sm:px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 bg-white">
+                    <tbody id="userDirectoryTbody" class="divide-y divide-slate-100 bg-white">
                         @forelse($users as $u)
-                            <tr class="hover:bg-slate-50/80 transition">
+                            @php
+                                $searchBlob = strtolower(implode(' ', array_filter([
+                                    $u->username,
+                                    $u->email,
+                                    $u->employee->employee_no ?? '',
+                                    $u->employee->full_name ?? '',
+                                    $u->employee->position ?? '',
+                                    $u->employee->office->office_name ?? '',
+                                ])));
+                            @endphp
+                            <tr
+                                class="hover:bg-slate-50/80 transition user-dir-row"
+                                data-search="{{ $searchBlob }}"
+                                data-office-id="{{ $u->employee->office_id ?? '' }}"
+                                data-role="{{ $u->role }}"
+                                data-status="{{ $u->is_active ? 'active' : 'inactive' }}"
+                            >
                                 <td class="px-3 sm:px-4 py-3 font-mono font-bold text-gov-900">
                                     <div class="flex items-center gap-2">
                                         <div class="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 font-bold text-xs shrink-0">
@@ -238,6 +320,14 @@
                                 </td>
                             </tr>
                         @endforelse
+                        <tr id="userDirEmptyRow" class="hidden">
+                            <td colspan="7" class="px-4 py-8 text-center text-slate-500 text-xs space-y-2">
+                                <div>No personnel accounts match your current filters.</div>
+                                <button type="button" onclick="resetUserDirectoryFilters()" class="px-3 py-1.5 text-xs font-semibold text-gov-700 bg-gov-50 hover:bg-gov-100 border border-gov-200 rounded-lg transition cursor-pointer">
+                                    Clear Filters
+                                </button>
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -2177,6 +2267,56 @@
             `;
             grid.appendChild(btn);
         }
+    }
+
+    function filterUserDirectory() {
+        const search = (document.getElementById('userDirSearch')?.value || '').trim().toLowerCase();
+        const office = document.getElementById('userDirOfficeFilter')?.value || '';
+        const role = document.getElementById('userDirRoleFilter')?.value || '';
+        const status = document.getElementById('userDirStatusFilter')?.value || '';
+
+        const rows = document.querySelectorAll('#userDirectoryTbody .user-dir-row');
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+            const matchSearch = !search || (row.dataset.search || '').includes(search);
+            const matchOffice = !office || (row.dataset.officeId || '') === office;
+            const matchRole = !role || (row.dataset.role || '') === role;
+            const matchStatus = !status || (row.dataset.status || '') === status;
+
+            const isVisible = matchSearch && matchOffice && matchRole && matchStatus;
+            row.classList.toggle('hidden', !isVisible);
+            if (isVisible) visibleCount++;
+        });
+
+        const countEl = document.getElementById('userDirCount');
+        if (countEl) {
+            countEl.textContent = `Showing ${visibleCount} of ${rows.length} accounts`;
+        }
+
+        const emptyRow = document.getElementById('userDirEmptyRow');
+        if (emptyRow) {
+            emptyRow.classList.toggle('hidden', visibleCount > 0 || rows.length === 0);
+        }
+
+        const hasActiveFilter = Boolean(search || office || role || status);
+        const resetBtn = document.getElementById('userDirResetBtn');
+        if (resetBtn) {
+            resetBtn.classList.toggle('hidden', !hasActiveFilter);
+            resetBtn.classList.toggle('inline-flex', hasActiveFilter);
+        }
+    }
+
+    function resetUserDirectoryFilters() {
+        const searchEl = document.getElementById('userDirSearch');
+        const officeEl = document.getElementById('userDirOfficeFilter');
+        const roleEl = document.getElementById('userDirRoleFilter');
+        const statusEl = document.getElementById('userDirStatusFilter');
+        if (searchEl) searchEl.value = '';
+        if (officeEl) officeEl.value = '';
+        if (roleEl) roleEl.value = '';
+        if (statusEl) statusEl.value = '';
+        filterUserDirectory();
     }
 
     document.addEventListener('DOMContentLoaded', function() {
