@@ -8,7 +8,7 @@
     <!-- Header Banner -->
     <div class="bg-white rounded-xl p-4 sm:p-6 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-lg sm:text-xl font-bold text-slate-900">Semi-Monthly Attendance & Tardiness Encoding</h1>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900">Monthly Attendance &amp; Tardiness Encoding</h1>
         </div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 w-full sm:w-auto">
@@ -162,12 +162,12 @@
                 <!-- Pay Period Dropdown -->
                 <div>
                     <label for="pay_period_id" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Semi-Monthly Pay Period <span class="text-rose-500">*</span>
+                        Monthly Pay Period <span class="text-rose-500">*</span>
                     </label>
                     <select id="pay_period_id" name="pay_period_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white">
                         @foreach($payPeriods as $period)
                             <option value="{{ $period->pay_period_id }}" {{ (old('pay_period_id') ?? $selectedPeriodId) == $period->pay_period_id ? 'selected' : '' }}>
-                                Month {{ $period->month }} ({{ $period->half == 1 ? '1st Half: 1-15' : '2nd Half: 16-End' }}) • {{ Carbon\Carbon::parse($period->start_date)->format('M d') }} - {{ Carbon\Carbon::parse($period->end_date)->format('M d, Y') }}
+                                {{ Carbon\Carbon::parse($period->start_date)->format('F Y') }} • {{ Carbon\Carbon::parse($period->start_date)->format('M d') }} - {{ Carbon\Carbon::parse($period->end_date)->format('M d, Y') }}
                             </option>
                         @endforeach
                     </select>
@@ -351,8 +351,8 @@
                                         </div>
                                     </td>
                                     <td class="py-3 px-3 whitespace-nowrap">
-                                        Month {{ $ded->payPeriod->month }} (H{{ $ded->payPeriod->half }})
-                                        <span class="block text-[10px] text-slate-400">{{ Carbon\Carbon::parse($ded->payPeriod->start_date)->format('M d') }} - {{ Carbon\Carbon::parse($ded->payPeriod->end_date)->format('d') }}</span>
+                                        {{ Carbon\Carbon::parse($ded->payPeriod->start_date)->format('F Y') }}
+                                        <span class="block text-[10px] text-slate-400">{{ Carbon\Carbon::parse($ded->payPeriod->start_date)->format('M d') }} - {{ Carbon\Carbon::parse($ded->payPeriod->end_date)->format('d, Y') }}</span>
                                     </td>
                                     <td class="py-3 px-3 text-center font-mono hidden md:table-cell">
                                         {{ $ded->late_hours }}h {{ $ded->late_minutes }}m

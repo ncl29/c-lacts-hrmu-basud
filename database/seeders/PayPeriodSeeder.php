@@ -19,30 +19,14 @@ class PayPeriodSeeder extends Seeder
 
         for ($month = 1; $month <= 12; $month++) {
             $monthStr = str_pad($month, 2, '0', STR_PAD_LEFT);
-
-            // First half: Day 01 to Day 15
-            $firstHalfStart = "{$year}-{$monthStr}-01";
-            $firstHalfEnd = "{$year}-{$monthStr}-15";
-
-            $periods[] = [
-                'month' => $month,
-                'half' => 1,
-                'start_date' => $firstHalfStart,
-                'end_date' => $firstHalfEnd,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
-
-            // Second half: Day 16 to Last Day of Month
             $lastDay = Carbon::create($year, $month, 1)->endOfMonth()->day;
-            $secondHalfStart = "{$year}-{$monthStr}-16";
-            $secondHalfEnd = "{$year}-{$monthStr}-{$lastDay}";
 
+            // Full-month period: Day 01 to Last Day of Month (half = 0)
             $periods[] = [
                 'month' => $month,
-                'half' => 2,
-                'start_date' => $secondHalfStart,
-                'end_date' => $secondHalfEnd,
+                'half' => 0,
+                'start_date' => "{$year}-{$monthStr}-01",
+                'end_date' => "{$year}-{$monthStr}-{$lastDay}",
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

@@ -46,14 +46,32 @@ class HrAttendanceController extends Controller
             ->orderBy('full_name')
             ->get();
 
-        // Pay periods for current calendar year
+        // Ensure unified full-month pay periods (half = 0) exist for the current calendar year
+        for ($m = 1; $m <= 12; $m++) {
+            $monthStart = Carbon::create($currentYear, $m, 1)->startOfMonth();
+            $monthEnd = $monthStart->copy()->endOfMonth();
+
+            PayPeriod::firstOrCreate(
+                [
+                    'month' => $m,
+                    'half' => 0,
+                    'start_date' => $monthStart->toDateString(),
+                ],
+                [
+                    'end_date' => $monthEnd->toDateString(),
+                ]
+            );
+        }
+
+        // Monthly pay periods for current calendar year (ordered latest month first)
         $payPeriods = PayPeriod::whereYear('start_date', $currentYear)
+            ->where('half', 0)
             ->orderBy('month', 'desc')
-            ->orderBy('half', 'desc')
             ->get();
 
-        // Selected pay period (default to latest or requested)
-        $selectedPeriodId = $request->query('pay_period_id') ?? $payPeriods->first()?->pay_period_id ?? 1;
+        // Selected pay period (default to current month or requested)
+        $currentMonthPeriod = $payPeriods->firstWhere('month', Carbon::now()->month);
+        $selectedPeriodId = $request->query('pay_period_id') ?? $currentMonthPeriod?->pay_period_id ?? $payPeriods->first()?->pay_period_id ?? 1;
 
         // Recent semi-monthly deductions
         $recentDeductions = AttendanceDeduction::with([

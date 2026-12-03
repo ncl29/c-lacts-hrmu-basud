@@ -177,6 +177,68 @@ class StarlaComputationService
 
             $payPeriod = PayPeriod::findOrFail($payPeriodId);
             $year = Carbon::parse($payPeriod->start_date)->year;
+            $now = Carbon::now();
+            $userId = $encodedBy ?? (auth()->check() ? auth()->id() : 1);
+
+            $periodStartDate = Carbon::parse($payPeriod->start_date);
+            $effectiveDate = $now->lt($periodStartDate) ? $now : $periodStartDate;
+            $accrualMonth = $effectiveDate->format('Y-m');
+            $periodMonthYear = $effectiveDate->format('F Y');
+
+            // -----------------------------------------------------------------
+            // Ensure Monthly Earned Leave Credits are posted together with deductions
+            // -----------------------------------------------------------------
+            if ($effectiveDate->copy()->startOfMonth()->lte($now->copy()->startOfMonth())) {
+                $hireDate = $employee->date_hired ? Carbon::parse($employee->date_hired) : null;
+                $canEarnForMonth = !$hireDate || $hireDate->copy()->startOfMonth()->lte($effectiveDate->copy()->startOfMonth());
+
+                if ($canEarnForMonth) {
+                    $earnedExists = LeaveRecord::where('employee_id', $employeeId)
+                        ->where(function ($q) use ($accrualMonth, $periodMonthYear) {
+                            $q->where(function ($sub) use ($accrualMonth) {
+                                $sub->where('accrual_month', $accrualMonth)
+                                    ->where(function ($p) {
+                                        $p->where('particular', 'like', '%Earned%')
+                                          ->orWhere('vl_earned', '>', 0)
+                                          ->orWhere('sl_earned', '>', 0);
+                                    });
+                            })->orWhere(function ($sub) use ($periodMonthYear) {
+                                $sub->where('period', $periodMonthYear)
+                                    ->where('particular', 'like', '%Earned%');
+                            });
+                        })
+                        ->exists();
+
+                    if (!$earnedExists) {
+                        $isMidMonthHire = ($hireDate && $hireDate->format('Y-m') === $accrualMonth && $hireDate->day > 1);
+                        $creditAmount = '1.25';
+                        $particularText = 'Earned';
+                        $dateActionTaken = 'Monthly Accrual (CSC Table II - 30 days of service)';
+
+                        if ($isMidMonthHire) {
+                            $table2Calc = $employee->getStartingMonthTableIICredit();
+                            $creditAmount = number_format((float) ($table2Calc['credit'] ?? 1.250), 3, '.', '');
+                            $particularText = "Earned (Table II: {$hireDate->format('M d, Y')})";
+                            $dateActionTaken = $hireDate->format('n/j/Y');
+                        }
+
+                        LeaveRecord::create([
+                            'employee_id' => $employeeId,
+                            'period' => $periodMonthYear,
+                            'particular' => $particularText,
+                            'accrual_month' => $accrualMonth,
+                            'is_prorated' => $isMidMonthHire,
+                            'vl_earned' => $creditAmount,
+                            'sl_earned' => $creditAmount,
+                            'row_order' => 999,
+                            'date_action_taken' => $dateActionTaken,
+                            'encoded_by' => $userId,
+                        ]);
+
+                        app(LeaveRecordService::class)->recalculateEmployeeBalances($employeeId);
+                    }
+                }
+            }
 
             // -----------------------------------------------------------------
             // Constraint Check: Double-Deduction Prevention (Guardrail #6)
@@ -306,9 +368,6 @@ class StarlaComputationService
             // -----------------------------------------------------------------
             // Record HR Verified Summary in ATTENDANCE_DEDUCTIONS
             // -----------------------------------------------------------------
-            $now = Carbon::now();
-            $userId = $encodedBy ?? (auth()->check() ? auth()->id() : 1);
-
             $deductionRecord = AttendanceDeduction::updateOrCreate(
                 [
                     'employee_id' => $employeeId,
@@ -340,12 +399,7 @@ class StarlaComputationService
             // -----------------------------------------------------------------
             $periodLabel = "Period " . Carbon::parse($payPeriod->start_date)->format('M d') .
                 "-" . Carbon::parse($payPeriod->end_date)->format('d, Y');
-            $periodStartDate = Carbon::parse($payPeriod->start_date);
-            // Deduct on the month it was filed/encoded if encoded in advance
-            $effectiveDate = $now->lt($periodStartDate) ? $now : $periodStartDate;
-            $periodMonthYear = $effectiveDate->format('F Y');
             $monthDateYearFormatted = Carbon::parse($payPeriod->start_date)->format('F d') . '-' . Carbon::parse($payPeriod->end_date)->format('d, Y');
-            $accrualMonth = $effectiveDate->format('Y-m');
 
             $lateStr = '';
             if ($lateHours > 0) $lateStr .= $lateHours . ($lateHours === 1 ? ' hr' : ' hrs');
