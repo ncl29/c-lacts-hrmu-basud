@@ -166,21 +166,22 @@
     @endphp
 
     @if($hrTotalPages > 1)
-        <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs no-print">
-            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs no-print">
+            <label for="hrCardPageSelect" class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">
                 Card Pages (28 Rows / Page):
-            </span>
-            <div class="flex flex-wrap items-center gap-1.5" role="tablist">
-                @foreach($hrPages as $pIdx => $pRecs)
-                    <button
-                        type="button"
-                        onclick="switchHrCardPage({{ $pIdx + 1 }})"
-                        id="hrCardPageBtn_{{ $pIdx + 1 }}"
-                        class="hr-card-page-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold font-mono transition cursor-pointer {{ $pIdx === 0 ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}"
-                    >
-                        Page {{ $pIdx + 1 }} ({{ $employee->control_no }}-P{{ $pIdx + 1 }})
-                    </button>
-                @endforeach
+            </label>
+            <div class="w-full sm:w-auto">
+                <select
+                    id="hrCardPageSelect"
+                    onchange="switchHrCardPage(this.value)"
+                    class="w-full sm:w-auto min-w-[200px] px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-xs font-bold font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer"
+                >
+                    @foreach($hrPages as $pIdx => $pRecs)
+                        <option value="{{ $pIdx + 1 }}" {{ $pIdx === 0 ? 'selected' : '' }}>
+                            Page {{ $pIdx + 1 }} of {{ $hrTotalPages }} ({{ $employee->control_no }}-P{{ $pIdx + 1 }})
+                        </option>
+                    @endforeach
+                </select>
             </div>
         </div>
     @endif
@@ -1059,11 +1060,10 @@ $daysNum = preg_replace('/[^0-9]/', '', $item->input_value);
         document.querySelectorAll('.hr-card-page-panel').forEach((panel) => {
             panel.classList.toggle('hidden', panel.id !== 'hrCardPagePanel_' + pageNum);
         });
-        document.querySelectorAll('.hr-card-page-btn').forEach((btn) => {
-            const isTarget = btn.id === 'hrCardPageBtn_' + pageNum;
-            btn.className = 'hr-card-page-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold font-mono transition cursor-pointer ' +
-                (isTarget ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
-        });
+        const selectEl = document.getElementById('hrCardPageSelect');
+        if (selectEl && String(selectEl.value) !== String(pageNum)) {
+            selectEl.value = String(pageNum);
+        }
     }
 
     let pendingConfirmForm = null;
