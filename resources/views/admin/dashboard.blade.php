@@ -712,7 +712,7 @@
                     </form>
 
                     <!-- 2. Add Basud Local Holiday Form -->
-                    <form method="POST" action="{{ route('admin.calendar.holidays.store') }}" class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
+                    <form id="addHolidayForm" method="POST" action="{{ route('admin.calendar.holidays.store') }}" onsubmit="return handleAddHolidaySubmit(event)" class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3">
                         @csrf
                         <div class="text-xs font-bold uppercase tracking-wider text-amber-950">2. Add Basud Local Holiday</div>
                         <div>
@@ -738,7 +738,7 @@
                                         <span class="font-mono font-bold text-rose-700">{{ $hDate }}</span>
                                         <span class="text-slate-700 font-medium block truncate">{{ $hName }}</span>
                                     </div>
-                                    <form method="POST" action="{{ route('admin.calendar.holidays.destroy', $hDate) }}">
+                                    <form method="POST" action="{{ route('admin.calendar.holidays.destroy', $hDate) }}" onsubmit="return handleRemoveHolidaySubmit(event, this, '{{ $hDate }}', '{{ addslashes($hName) }}')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="px-2 py-1 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded cursor-pointer">
@@ -1230,6 +1230,45 @@
             <button type="button" onclick="proceedDateHiredConfirm()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-[40px] flex items-center justify-center gap-2">
                 <i class="ph-bold ph-check text-base"></i>
                 <span>Yes, Update Employment Date</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation AlertDialog: Add / Remove Holiday -->
+<div id="confirmHolidayActionModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmHolidayActionTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div id="confirmHolidayHeader" class="bg-amber-50 px-6 py-4 border-b border-amber-200 flex items-center gap-3">
+            <div id="confirmHolidayIconWrap" class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0">
+                <i id="confirmHolidayIcon" class="ph-bold ph-calendar-plus text-xl"></i>
+            </div>
+            <div>
+                <h3 id="confirmHolidayActionTitle" class="text-sm font-bold text-slate-900">Confirm Holiday</h3>
+                <p id="confirmHolidaySubtitle" class="text-xs text-amber-800">Municipal Working Days &amp; Holiday Calendar</p>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-4">
+            <p id="confirmHolidayMessage" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500 font-medium">Date:</span>
+                    <span id="confirmHolidayDateVal" class="font-mono font-bold text-slate-900"></span>
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-slate-500 font-medium shrink-0">Description:</span>
+                    <span id="confirmHolidayNameVal" class="font-semibold text-slate-800 text-right"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+            <button type="button" onclick="cancelHolidayActionConfirm()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer min-h-[40px]">
+                Cancel
+            </button>
+            <button type="button" id="confirmHolidayProceedBtn" onclick="proceedHolidayActionConfirm()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-[40px] flex items-center justify-center gap-2">
+                <i class="ph-bold ph-check text-base"></i>
+                <span id="confirmHolidayProceedLabel">Confirm</span>
             </button>
         </div>
     </div>
@@ -2315,6 +2354,101 @@
         if (roleEl) roleEl.value = '';
         if (statusEl) statusEl.value = '';
         filterUserDirectory();
+    }
+
+    let pendingHolidayForm = null;
+    let isHolidayActionConfirmed = false;
+
+    function handleAddHolidaySubmit(event) {
+        const form = document.getElementById('addHolidayForm');
+        if (isHolidayActionConfirmed) {
+            isHolidayActionConfirmed = false;
+            return true;
+        }
+        if (form && !form.checkValidity()) {
+            form.reportValidity();
+            return false;
+        }
+        event.preventDefault();
+        const dateVal = document.getElementById('admin_holiday_date')?.value || '';
+        const nameVal = (document.getElementById('admin_holiday_name')?.value || '').trim();
+
+        pendingHolidayForm = form;
+        openHolidayConfirmModal({
+            title: 'Confirm Adding Basud Holiday',
+            subtitle: 'This date will be marked as a non-working holiday',
+            message: 'Are you sure you want to add this holiday to the Municipal Calendar?',
+            date: dateVal,
+            name: nameVal,
+            variant: 'amber',
+            confirmLabel: 'Yes, Save Holiday',
+        });
+        return false;
+    }
+
+    function handleRemoveHolidaySubmit(event, formEl, hDate, hName) {
+        if (isHolidayActionConfirmed) {
+            isHolidayActionConfirmed = false;
+            return true;
+        }
+        event.preventDefault();
+        pendingHolidayForm = formEl;
+        openHolidayConfirmModal({
+            title: 'Confirm Removing Basud Holiday',
+            subtitle: 'This date will revert to normal working-day rules',
+            message: 'Are you sure you want to remove this holiday from the Municipal Calendar?',
+            date: hDate,
+            name: hName,
+            variant: 'rose',
+            confirmLabel: 'Yes, Remove Holiday',
+        });
+        return false;
+    }
+
+    function openHolidayConfirmModal({ title, subtitle, message, date, name, variant, confirmLabel }) {
+        const modal = document.getElementById('confirmHolidayActionModal');
+        const header = document.getElementById('confirmHolidayHeader');
+        const iconWrap = document.getElementById('confirmHolidayIconWrap');
+        const icon = document.getElementById('confirmHolidayIcon');
+        const subtitleEl = document.getElementById('confirmHolidaySubtitle');
+        const btn = document.getElementById('confirmHolidayProceedBtn');
+
+        document.getElementById('confirmHolidayActionTitle').textContent = title;
+        subtitleEl.textContent = subtitle;
+        document.getElementById('confirmHolidayMessage').textContent = message;
+        document.getElementById('confirmHolidayDateVal').textContent = date;
+        document.getElementById('confirmHolidayNameVal').textContent = name;
+        document.getElementById('confirmHolidayProceedLabel').textContent = confirmLabel;
+
+        if (variant === 'rose') {
+            header.className = 'bg-rose-50 px-6 py-4 border-b border-rose-200 flex items-center gap-3';
+            iconWrap.className = 'w-10 h-10 rounded-xl bg-rose-100 border border-rose-300 text-rose-700 flex items-center justify-center shrink-0';
+            icon.className = 'ph-bold ph-trash text-xl';
+            subtitleEl.className = 'text-xs text-rose-800';
+            btn.className = 'px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-[40px] flex items-center justify-center gap-2';
+        } else {
+            header.className = 'bg-amber-50 px-6 py-4 border-b border-amber-200 flex items-center gap-3';
+            iconWrap.className = 'w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0';
+            icon.className = 'ph-bold ph-calendar-plus text-xl';
+            subtitleEl.className = 'text-xs text-amber-800';
+            btn.className = 'px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-[40px] flex items-center justify-center gap-2';
+        }
+
+        modal.classList.remove('hidden');
+    }
+
+    function cancelHolidayActionConfirm() {
+        document.getElementById('confirmHolidayActionModal').classList.add('hidden');
+        pendingHolidayForm = null;
+        isHolidayActionConfirmed = false;
+    }
+
+    function proceedHolidayActionConfirm() {
+        document.getElementById('confirmHolidayActionModal').classList.add('hidden');
+        if (pendingHolidayForm) {
+            isHolidayActionConfirmed = true;
+            pendingHolidayForm.submit();
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function() {
