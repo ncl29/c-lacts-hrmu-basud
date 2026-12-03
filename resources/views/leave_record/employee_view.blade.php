@@ -217,31 +217,22 @@
                     </div>
                 </div>
 
-                <!-- Year Tab Selector -->
-                <div class="flex flex-wrap items-center gap-2 max-w-full">
-                    <span class="text-xs font-bold text-slate-700 uppercase font-mono">Year:</span>
-                    <div class="inline-flex flex-wrap items-center rounded-lg bg-slate-200/90 p-1 border border-slate-300 gap-1 max-w-full overflow-x-auto" role="tablist">
+                <!-- Year Dropdown Filter -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <label for="yearFilterSelect" class="text-xs font-bold text-slate-700 uppercase font-mono">Year:</label>
+                    <select
+                        id="yearFilterSelect"
+                        onchange="switchYear(this.value)"
+                        class="min-h-[40px] px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-bold text-slate-900 font-mono shadow-2xs focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer"
+                        aria-label="Filter leave record by year"
+                    >
                         @foreach($availableYears as $yr)
-                            <button 
-                                type="button" 
-                                onclick="switchYear('{{ $yr }}')" 
-                                id="yearTabBtn_{{ $yr }}" 
-                                class="year-tab-btn inline-flex items-center justify-center px-3 py-2 text-xs font-bold rounded-md transition cursor-pointer min-h-[36px] sm:min-h-[40px] {{ $loop->first ? 'bg-white text-gov-800 shadow-xs border border-slate-300/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60' }}"
-                            >
-                                {{ $yr }}
-                            </button>
+                            <option value="{{ $yr }}" {{ $loop->first ? 'selected' : '' }}>{{ $yr }}</option>
                         @endforeach
                         @if(count($availableYears) > 1)
-                            <button 
-                                type="button" 
-                                onclick="switchYear('all')" 
-                                id="yearTabBtn_all" 
-                                class="year-tab-btn inline-flex items-center justify-center px-3 py-2 text-xs font-bold rounded-md transition cursor-pointer min-h-[36px] sm:min-h-[40px] text-slate-600 hover:text-slate-900 hover:bg-white/60"
-                            >
-                                All Years
-                            </button>
+                            <option value="all">All Years</option>
                         @endif
-                    </div>
+                    </select>
                 </div>
             </div>
 
@@ -757,17 +748,10 @@
 
     function switchYear(selectedYear) {
         const yearGroups = document.querySelectorAll('.year-content-group');
-        const tabBtns = document.querySelectorAll('.year-tab-btn');
+        const yearSelect = document.getElementById('yearFilterSelect');
 
-        tabBtns.forEach(btn => {
-            btn.classList.remove('bg-white', 'text-gov-800', 'shadow-xs', 'border', 'border-slate-300/80');
-            btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
-        });
-
-        const activeBtn = document.getElementById('yearTabBtn_' + selectedYear);
-        if (activeBtn) {
-            activeBtn.classList.add('bg-white', 'text-gov-800', 'shadow-xs', 'border', 'border-slate-300/80');
-            activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900', 'hover:bg-white/60');
+        if (yearSelect && yearSelect.value !== String(selectedYear)) {
+            yearSelect.value = String(selectedYear);
         }
 
         yearGroups.forEach(group => {
@@ -802,7 +786,8 @@
             const yearParam = urlParams.get('year');
             const savedYear = localStorage.getItem('clacts_record_year');
             const targetYear = yearParam || savedYear;
-            if (targetYear && document.getElementById('yearTabBtn_' + targetYear)) {
+            const yearSelect = document.getElementById('yearFilterSelect');
+            if (targetYear && yearSelect && yearSelect.querySelector('option[value="' + targetYear + '"]')) {
                 switchYear(targetYear);
             }
         } catch (e) {}
