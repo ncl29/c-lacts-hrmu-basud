@@ -61,6 +61,7 @@
         /* Baseline font scale (14px standard enterprise system sizing) */
         html {
             font-size: 14px;
+            scrollbar-gutter: stable;
             transition: font-size 0.12s ease-in-out;
         }
         html.text-size-standard,
@@ -546,6 +547,17 @@
                     </button>
                 </div>
             </aside>
+            <script>
+                (function() {
+                    var h = document.getElementById('mainAppHeader');
+                    var p = document.getElementById('sidePanel');
+                    if (h && p && window.innerWidth >= 768) {
+                        var hh = h.offsetHeight;
+                        p.style.top = hh + 'px';
+                        p.style.height = 'calc(100vh - ' + hh + 'px)';
+                    }
+                })();
+            </script>
         @endauth
 
         <!-- Main Content Area Column (Offset by stationary sidebar width on desktop) -->
