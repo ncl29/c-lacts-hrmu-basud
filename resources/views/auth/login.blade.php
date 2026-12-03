@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Civil Service Login — C-LACTS HRMU Basud</title>
+    <title>Sign In — C-LACTS HRMU Basud</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/basud-logo.png') }}">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>

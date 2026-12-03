@@ -960,7 +960,7 @@
             <div class="space-y-3">
                 <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-200 pb-1.5 font-mono">
                     <i class="ph ph-key text-gov-700 text-sm"></i>
-                    <span>1. Civil Service Login & RBAC Clearance</span>
+                    <span>1. User Account &amp; RBAC Clearance</span>
                 </h4>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
