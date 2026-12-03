@@ -41,6 +41,7 @@ class LeaveRecordController extends Controller
 
         // Auto-seed initial baseline / earned Table II row if employee currently has zero records
         $this->service->ensureInitialRecordForEmployee($employee, Auth::id() ?? 1);
+        $this->service->applyAnnualMandatoryForcedLeave($employee->employee_id, Auth::id() ?? 1);
 
         // Fetch records in chronological order
         $records = LeaveRecord::where('employee_id', $employee->employee_id)
@@ -136,6 +137,15 @@ class LeaveRecordController extends Controller
         if ($records->isEmpty()) {
             $employee->load('balances.leaveType');
             $this->service->ensureInitialRecordForEmployee($employee, Auth::id() ?? 1);
+            $records = LeaveRecord::with(['application', 'leaveApplication'])
+                ->where('employee_id', $employee->employee_id)
+                ->orderBy('row_order', 'asc')
+                ->orderBy('created_at', 'asc')
+                ->orderBy('record_id', 'asc')
+                ->get();
+        }
+
+        if ($this->service->applyAnnualMandatoryForcedLeave($employee->employee_id, Auth::id() ?? 1) > 0) {
             $records = LeaveRecord::with(['application', 'leaveApplication'])
                 ->where('employee_id', $employee->employee_id)
                 ->orderBy('row_order', 'asc')

@@ -981,6 +981,9 @@ class LeaveRecordService
                     }
                 }
 
+                // Apply any due annual Mandatory/Forced Leave forfeitures (CSC Rule XVI, Sec. 25)
+                $this->applyAnnualMandatoryForcedLeave($emp->employee_id, $encodedBy);
+
                 // Recalculate full chronological chain for employee, sorting and placing Earned at start of month
                 $this->recalculateEmployeeBalances($emp->employee_id);
                 $results['employees_updated']++;
@@ -1712,6 +1715,136 @@ class LeaveRecordService
             }
 
             $this->recalculateEmployeeBalances($employee->employee_id);
+        });
+    }
+
+    /**
+     * Automatically deducts unavailed 5-day Mandatory / Forced Leave (FL) at year-end
+     * for employees with >= 10.000 VL credits (CSC Omnibus Rules on Leave, Rule XVI, Sec. 25),
+     * even if the employee did not file a Forced Leave application.
+     * Applies to all completed past years in the ledger and the current year once December is reached.
+     *
+     * @return int Number of auto-forfeiture FL rows created
+     */
+    public function applyAnnualMandatoryForcedLeave(int $employeeId, ?int $encodedBy = null): int
+    {
+        $employee = Employee::find($employeeId);
+        if (!$employee || $employee->isJobOrder()) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($employeeId, $encodedBy) {
+            $now = Carbon::now();
+            $currentYear = $now->year;
+            $isDecemberOrLater = ($now->month === 12);
+
+            // Recalculate first so all existing years' running VL balances are accurate
+            $this->recalculateEmployeeBalances($employeeId);
+
+            $records = LeaveRecord::where('employee_id', $employeeId)
+                ->orderBy('row_order', 'asc')
+                ->orderBy('record_id', 'asc')
+                ->get();
+
+            if ($records->isEmpty()) {
+                return 0;
+            }
+
+            // Determine all calendar years present in this employee's leave records
+            $years = $records->map(function ($rec) {
+                $sortDate = self::extractSortDate($rec);
+                return (int) substr($sortDate, 0, 4);
+            })->filter(fn($y) => $y >= 2000)->unique()->sort()->values();
+
+            $createdCount = 0;
+
+            foreach ($years as $year) {
+                // Only auto-deduct for completed past years, or current year once December is reached
+                if ($year > $currentYear || ($year === $currentYear && !$isDecemberOrLater)) {
+                    continue;
+                }
+
+                // Idempotent check: skip if an auto-forfeiture FL row already exists for this year
+                $alreadyApplied = LeaveRecord::where('employee_id', $employeeId)
+                    ->where(function ($q) use ($year) {
+                        $q->where('date_action_taken', 'like', "Auto-Forfeiture: Mandatory Forced Leave%{$year}%")
+                          ->orWhere(function ($sub) use ($year) {
+                              $sub->where('accrual_month', "{$year}-12")
+                                  ->whereNull('application_id')
+                                  ->where('particular', 'like', 'FL (%')
+                                  ->where('date_action_taken', 'like', 'Auto-Forfeiture:%');
+                          });
+                    })
+                    ->exists();
+
+                if ($alreadyApplied) {
+                    continue;
+                }
+
+                // Refresh chronological records up to this year (including any prior-year auto-FL deductions)
+                $yearEndKey = sprintf('%04d-12', $year);
+                $currentRecords = LeaveRecord::where('employee_id', $employeeId)
+                    ->orderBy('row_order', 'asc')
+                    ->orderBy('record_id', 'asc')
+                    ->get();
+
+                $recordsUpToYear = $currentRecords->filter(fn($r) => self::extractSortDate($r) <= $yearEndKey);
+                $lastRecInOrBeforeYear = $recordsUpToYear->last();
+                $vlAtYearEnd = $lastRecInOrBeforeYear && $lastRecInOrBeforeYear->vl_balance !== null
+                    ? (float) $lastRecInOrBeforeYear->vl_balance
+                    : 0.0;
+
+                // CSC Rule XVI, Sec. 25: Only employees with >= 10.000 VL credits are subject to Mandatory/Forced Leave
+                if ($vlAtYearEnd < 10.000) {
+                    continue;
+                }
+
+                // Sum VL and FL days already used in this calendar year (counts toward the 5-day mandatory requirement)
+                $yearPrefix = sprintf('%04d-', $year);
+                $vlAndFlUsed = 0.0;
+                foreach ($currentRecords as $rec) {
+                    if (!str_starts_with(self::extractSortDate($rec), $yearPrefix)) {
+                        continue;
+                    }
+                    $part = strtoupper(trim((string) ($rec->particular ?? '')));
+                    $isVlOrFl = preg_match('/^(?:VL|VACATION|FL|FORCE(?:\s*LEAVE)?)\b/i', $part) === 1;
+                    if ($isVlOrFl && $rec->vl_absence_with_pay !== null && is_numeric($rec->vl_absence_with_pay)) {
+                        $vlAndFlUsed += (float) $rec->vl_absence_with_pay;
+                    }
+                }
+
+                $remainingMandatory = round(max(0.0, 5.000 - $vlAndFlUsed), 3);
+                if ($remainingMandatory <= 0.000) {
+                    continue;
+                }
+
+                $formattedDays = rtrim(rtrim(number_format($remainingMandatory, 3, '.', ''), '0'), '.');
+
+                LeaveRecord::create([
+                    'employee_id' => $employeeId,
+                    'period' => "December {$year}",
+                    'particular' => "FL ({$formattedDays})",
+                    'accrual_month' => "{$year}-12",
+                    'is_prorated' => false,
+                    'vl_earned' => null,
+                    'vl_absence_with_pay' => number_format($remainingMandatory, 3, '.', ''),
+                    'vl_balance' => null,
+                    'vl_absence_without_pay' => null,
+                    'sl_earned' => null,
+                    'sl_absence_with_pay' => null,
+                    'sl_balance' => null,
+                    'sl_absence_without_pay' => null,
+                    'date_action_taken' => "Auto-Forfeiture: Mandatory Forced Leave (CSC Rule XVI, Sec. 25 - {$year})",
+                    'row_order' => 999,
+                    'encoded_by' => $encodedBy ?? 1,
+                ]);
+
+                // Recalculate immediately so subsequent years in the loop see the deducted VL balance
+                $this->recalculateEmployeeBalances($employeeId);
+                $createdCount++;
+            }
+
+            return $createdCount;
         });
     }
 
