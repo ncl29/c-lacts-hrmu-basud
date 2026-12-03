@@ -469,176 +469,209 @@
     <!-- VIEW OPTION 2: ORIGINAL OFFICIAL FORMAT                                  -->
     <!-- ======================================================================= -->
     <div id="originalLedgerView" class="hidden space-y-4">
+        @php
+            $origRowsPerPage = 28;
+            $origPages = $records->isEmpty() ? collect([collect()]) : $records->chunk($origRowsPerPage);
+            $origTotalPages = $origPages->count();
+        @endphp
 
-        <!-- Official 11-Column Tabular Ledger Container -->
-        <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-            
-            <div class="p-3 bg-slate-900 text-white text-xs font-bold font-mono flex items-center justify-between border-b border-slate-800">
-                <div class="flex items-center gap-2">
-                    <i class="ph ph-buildings text-amber-400"></i>
-                    <span>HRMU Basud • Control No. {{ $employee->control_no }}</span>
+        @if($origTotalPages > 1)
+            <div class="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider font-mono">
+                    Card Pages (28 Rows / Page):
+                </span>
+                <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+                    @foreach($origPages as $pIdx => $pRecs)
+                        <button
+                            type="button"
+                            onclick="switchOriginalPage({{ $pIdx + 1 }})"
+                            id="origPageBtn_{{ $pIdx + 1 }}"
+                            class="orig-page-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold font-mono transition cursor-pointer {{ $pIdx === 0 ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}"
+                        >
+                            Page {{ $pIdx + 1 }} ({{ $employee->control_no }}-P{{ $pIdx + 1 }})
+                        </button>
+                    @endforeach
                 </div>
             </div>
+        @endif
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-xs border-collapse">
-                    <thead>
-                        <!-- Level 1 Header -->
-                        <tr class="bg-slate-900 text-slate-100 border-b border-slate-800 text-center font-bold font-mono">
-                            <th rowspan="2" class="sticky left-0 z-10 bg-slate-900 px-3 py-3 border-r border-slate-800 min-w-[100px] text-left uppercase tracking-wider text-xs">PERIOD</th>
-                            <th rowspan="2" class="px-3 py-3 border-r border-slate-800 min-w-[140px] text-left uppercase tracking-wider text-xs">PARTICULAR</th>
-                            
-                            <!-- Vacation Leave Group -->
-                            <th colspan="4" class="px-4 py-2 border-r border-slate-800 text-white uppercase tracking-wider text-xs font-extrabold bg-slate-950/60">
-                                VACATION LEAVE
-                            </th>
+        @foreach($origPages as $pIdx => $pageRecords)
+            @php
+                $pageLastRec = $pageRecords->last();
+                $pageVlBalance = $pageLastRec?->vl_balance ?? $latestVlBalance;
+                $pageSlBalance = $pageLastRec?->sl_balance ?? $latestSlBalance;
+            @endphp
+            <!-- Official 11-Column Tabular Ledger Container (Page {{ $pIdx + 1 }}) -->
+            <div id="origPagePanel_{{ $pIdx + 1 }}" class="orig-page-panel bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden {{ $pIdx === 0 ? '' : 'hidden' }}">
+                
+                <div class="p-3 bg-slate-900 text-white text-xs font-bold font-mono flex flex-wrap items-center justify-between gap-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <i class="ph ph-buildings text-amber-400"></i>
+                        <span>HRMU Basud • Control No. {{ $employee->control_no }}-P{{ $pIdx + 1 }}</span>
+                    </div>
+                    <span class="text-[11px] text-slate-300">Page {{ $pIdx + 1 }} of {{ $origTotalPages }} ({{ $pageRecords->count() }} / 28 rows)</span>
+                </div>
 
-                            <!-- Sick Leave Group -->
-                            <th colspan="4" class="px-4 py-2 border-r border-slate-800 text-white uppercase tracking-wider text-xs font-extrabold bg-slate-950/60">
-                                SICK LEAVE
-                            </th>
-
-                            <th rowspan="2" class="px-3 py-3 min-w-[240px] text-left uppercase tracking-wider text-xs">
-                                DATE & ACTION TAKEN ON APPLICATION FOR LEAVE
-                            </th>
-                        </tr>
-
-                        <!-- Level 2 Header (Subcolumns) -->
-                        <tr class="bg-slate-800 text-slate-200 text-center text-[10px] font-bold border-b border-slate-700 font-mono">
-                            <!-- VL Subcolumns -->
-                            <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[70px]">EARNED</th>
-                            <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[95px]">ABSENCE / UT W/ PAY</th>
-                            <th class="px-2 py-2 border-r border-slate-700 text-amber-300 min-w-[75px] font-extrabold">BALANCE</th>
-                            <th class="px-2 py-2 border-r border-slate-800 text-slate-300 min-w-[95px]">ABSENCE W/OUT PAY</th>
-
-                            <!-- SL Subcolumns -->
-                            <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[70px]">EARNED</th>
-                            <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[95px]">ABSENCE / UT W/ PAY</th>
-                            <th class="px-2 py-2 border-r border-slate-700 text-emerald-300 min-w-[75px] font-extrabold">BALANCE</th>
-                            <th class="px-2 py-2 border-r border-slate-800 text-slate-300 min-w-[95px]">ABSENCE W/OUT PAY</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200 bg-white">
-                        @forelse($records as $rec)
-                            @php
-                                $partUpper = strtoupper(trim((string)($rec->particular ?? '')));
-                                $isBaseline = str_contains($partUpper, 'BASELINE') || str_contains($partUpper, 'OPENING');
-                                $isEarned = str_contains($partUpper, 'EARNED') || (!empty($rec->vl_earned) && empty($rec->vl_absence_with_pay) && empty($rec->sl_absence_with_pay));
-                                $isDeduction = !$isBaseline && !$isEarned;
-                            @endphp
-                            <tr class="transition font-sans hover:bg-slate-50 {{ $isEarned || $isBaseline ? 'border-t border-slate-300' : '' }} {{ $loop->iteration % 2 === 0 ? 'bg-slate-50/40' : 'bg-white' }}">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs border-collapse">
+                        <thead>
+                            <!-- Level 1 Header -->
+                            <tr class="bg-slate-900 text-slate-100 border-b border-slate-800 text-center font-bold font-mono">
+                                <th rowspan="2" class="sticky left-0 z-10 bg-slate-900 px-3 py-3 border-r border-slate-800 min-w-[100px] text-left uppercase tracking-wider text-xs">PERIOD</th>
+                                <th rowspan="2" class="px-3 py-3 border-r border-slate-800 min-w-[140px] text-left uppercase tracking-wider text-xs">PARTICULAR</th>
                                 
-                                <!-- Col 1: Period -->
-                                <td class="sticky left-0 z-10 bg-white px-3 py-2 border-r border-slate-200 whitespace-nowrap text-xs sm:text-sm font-mono {{ $isEarned || $isBaseline ? 'font-bold text-slate-950' : 'font-normal text-slate-600 pl-5' }}">
-                                    {{ $rec->period }}
-                                </td>
+                                <!-- Vacation Leave Group -->
+                                <th colspan="4" class="px-4 py-2 border-r border-slate-800 text-white uppercase tracking-wider text-xs font-extrabold bg-slate-950/60">
+                                    VACATION LEAVE
+                                </th>
 
-                                <!-- Col 2: Particular -->
-                                <td class="px-3 py-2.5 border-r border-slate-200 whitespace-nowrap text-xs">
-                                    @if($isEarned || $isBaseline)
-                                        <span class="font-black text-slate-950 uppercase tracking-wide">
-                                            {{ $rec->particular }}
-                                        </span>
-                                    @else
-                                        <span class="font-normal text-slate-700">
-                                            {{ $rec->particular }}
-                                        </span>
-                                    @endif
-                                </td>
+                                <!-- Sick Leave Group -->
+                                <th colspan="4" class="px-4 py-2 border-r border-slate-800 text-white uppercase tracking-wider text-xs font-extrabold bg-slate-950/60">
+                                    SICK LEAVE
+                                </th>
 
-                                <!-- Col 3: VL Earned -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ $isEarned ? 'font-black text-slate-950 text-sm' : 'text-slate-300 font-normal' }}">
-                                    {{ !empty($rec->vl_earned) ? $rec->vl_earned : '—' }}
-                                </td>
+                                <th rowspan="2" class="px-3 py-3 min-w-[240px] text-left uppercase tracking-wider text-xs">
+                                    DATE & ACTION TAKEN ON APPLICATION FOR LEAVE
+                                </th>
+                            </tr>
 
-                                <!-- Col 4: VL Absence w/ Pay -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->vl_absence_with_pay) ? 'font-semibold text-slate-900' : 'text-slate-300 font-normal' }}">
-                                    {{ !empty($rec->vl_absence_with_pay) ? $rec->vl_absence_with_pay : '—' }}
-                                </td>
+                            <!-- Level 2 Header (Subcolumns) -->
+                            <tr class="bg-slate-800 text-slate-200 text-center text-[10px] font-bold border-b border-slate-700 font-mono">
+                                <!-- VL Subcolumns -->
+                                <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[70px]">EARNED</th>
+                                <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[95px]">ABSENCE / UT W/ PAY</th>
+                                <th class="px-2 py-2 border-r border-slate-700 text-amber-300 min-w-[75px] font-extrabold">BALANCE</th>
+                                <th class="px-2 py-2 border-r border-slate-800 text-slate-300 min-w-[95px]">ABSENCE W/OUT PAY</th>
 
-                                <!-- Col 5: VL Balance -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 text-sm {{ $isEarned || $isBaseline ? 'font-black text-slate-950' : 'font-bold text-slate-900' }}">
-                                    {{ $rec->vl_balance ?? '—' }}
-                                </td>
+                                <!-- SL Subcolumns -->
+                                <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[70px]">EARNED</th>
+                                <th class="px-2 py-2 border-r border-slate-700 text-slate-200 min-w-[95px]">ABSENCE / UT W/ PAY</th>
+                                <th class="px-2 py-2 border-r border-slate-700 text-emerald-300 min-w-[75px] font-extrabold">BALANCE</th>
+                                <th class="px-2 py-2 border-r border-slate-800 text-slate-300 min-w-[95px]">ABSENCE W/OUT PAY</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            @forelse($pageRecords as $rec)
+                                @php
+                                    $partUpper = strtoupper(trim((string)($rec->particular ?? '')));
+                                    $isBaseline = str_contains($partUpper, 'BASELINE') || str_contains($partUpper, 'OPENING');
+                                    $isEarned = str_contains($partUpper, 'EARNED') || (!empty($rec->vl_earned) && empty($rec->vl_absence_with_pay) && empty($rec->sl_absence_with_pay));
+                                    $isDeduction = !$isBaseline && !$isEarned;
+                                @endphp
+                                <tr class="transition font-sans hover:bg-slate-50 {{ $isEarned || $isBaseline ? 'border-t border-slate-300' : '' }} {{ $loop->iteration % 2 === 0 ? 'bg-slate-50/40' : 'bg-white' }}">
+                                    
+                                    <!-- Col 1: Period -->
+                                    <td class="sticky left-0 z-10 bg-white px-3 py-2 border-r border-slate-200 whitespace-nowrap text-xs sm:text-sm font-mono {{ $isEarned || $isBaseline ? 'font-bold text-slate-950' : 'font-normal text-slate-600 pl-5' }}">
+                                        {{ $rec->period }}
+                                    </td>
 
-                                <!-- Col 6: VL Absence w/out Pay -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->vl_absence_without_pay) ? 'font-semibold text-slate-800' : 'text-slate-300 font-normal' }}">
-                                    {{ !empty($rec->vl_absence_without_pay) ? $rec->vl_absence_without_pay : '—' }}
-                                </td>
+                                    <!-- Col 2: Particular -->
+                                    <td class="px-3 py-2.5 border-r border-slate-200 whitespace-nowrap text-xs">
+                                        @if($isEarned || $isBaseline)
+                                            <span class="font-black text-slate-950 uppercase tracking-wide">
+                                                {{ $rec->particular }}
+                                            </span>
+                                        @else
+                                            <span class="font-normal text-slate-700">
+                                                {{ $rec->particular }}
+                                            </span>
+                                        @endif
+                                    </td>
 
-                                <!-- Col 7: SL Earned -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ $isEarned ? 'font-black text-slate-950 text-sm' : 'text-slate-300 font-normal' }}">
-                                    {{ !empty($rec->sl_earned) ? $rec->sl_earned : '—' }}
-                                </td>
+                                    <!-- Col 3: VL Earned -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ $isEarned ? 'font-black text-slate-950 text-sm' : 'text-slate-300 font-normal' }}">
+                                        {{ !empty($rec->vl_earned) ? $rec->vl_earned : '—' }}
+                                    </td>
 
-                                <!-- Col 8: SL Absence w/ Pay -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->sl_absence_with_pay) ? 'font-semibold text-slate-900' : 'text-slate-300 font-normal' }}">
-                                    {{ !empty($rec->sl_absence_with_pay) ? $rec->sl_absence_with_pay : '—' }}
-                                </td>
+                                    <!-- Col 4: VL Absence w/ Pay -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->vl_absence_with_pay) ? 'font-semibold text-slate-900' : 'text-slate-300 font-normal' }}">
+                                        {{ !empty($rec->vl_absence_with_pay) ? $rec->vl_absence_with_pay : '—' }}
+                                    </td>
 
-                                <!-- Col 9: SL Balance -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 text-sm {{ $isEarned || $isBaseline ? 'font-black text-slate-950' : 'font-bold text-slate-900' }}">
-                                    {{ $rec->sl_balance ?? '—' }}
-                                </td>
+                                    <!-- Col 5: VL Balance -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 text-sm {{ $isEarned || $isBaseline ? 'font-black text-slate-950' : 'font-bold text-slate-900' }}">
+                                        {{ $rec->vl_balance ?? '—' }}
+                                    </td>
 
-                                <!-- Col 10: SL Absence w/out Pay -->
-                                <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->sl_absence_without_pay) ? 'font-semibold text-slate-800' : 'text-slate-300 font-normal' }}">
-                                    {{ !empty($rec->sl_absence_without_pay) ? $rec->sl_absence_without_pay : '—' }}
-                                </td>
+                                    <!-- Col 6: VL Absence w/out Pay -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->vl_absence_without_pay) ? 'font-semibold text-slate-800' : 'text-slate-300 font-normal' }}">
+                                        {{ !empty($rec->vl_absence_without_pay) ? $rec->vl_absence_without_pay : '—' }}
+                                    </td>
 
-                                <!-- Col 11: Date & Action Taken -->
-                                <td class="px-3 py-2.5 text-xs border-slate-200 {{ $isEarned || $isBaseline ? 'font-bold text-slate-950' : 'font-normal text-slate-600' }}">
-                                    {{ $rec->date_action_taken ?? '' }}
+                                    <!-- Col 7: SL Earned -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ $isEarned ? 'font-black text-slate-950 text-sm' : 'text-slate-300 font-normal' }}">
+                                        {{ !empty($rec->sl_earned) ? $rec->sl_earned : '—' }}
+                                    </td>
+
+                                    <!-- Col 8: SL Absence w/ Pay -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->sl_absence_with_pay) ? 'font-semibold text-slate-900' : 'text-slate-300 font-normal' }}">
+                                        {{ !empty($rec->sl_absence_with_pay) ? $rec->sl_absence_with_pay : '—' }}
+                                    </td>
+
+                                    <!-- Col 9: SL Balance -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 text-sm {{ $isEarned || $isBaseline ? 'font-black text-slate-950' : 'font-bold text-slate-900' }}">
+                                        {{ $rec->sl_balance ?? '—' }}
+                                    </td>
+
+                                    <!-- Col 10: SL Absence w/out Pay -->
+                                    <td class="px-2 py-2.5 text-center font-mono border-r border-slate-200 {{ !empty($rec->sl_absence_without_pay) ? 'font-semibold text-slate-800' : 'text-slate-300 font-normal' }}">
+                                        {{ !empty($rec->sl_absence_without_pay) ? $rec->sl_absence_without_pay : '—' }}
+                                    </td>
+
+                                    <!-- Col 11: Date & Action Taken -->
+                                    <td class="px-3 py-2.5 text-xs border-slate-200 {{ $isEarned || $isBaseline ? 'font-bold text-slate-950' : 'font-normal text-slate-600' }}">
+                                        {{ $rec->date_action_taken ?? '' }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="11" class="px-6 py-12 text-center text-slate-500">
+                                        <i class="ph ph-files text-3xl text-slate-400 block mb-2"></i>
+                                        <span class="font-bold text-base text-slate-800">No Leave Record Entries Recorded</span>
+                                        <p class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">Your certified opening balances and monthly accruals will be posted by HRMU.</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                        <!-- Footer: Total Carried Forwarded -->
+                        <tfoot>
+                            <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-400 text-xs sm:text-sm">
+                                <td colspan="2" class="px-4 py-3 uppercase tracking-wider text-slate-800 border-r border-slate-300">
+                                    Total Carried Forwarded
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono text-emerald-800 border-r border-slate-300">
+                                    —
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono text-rose-700 border-r border-slate-300">
+                                    —
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono text-emerald-950 bg-emerald-100/70 border-r border-slate-300 text-base font-black">
+                                    {{ $pageVlBalance }}
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono border-r border-slate-300">
+                                    —
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono text-sky-800 border-r border-slate-300">
+                                    —
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono text-rose-700 border-r border-slate-300">
+                                    —
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono text-sky-950 bg-sky-100/70 border-r border-slate-300 text-base font-black">
+                                    {{ $pageSlBalance }}
+                                </td>
+                                <td class="px-2 py-3 text-center font-mono border-r border-slate-300">
+                                    —
+                                </td>
+                                <td class="px-3 py-3 text-slate-700 text-xs font-semibold italic">
+                                    {{ $origTotalPages > 1 ? "Page " . ($pIdx + 1) . " of {$origTotalPages} • " : '' }}Certified Municipal Balances
                                 </td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="11" class="px-6 py-12 text-center text-slate-500">
-                                    <i class="ph ph-files text-3xl text-slate-400 block mb-2"></i>
-                                    <span class="font-bold text-base text-slate-800">No Leave Record Entries Recorded</span>
-                                    <p class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">Your certified opening balances and monthly accruals will be posted by HRMU.</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                    <!-- Footer: Total Carried Forwarded -->
-                    <tfoot>
-                        <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-400 text-xs sm:text-sm">
-                            <td colspan="2" class="px-4 py-3 uppercase tracking-wider text-slate-800 border-r border-slate-300">
-                                Total Carried Forwarded
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono text-emerald-800 border-r border-slate-300">
-                                —
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono text-rose-700 border-r border-slate-300">
-                                —
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono text-emerald-950 bg-emerald-100/70 border-r border-slate-300 text-base font-black">
-                                {{ $latestVlBalance }}
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono border-r border-slate-300">
-                                —
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono text-sky-800 border-r border-slate-300">
-                                —
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono text-rose-700 border-r border-slate-300">
-                                —
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono text-sky-950 bg-sky-100/70 border-r border-slate-300 text-base font-black">
-                                {{ $latestSlBalance }}
-                            </td>
-                            <td class="px-2 py-3 text-center font-mono border-r border-slate-300">
-                                —
-                            </td>
-                            <td class="px-3 py-3 text-slate-700 text-xs font-semibold italic">
-                                Certified Municipal Balances as of latest cut-off.
-                            </td>
-                        </tr>
-                    </tfoot>
-                </table>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
-        </div>
+        @endforeach
 
     </div>
 
@@ -646,6 +679,17 @@
 
 <!-- Interactive View Switching & Year Scripts -->
 <script>
+    function switchOriginalPage(pageNum) {
+        document.querySelectorAll('.orig-page-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== 'origPagePanel_' + pageNum);
+        });
+        document.querySelectorAll('.orig-page-btn').forEach((btn) => {
+            const isTarget = btn.id === 'origPageBtn_' + pageNum;
+            btn.className = 'orig-page-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold font-mono transition cursor-pointer ' +
+                (isTarget ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+        });
+    }
+
     function setRecordView(mode) {
         const simplifiedView = document.getElementById('simplifiedLedgerView');
         const originalView = document.getElementById('originalLedgerView');

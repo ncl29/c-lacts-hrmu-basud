@@ -202,7 +202,7 @@
             </div>
             <div class="meta-field" style="flex: 1; justify-content: flex-end;">
                 <span>CONTROL NO.</span>
-                <div class="meta-line font-mono" style="min-width: 120px; text-align: center;">{{ $employee->control_no }}</div>
+                <div class="meta-line font-mono" style="min-width: 120px; text-align: center;">{{ $employee->control_no }}-P{{ $pageIndex + 1 }}</div>
             </div>
         </div>
 
