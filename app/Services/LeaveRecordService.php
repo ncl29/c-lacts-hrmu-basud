@@ -1567,6 +1567,114 @@ class LeaveRecordService
     }
 
     /**
+     * Synchronizes an employee's CS Form 41 leave records and balances when their
+     * date of employment (date_hired) or regular employment eligibility is updated by Admin.
+     */
+    public function syncLeaveRecordsForHireDateChange(Employee $employee, ?string $oldDateHired = null, ?int $encodedBy = null): void
+    {
+        if ($employee->isJobOrder() || !$employee->date_hired) {
+            return;
+        }
+
+        DB::transaction(function () use ($employee, $oldDateHired, $encodedBy) {
+            $hasAnyRecords = LeaveRecord::where('employee_id', $employee->employee_id)->exists();
+            if (!$hasAnyRecords) {
+                $this->ensureInitialRecordForEmployee($employee, $encodedBy);
+                return;
+            }
+
+            $hireDate = Carbon::parse($employee->date_hired);
+            $newAccrualMonth = $hireDate->format('Y-m');
+            $newPeriod = $hireDate->format('F Y');
+            $isProrated = $hireDate->day > 1;
+            $particular = "Earned (Table II: {$hireDate->format('M d, Y')})";
+            $dateActionTaken = $hireDate->format('n/j/Y');
+
+            $table2Calc = $employee->getStartingMonthTableIICredit();
+            $firstMonthCredit = number_format((float) ($table2Calc['credit'] ?? 1.250), 3, '.', '');
+
+            // Locate the initial / opening earned row (or the row for the old hire month)
+            $oldAccrualMonth = $oldDateHired ? Carbon::parse($oldDateHired)->format('Y-m') : null;
+
+            $initialRow = LeaveRecord::where('employee_id', $employee->employee_id)
+                ->whereNull('application_id')
+                ->where(function ($q) {
+                    $q->where('particular', 'like', 'Earned (Table II:%')
+                      ->orWhere('particular', '=', 'Certified Baseline Opening Balance');
+                })
+                ->orderBy('row_order')
+                ->orderBy('record_id')
+                ->first();
+
+            if (!$initialRow && $oldAccrualMonth) {
+                $initialRow = LeaveRecord::where('employee_id', $employee->employee_id)
+                    ->whereNull('application_id')
+                    ->where('accrual_month', $oldAccrualMonth)
+                    ->where('particular', 'like', 'Earned%')
+                    ->orderBy('row_order')
+                    ->orderBy('record_id')
+                    ->first();
+            }
+
+            if (!$initialRow) {
+                $initialRow = LeaveRecord::where('employee_id', $employee->employee_id)
+                    ->whereNull('application_id')
+                    ->where('particular', 'like', 'Earned%')
+                    ->orderBy('row_order')
+                    ->orderBy('record_id')
+                    ->first();
+            }
+
+            if ($initialRow) {
+                $initialRow->update([
+                    'period' => $newPeriod,
+                    'particular' => $particular,
+                    'accrual_month' => $newAccrualMonth,
+                    'is_prorated' => $isProrated,
+                    'vl_earned' => $firstMonthCredit,
+                    'sl_earned' => $firstMonthCredit,
+                    'date_action_taken' => $dateActionTaken,
+                    'encoded_by' => $encodedBy ?? $initialRow->encoded_by ?? 1,
+                ]);
+            } else {
+                $initialRow = LeaveRecord::create([
+                    'employee_id' => $employee->employee_id,
+                    'period' => $newPeriod,
+                    'particular' => $particular,
+                    'accrual_month' => $newAccrualMonth,
+                    'is_prorated' => $isProrated,
+                    'vl_earned' => $firstMonthCredit,
+                    'vl_absence_with_pay' => null,
+                    'vl_balance' => $firstMonthCredit,
+                    'vl_absence_without_pay' => null,
+                    'sl_earned' => $firstMonthCredit,
+                    'sl_absence_with_pay' => null,
+                    'sl_balance' => $firstMonthCredit,
+                    'sl_absence_without_pay' => null,
+                    'date_action_taken' => $dateActionTaken,
+                    'row_order' => 1,
+                    'encoded_by' => $encodedBy ?? 1,
+                ]);
+            }
+
+            // Remove any auto-earned rows strictly before the new hire month, or duplicate Earned rows in the new hire month
+            LeaveRecord::where('employee_id', $employee->employee_id)
+                ->where('record_id', '!=', $initialRow->record_id)
+                ->whereNull('application_id')
+                ->where('particular', 'like', 'Earned%')
+                ->where(function ($q) use ($newAccrualMonth) {
+                    $q->where(function ($sub) use ($newAccrualMonth) {
+                        $sub->whereNotNull('accrual_month')
+                            ->where('accrual_month', '<=', $newAccrualMonth);
+                    });
+                })
+                ->delete();
+
+            $this->recalculateEmployeeBalances($employee->employee_id);
+        });
+    }
+
+    /**
      * Synchronizes any existing leave applications that are missing a row in leave_records,
      * ensuring 100% data consistency and strict duplicate prevention across all historical records.
      */

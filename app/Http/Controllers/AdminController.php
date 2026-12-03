@@ -267,6 +267,11 @@ class AdminController extends Controller
 
             // 2. Update Employee Master Profile if associated
             if ($employee) {
+                $oldDateHired = $employee->date_hired
+                    ? Carbon::parse($employee->date_hired)->format('Y-m-d')
+                    : null;
+                $oldIsJobOrder = $employee->isJobOrder();
+
                 $employeeData = [];
                 if (!empty($validated['full_name'])) {
                     $fullName = trim($validated['full_name']);
@@ -315,6 +320,17 @@ class AdminController extends Controller
 
                 if (!empty($employeeData)) {
                     $employee->update($employeeData);
+                    $employee->refresh();
+
+                    $newDateHired = $employee->date_hired
+                        ? Carbon::parse($employee->date_hired)->format('Y-m-d')
+                        : null;
+                    $newIsJobOrder = $employee->isJobOrder();
+
+                    if (!$newIsJobOrder && ($oldDateHired !== $newDateHired || $oldIsJobOrder)) {
+                        app(\App\Services\LeaveRecordService::class)
+                            ->syncLeaveRecordsForHireDateChange($employee, $oldDateHired, Auth::id());
+                    }
                 }
             }
 
