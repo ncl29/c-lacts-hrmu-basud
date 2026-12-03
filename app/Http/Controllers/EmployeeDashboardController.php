@@ -177,7 +177,7 @@ class EmployeeDashboardController extends Controller
         $isRegularEligible = ($currentVlBalance >= 15.000);
         $regularRemainingNeeded = max(0.000, round(15.000 - $currentVlBalance, 3));
         $regularMaxDays = $isRegularEligible ? 10 : 0;
-        $regularMinDays = 10;
+        $regularMinDays = 1;
 
         // CSC Rule 2: Special Monetization (More than 10 days)
         // - Requires 15 VL and 15 SL credits (15/15 = 30 combined credits).
@@ -391,11 +391,11 @@ class EmployeeDashboardController extends Controller
                         ->withInput()
                         ->with('error', "Monetization Ineligible: Regular monetization requires holding at least 15.000 Vacation Leave (VL) days pursuant to CSC Omnibus Rules (Rule XVI, Sec. 22). You currently hold {$currentVl} VL days (need {$needed} more).");
                 }
-                // 2. Fixed 10-day allocation for Regular Monetization
-                if ((int) $daysReq !== 10 || floor($daysReq) != $daysReq) {
+                // 2. Allowable 1 to 10 whole days for Regular Monetization (retains 5.000 VL buffer)
+                if ($daysReq < 1 || $daysReq > 10 || floor($daysReq) != $daysReq) {
                     return redirect()->back()
                         ->withInput()
-                        ->with('error', "Monetization Limit: Regular monetization provides a fixed 10-day allocation. For more than 10 days, please file a Special Monetization request.");
+                        ->with('error', "Monetization Limit: Regular monetization allows 1 to 10 whole working days (retaining at least 5.000 VL days). For more than 10 days, please file a Special Monetization request.");
                 }
             } elseif ($detailsType === 'monetization_special') {
                 // Special Monetization Rules (> 10 days; requires 15 VL + 15 SL = 30 credits):
