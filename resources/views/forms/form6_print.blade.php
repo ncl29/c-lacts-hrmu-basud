@@ -964,11 +964,8 @@
         <div style="border-top: 1px solid #000; padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
             <div style="flex: 1; font-size: 6.6pt; line-height: 1.25; text-align: justify;">
                 * For leave of absence for thirty (30) calendar days or more and terminal leave, application shall be accompanied by a <u>clearance from money, property and work-related accountabilities</u> (pursuant to CSC Memorandum Circular No. 2, s. 1985).
-                <div style="margin-top: 4px; font-size: 6.5pt; font-family: monospace; color: #334155;">
-                    C-LACTS REF: <strong>{{ $application->reference_code }}</strong>
-                </div>
             </div>
-            <div style="text-align: center; border: 1px solid #000; padding: 3px; background: #fff; border-radius: 4px; flex-shrink: 0;">
+            <div style="text-align: center; border: 1px solid #000; padding: 4px 6px; background: #fff; border-radius: 4px; flex-shrink: 0;">
                 <img 
                     src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($application->reference_code) }}" 
                     alt="Scannable QR Tracking Payload" 
@@ -976,6 +973,9 @@
                 >
                 <div style="font-size: 5pt; font-weight: bold; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px;">
                     SCAN FOR CUSTODY
+                </div>
+                <div style="margin-top: 2px; font-size: 9pt; font-family: monospace; font-weight: bold; color: #000; letter-spacing: 0.4px;">
+                    C-LACTS REF: {{ $application->reference_code }}
                 </div>
             </div>
         </div>
