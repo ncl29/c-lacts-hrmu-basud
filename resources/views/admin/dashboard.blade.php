@@ -862,7 +862,7 @@
             </button>
         </div>
 
-        <form id="editRoleForm" method="POST" action="" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <form id="editRoleForm" method="POST" action="" onsubmit="return handleEditRoleSubmit(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
             <div class="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1 min-h-0">
 
@@ -1096,6 +1096,52 @@
                 </div>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Confirmation AlertDialog: Employment Date Change -->
+<div id="confirmDateHiredModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmDateHiredTitle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div class="bg-amber-50 px-6 py-4 border-b border-amber-200 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0">
+                <i class="ph-bold ph-warning text-xl"></i>
+            </div>
+            <div>
+                <h3 id="confirmDateHiredTitle" class="text-sm font-bold text-slate-900">Confirm Date of Employment Change</h3>
+                <p class="text-xs text-amber-800">Leave records &amp; balances will be recalculated</p>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-4">
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Are you sure you want to change the Date of Employment for <strong id="confirmDateHiredEmpName" class="text-slate-900"></strong>?
+            </p>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500 font-medium">Previous Date:</span>
+                    <span id="confirmDateHiredOld" class="font-mono font-semibold text-slate-700"></span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500 font-medium">New Date:</span>
+                    <span id="confirmDateHiredNew" class="font-mono font-bold text-gov-700"></span>
+                </div>
+            </div>
+
+            <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 leading-relaxed">
+                Continuing will automatically update this employee's CS Form 41 leave records, regenerate monthly accruals from the new start date, and recalculate VL/SL balances.
+            </p>
+        </div>
+
+        <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+            <button type="button" onclick="cancelDateHiredConfirm()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer min-h-[40px]">
+                Cancel &amp; Go Back
+            </button>
+            <button type="button" onclick="proceedDateHiredConfirm()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-[40px] flex items-center justify-center gap-2">
+                <i class="ph-bold ph-check text-base"></i>
+                <span>Yes, Update Employment Date</span>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -1766,11 +1812,16 @@
         }
     }
 
+    let originalEditDateHired = '';
+    let isDateHiredChangeConfirmed = false;
+
     function openEditRoleModal(userId, username, employeeName, role, isActive, employeeNo, position, officeId, employmentType, employeeStatus, dateHired, email) {
         currentEditUserId = userId;
         currentEditUsername = username;
         currentEditEmployeeName = employeeName || username;
         originalEditEmail = email || '';
+        originalEditDateHired = dateHired || '';
+        isDateHiredChangeConfirmed = false;
 
         const modal = document.getElementById('roleModal');
         const form = document.getElementById('editRoleForm');
@@ -1821,6 +1872,31 @@
 
     function closeEditRoleModal() {
         document.getElementById('roleModal').classList.add('hidden');
+    }
+
+    function handleEditRoleSubmit(event) {
+        const currentDateHired = document.getElementById('edit_date_hired').value || '';
+        if (currentDateHired !== originalEditDateHired && !isDateHiredChangeConfirmed) {
+            event.preventDefault();
+            document.getElementById('confirmDateHiredEmpName').textContent = currentEditEmployeeName || currentEditUsername;
+            document.getElementById('confirmDateHiredOld').textContent = originalEditDateHired || 'Not set';
+            document.getElementById('confirmDateHiredNew').textContent = currentDateHired || 'Cleared (Not set)';
+            document.getElementById('roleModal').classList.add('hidden');
+            document.getElementById('confirmDateHiredModal').classList.remove('hidden');
+            return false;
+        }
+        return true;
+    }
+
+    function cancelDateHiredConfirm() {
+        document.getElementById('confirmDateHiredModal').classList.add('hidden');
+        document.getElementById('roleModal').classList.remove('hidden');
+    }
+
+    function proceedDateHiredConfirm() {
+        isDateHiredChangeConfirmed = true;
+        document.getElementById('confirmDateHiredModal').classList.add('hidden');
+        document.getElementById('editRoleForm').submit();
     }
 
     function openCreateUserModal() {
