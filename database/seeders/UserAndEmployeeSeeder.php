@@ -35,17 +35,31 @@ class UserAndEmployeeSeeder extends Seeder
         // 1. Definition of Roles, Personnel & Test Cases
         // ---------------------------------------------------------------------
         $personnelData = [
-            // Admin / HR Head
+            // Admin / HR Head (Primary Generic Admin Account)
             [
                 'employee_no' => 'HRMU-001',
-                'full_name' => 'Vicky C. Alvaro',
-                'position' => 'Administrative Officer IV - HRMU II',
+                'full_name' => 'HRMU System Administrator',
+                'position' => 'System Administrator — HRMU',
                 'employment_type' => 'Permanent',
                 'office_id' => $hrmuOffice->office_id ?? 1,
                 'username' => 'admin_hrmu',
+                'email' => 'hrmu.admin1@basud.gov.ph',
                 'role' => 'admin',
                 'date_hired' => '2012-03-01',
                 'balances' => ['VL' => 35.250, 'SL' => 28.125, 'FL' => 5.0, 'SPL' => 3.0, 'WL' => 5.0],
+            ],
+            // Admin / HR Head (Secondary / Backup Generic Admin Account)
+            [
+                'employee_no' => 'HRMU-ADMIN-2',
+                'full_name' => 'HRMU Backup Administrator',
+                'position' => 'Backup System Administrator / OIC — HRMU',
+                'employment_type' => 'Permanent',
+                'office_id' => $hrmuOffice->office_id ?? 1,
+                'username' => 'admin_hrmu_2',
+                'email' => 'hrmu.admin2@basud.gov.ph',
+                'role' => 'admin',
+                'date_hired' => '2026-01-01',
+                'balances' => [],
             ],
             // HR Staff / Record Keeper (Job Order personnel per HRMU operational policy)
             [
@@ -185,16 +199,21 @@ class UserAndEmployeeSeeder extends Seeder
             $empId = $empRecord->employee_id ?? $empRecord->id;
 
             // B. Seed User Account
+            $userPayload = [
+                'employee_id' => $empId,
+                'password_hash' => $defaultPassword,
+                'role' => $p['role'],
+                'is_active' => true,
+                'updated_at' => $now,
+                'created_at' => $now,
+            ];
+            if (!empty($p['email'])) {
+                $userPayload['email'] = $p['email'];
+            }
+
             DB::table('users')->updateOrInsert(
                 ['username' => $p['username']],
-                [
-                    'employee_id' => $empId,
-                    'password_hash' => $defaultPassword,
-                    'role' => $p['role'],
-                    'is_active' => true,
-                    'updated_at' => $now,
-                    'created_at' => $now,
-                ]
+                $userPayload
             );
 
             // C. Seed Certified Leave Balances (Year 2026)

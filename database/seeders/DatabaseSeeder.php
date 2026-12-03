@@ -40,7 +40,8 @@ class DatabaseSeeder extends Seeder
 
         $headers = ['Role', 'Username', 'Password', 'Employee Name', 'Assigned Office'];
         $rows = [
-            ['System Admin', 'admin_hrmu', 'password123', 'Vicky C. Alvaro', 'Administrative Officer IV - HRMU II'],
+            ['System Admin', 'admin_hrmu', 'password123', 'HRMU System Administrator', 'HRMU (Basud)'],
+            ['System Admin (Backup)', 'admin_hrmu_2', 'password123', 'HRMU Backup Administrator', 'HRMU (Basud)'],
             ['HR Records', 'hr_staff01', 'password123', 'Camille Faurillo', 'HRMU (Basud)'],
             ['Routing Clerk', 'clerk_mayor', 'password123', 'Mikylla Nanez', 'Office of the Mayor'],
             ['Routing Clerk', 'clerk_mpdo', 'password123', 'Divine Ponciano', 'MPDO Office'],
