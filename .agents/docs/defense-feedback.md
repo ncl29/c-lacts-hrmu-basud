@@ -45,7 +45,7 @@
 
 ### Condition 4: Approved Deployment Arrangement & Operational Accessibility
 - [ ] **Deployment Architecture:**
-  - Target environment: Cloud VPS (Linux / Ubuntu with Nginx reverse proxy, PostgreSQL, SSL, automated backups) as practical fallback for DICT GWHS.
+  - Target environment: Hostinger web hosting (managed via hPanel with SSL, database, and automated backups).
   - Connectivity: Accessible over Municipal LGU Network and secure web interface for office clerks and employees.
 - [ ] **Operational Readiness Before Defense:**
   - Host a publicly accessible or LAN-accessible live demo instance prior to defense.

@@ -18,19 +18,19 @@ flowchart LR
         H[HRMU Staff Workstations] -->|HTTPS| R
     end
 
-    subgraph Hosting Infrastructure
-        R --> N[Nginx Reverse Proxy / SSL Let's Encrypt]
-        N --> App[Next.js 16 Web Application / Bun Engine]
-        App --> DB[(PostgreSQL Database)]
-        App --> S[Secure File Store %LOCALAPPDATA%/HRUBasud/files]
-        DB --> B[Automated Daily Backup]
+    subgraph Hostinger Hosting Infrastructure
+        R --> N[Hostinger Web Server & Automated SSL]
+        N --> App[C-LACTS Web Application]
+        App --> DB[(Hostinger Managed Database)]
+        App --> S[Secure File Store]
+        DB --> B[Automated Backups]
     end
 ```
 
 ### 1.1 Infrastructure Specifications
-- **Primary Hosting Platform:** Cloud Virtual Private Server (Cloud VPS - Ubuntu LTS / 4GB RAM / 2 vCPU / SSD) as authorized in the proposal's cost-benefit fallback plan (or DICT GWHS if municipal memorandum is finalized).
-- **Reverse Proxy & Security:** Nginx with HTTP/2, automated TLS/SSL encryption certificates (Let's Encrypt), rate limiting on authentication routes, and strict CORS.
-- **Database Engine:** Managed PostgreSQL database with automated daily snapshots and WAL archiving.
+- **Primary Hosting Platform:** Hostinger Web Hosting (managed via Hostinger hPanel with SSD storage and high-availability infrastructure).
+- **Web Server & Security:** Hostinger managed web server with HTTP/2, automated TLS/SSL encryption certificates, rate limiting on authentication routes, and strict CORS.
+- **Database Engine:** Hostinger-managed database with automated backups.
 - **Local Network Accessibility:** Resolvable via custom municipal subdomain or dedicated IP reachable from municipal desktop workstations and mobile browsers across all offices (HRMU, Mayor's Office, Department Offices).
 
 ---
@@ -51,7 +51,7 @@ The implementation timeline is revised as follows to guarantee that deployment, 
 | **W3** | Nov 2 – Nov 8 | **Secondary Preliminary Defense**; Finalize Starla table schemas (Tables II, III, IV) and 158-employee migration template | 📅 Scheduled |
 | **W4** | Nov 9 – Nov 15 | **Development Sprint 1:** Starla computation backend, digital leave ledger, 4-role RBAC; **Data Migration:** Baseline encoding & HR verification of 158 employees | 📅 Scheduled |
 | **W5** | Nov 16 – Nov 22 | **Development Sprint 2:** Pre-filled CSC Form 6 generation with QR code, receiving clerk QR tracking interface, transmittal letters, and leave reports | 📅 Scheduled |
-| **W6** | Nov 23 – Nov 29 | **System Integration & Live Deployment:** Deploy to Cloud VPS environment, configure domain/SSL, verify municipal network accessibility; conduct internal functional testing | 📅 Scheduled |
+| **W6** | Nov 23 – Nov 29 | **System Integration & Live Deployment:** Deploy to Hostinger web hosting environment, configure domain/SSL, verify municipal network accessibility; conduct internal functional testing | 📅 Scheduled |
 | **W7** | Nov 30 – Dec 6 | **LIVE PILOT & USER TRAINING (Pre-Defense):** <br>• Conduct role-specific training for HRMU staff, receiving clerks, and sample employees on the live deployed system.<br>• Execute 1-week live parallel pilot: encode sample DTR cut-off, route live leave applications with QR tracking.<br>• Administer ISO/IEC 25010:2023 evaluation survey.<br>• Immediate bug-fixing and minor revisions. | 📅 Scheduled |
 | **W8** | Dec 7 – Dec 13 | **FINAL DEFENSE:** <br>• Demonstrate live, deployed system with 158 validated employee records.<br>• Present empirical results from Week 7 live pilot and ISO 25010 user evaluation scores.<br>• Submit finalized user manuals and post-defense documentation. | 🎯 Final Goal |
 

@@ -19,7 +19,7 @@ This directory is the source of truth for the **Centralized Leave Application an
 ├── migration/
 │   └── 158-employee-migration-plan.md     # Migration, ledger encoding & validation for 158 personnel
 ├── deployment-and-schedule/
-│   └── deployment-and-revised-schedule.md # Cloud VPS/LAN deployment setup & revised pre-defense timeline
+│   └── deployment-and-revised-schedule.md # Hostinger/LAN deployment setup & revised pre-defense timeline
 ├── diagrams/                              # ERD, DFD Context, DFD Level 1, and System Architecture
 └── forms-and-samples/                     # Scanned sample ledger cards, CSC Form 6, Starla references
 ```

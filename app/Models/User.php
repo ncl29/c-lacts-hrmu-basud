@@ -132,17 +132,17 @@ class User extends Authenticatable
 
     /**
      * Checks if the user is authorized to access and operate the QR Document Scanner terminal.
-     * Authorized: routing_clerk, hrmu_staff, admin, department heads, and mayor.
+     * Authorized: routing_clerk, hrmu_staff, admin, and non-JO department heads / mayor.
      * Standard employees are excluded.
      */
     public function canAccessQrScanner(): bool
     {
-        if ($this->employee && $this->employee->isJobOrder()) {
-            return false;
-        }
-
         if (in_array($this->role, ['routing_clerk', 'hrmu_staff', 'admin'])) {
             return true;
+        }
+
+        if ($this->employee && $this->employee->isJobOrder()) {
+            return false;
         }
 
         if ($this->isMayor() || $this->isDepartmentHead()) {
@@ -153,14 +153,10 @@ class User extends Authenticatable
     }
 
     /**
-     * Any authenticated active non-JO municipal employee/staff with scanner clearance can act as receiver.
+     * Any authenticated active staff with scanner clearance (or non-JO dept head/mayor) can act as receiver.
      */
     public function canActAsReceiver(): bool
     {
-        if ($this->employee && $this->employee->isJobOrder()) {
-            return false;
-        }
-
         return (bool) $this->is_active && $this->canAccessQrScanner();
     }
 

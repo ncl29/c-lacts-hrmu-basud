@@ -7,4 +7,4 @@ This folder contains architectural blueprints, data flow diagrams (DFD), and ent
 - `ERD.png` — Entity Relationship Diagram (14 verified entities).
 - `DFD_0.png` — Context Level Data Flow Diagram (Level 0).
 - `DFD1.png` — Level 1 Data Flow Diagram (Processes 1.0 through 7.0).
-- `SysArch.png` — System Architecture diagram (Next.js 16 App Router, React 19, Drizzle ORM, PostgreSQL, Nginx, Cloud VPS / DICT GWHS hosting).
+- `SysArch.png` — System Architecture diagram (Next.js 16 App Router, React 19, Drizzle ORM, PostgreSQL, Hostinger web hosting).

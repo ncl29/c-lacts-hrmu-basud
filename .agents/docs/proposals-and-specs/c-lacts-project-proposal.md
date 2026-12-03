@@ -123,9 +123,9 @@ The project focuses strictly on the design, development, and implementation of a
 
 ## IX. Financial Analysis (Cost-Benefit & ROI)
 
-- **Total First-Year Project Cost:** ₱48,148.00 (₱40,000 labor valuation at ₱200/hr + ₱8,148 Cloud VPS annual hosting).
+- **Total First-Year Project Cost:** ₱48,148.00 (₱40,000 labor valuation at ₱200/hr + ₱8,148 Hostinger annual hosting).
 - **Annual Quantifiable Benefits:** ₱89,517.57 / year based on HR time saved benchmarked against Salary Grade 10 (₱124.68/hr).
-- **Estimated First-Year ROI:** 85.92% with a payback period of ~6.5 months. (If hosted on free DICT GWHS: ROI = 123.79%, payback ~5.4 months).
+- **Estimated First-Year ROI:** 85.92% with a payback period of ~6.5 months (hosted on Hostinger).
 
 ---
 

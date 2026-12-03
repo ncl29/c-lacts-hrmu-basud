@@ -9,7 +9,7 @@ The files in `.agents/docs/` contain the architectural blueprints, technical spe
 3. **[starla-tables/starla-conversion-tables.md](file:///d:/User/OneDrive/Desktop/HRU%20Basud/.agents/docs/starla-tables/starla-conversion-tables.md)**: Tables II, III, IV and exact CSC calculation engine specifications.
 4. **[routing-and-workflow/leave-workflow-and-qr-routing.md](file:///d:/User/OneDrive/Desktop/HRU%20Basud/.agents/docs/routing-and-workflow/leave-workflow-and-qr-routing.md)**: CSC Form 6 workflow, QR tracking, and receiving clerk check-in flow.
 5. **[migration/158-employee-migration-plan.md](file:///d:/User/OneDrive/Desktop/HRU%20Basud/.agents/docs/migration/158-employee-migration-plan.md)**: Ledger encoding, double-validation, and error reconciliation for ~158 employees.
-6. **[deployment-and-schedule/deployment-and-revised-schedule.md](file:///d:/User/OneDrive/Desktop/HRU%20Basud/.agents/docs/deployment-and-schedule/deployment-and-revised-schedule.md)**: Cloud VPS architecture and revised timeline (pre-defense live pilot & training).
+6. **[deployment-and-schedule/deployment-and-revised-schedule.md](file:///d:/User/OneDrive/Desktop/HRU%20Basud/.agents/docs/deployment-and-schedule/deployment-and-revised-schedule.md)**: Hostinger hosting architecture and revised timeline (pre-defense live pilot & training).
 7. **[database-design-template.md](file:///d:/User/OneDrive/Desktop/HRU%20Basud/.agents/docs/database-design-template.md)**: Drizzle ORM schema specification.
 8. **[_suggestions.md](file:///d:/User/OneDrive/Desktop/HRU%20Basud/.agents/docs/_suggestions.md)**: High-value architectural suggestions and scope alignment.
 
