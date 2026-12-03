@@ -721,13 +721,15 @@
                 <input type="date" id="date_of_filing" name="date_of_filing" value="{{ date('Y-m-d') }}" required onchange="syncPermittedLeaveWindow()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-900 focus:border-gov-600 focus:ring-2 focus:ring-gov-600/20 bg-white min-h-11">
             </div>
 
-            <!-- Salary (Box 5) -->
+            <!-- Salary (Box 5 - Admin Managed Read-Only) -->
             <div>
-                <label for="declared_salary" class="block text-sm font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-                    Monthly Salary (Box 5) <span class="text-rose-500">*</span>
+                <label class="block text-sm font-bold text-slate-800 uppercase tracking-wider mb-1.5">
+                    Monthly Salary (Box 5)
                 </label>
-                <input type="number" id="declared_salary" name="declared_salary" value="{{ old('declared_salary') }}" step="0.01" min="0.01" required inputmode="decimal" placeholder="e.g. 25000.00" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold font-mono text-slate-900 focus:ring-2 focus:ring-gov-600 bg-white">
-                @error('declared_salary')<span class="text-xs font-bold text-rose-600 mt-1 block">{{ $message }}</span>@enderror
+                <div class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold font-mono text-slate-700 bg-slate-100 flex items-center justify-between gap-2">
+                    <span>{{ $employee->salary !== null ? '₱ ' . number_format((float) $employee->salary, 2) : 'Not yet set by HRMU Admin' }}</span>
+                    <span class="text-[10px] font-sans font-semibold text-slate-500 uppercase tracking-wider">Admin-Managed</span>
+                </div>
             </div>
 
             <!-- Leave Type Dropdown (Box 6.A) -->
@@ -1685,12 +1687,6 @@
     }
 
     function handleFilingSubmit(form) {
-        const salaryInput = document.getElementById('declared_salary');
-        if (salaryInput && !(salaryInput.value && salaryInput.value.trim())) {
-            salaryInput.focus();
-            if (form) form.reportValidity();
-            return false;
-        }
         const docsInput = document.getElementById('supporting_documents');
         if (docsInput && docsInput.required && (!docsInput.files || docsInput.files.length === 0)) {
             docsInput.focus();

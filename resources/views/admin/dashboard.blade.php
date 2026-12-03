@@ -304,7 +304,7 @@
                                 <td class="px-3 sm:px-4 py-3 text-right">
                                     <button 
                                         type="button" 
-                                        onclick="openEditRoleModal({{ $u->user_id }}, '{{ $u->username }}', '{{ addslashes($u->employee->full_name ?? '') }}', '{{ $u->role }}', {{ $u->is_active ? 1 : 0 }}, '{{ $u->employee->employee_no ?? '' }}', '{{ addslashes($u->employee->position ?? '') }}', {{ $u->employee->office_id ?? 'null' }}, '{{ $u->employee->employment_type ?? 'Permanent' }}', '{{ $u->employee->status ?? 'active' }}', '{{ $u->employee->date_hired ? $u->employee->date_hired->format('Y-m-d') : '' }}', '{{ addslashes($u->email ?? '') }}')"
+                                        onclick="openEditRoleModal({{ $u->user_id }}, '{{ $u->username }}', '{{ addslashes($u->employee->full_name ?? '') }}', '{{ $u->role }}', {{ $u->is_active ? 1 : 0 }}, '{{ $u->employee->employee_no ?? '' }}', '{{ addslashes($u->employee->position ?? '') }}', {{ $u->employee->office_id ?? 'null' }}, '{{ $u->employee->employment_type ?? 'Permanent' }}', '{{ $u->employee->status ?? 'active' }}', '{{ $u->employee->date_hired ? $u->employee->date_hired->format('Y-m-d') : '' }}', '{{ addslashes($u->email ?? '') }}', '{{ $u->employee->salary !== null ? number_format((float) $u->employee->salary, 2, '.', '') : '' }}')"
                                         class="px-2.5 py-1.5 text-xs font-semibold text-gov-700 hover:text-gov-900 bg-slate-50 hover:bg-slate-100 rounded-lg transition border border-slate-300 cursor-pointer min-h-[32px] inline-flex items-center gap-1 shadow-2xs"
                                         title="Edit user credentials and personnel profile"
                                     >
@@ -1127,7 +1127,7 @@
                         </select>
                     </div>
 
-                    <div class="sm:col-span-2">
+                    <div>
                         <label for="edit_date_hired" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                             Date of Employment / Hire Date
                         </label>
@@ -1136,6 +1136,22 @@
                             id="edit_date_hired" 
                             name="date_hired" 
                             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white cursor-pointer"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="edit_salary" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Monthly Salary (CS Form 6 Box 5)
+                        </label>
+                        <input 
+                            type="number" 
+                            step="0.01"
+                            min="0"
+                            id="edit_salary" 
+                            name="salary" 
+                            inputmode="decimal"
+                            placeholder="e.g. 25000.00"
+                            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white"
                         >
                     </div>
                 </div>
@@ -1396,6 +1412,26 @@
                             class="w-full border @error('date_hired') border-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white cursor-pointer"
                         >
                         @error('date_hired')
+                            <p class="text-xs text-rose-600 font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="create_salary" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Monthly Salary (CS Form 6 Box 5)
+                        </label>
+                        <input 
+                            type="number" 
+                            step="0.01"
+                            min="0"
+                            id="create_salary" 
+                            name="salary" 
+                            value="{{ old('salary') }}"
+                            inputmode="decimal"
+                            placeholder="e.g. 25000.00"
+                            class="w-full border @error('salary') border-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-xs font-mono text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white"
+                        >
+                        @error('salary')
                             <p class="text-xs text-rose-600 font-medium mt-1">{{ $message }}</p>
                         @enderror
                     </div>
@@ -1944,7 +1980,7 @@
     let originalEditDateHired = '';
     let isDateHiredChangeConfirmed = false;
 
-    function openEditRoleModal(userId, username, employeeName, role, isActive, employeeNo, position, officeId, employmentType, employeeStatus, dateHired, email) {
+    function openEditRoleModal(userId, username, employeeName, role, isActive, employeeNo, position, officeId, employmentType, employeeStatus, dateHired, email, salary) {
         currentEditUserId = userId;
         currentEditUsername = username;
         currentEditEmployeeName = employeeName || username;
@@ -1975,6 +2011,8 @@
             document.getElementById('edit_employee_status').value = employeeStatus;
         }
         document.getElementById('edit_date_hired').value = dateHired || '';
+        const editSalaryEl = document.getElementById('edit_salary');
+        if (editSalaryEl) editSalaryEl.value = salary || '';
 
         // Hide delete button if editing self or root admin; hide force-logout if editing self
         const btnDelete = document.getElementById('btnDeleteFromEditModal');

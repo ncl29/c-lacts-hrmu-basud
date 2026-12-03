@@ -265,7 +265,6 @@ class EmployeeDashboardController extends Controller
             'leave_type_id' => ['required', 'integer', 'exists:leave_types,leave_type_id'],
             'other_leave_type' => ['nullable', 'string', 'max:150'],
             'date_of_filing' => ['required', 'date'],
-            'declared_salary' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
             'date_from' => [$isMonetization ? 'nullable' : 'required', 'date'],
             'date_to' => [$isMonetization ? 'nullable' : 'required', 'date', 'after_or_equal:date_from'],
             'days_requested' => ['required', 'numeric', 'min:0.5', 'max:120'],
@@ -275,9 +274,6 @@ class EmployeeDashboardController extends Controller
             'details_of_leave' => ['nullable', 'string', 'max:1000'],
             'attachments' => ['nullable', 'array'],
             'attachments.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:25600'],
-        ], [
-            'declared_salary.required' => 'Please enter your Monthly Salary (Box 5) before generating CS Form No. 6.',
-            'declared_salary.min' => 'Monthly Salary (Box 5) must be greater than zero.',
         ]);
 
         if ($isMonetization) {
@@ -494,7 +490,7 @@ class EmployeeDashboardController extends Controller
                 'date_from' => $validated['date_from'],
                 'date_to' => $validated['date_to'],
                 'date_of_filing' => $validated['date_of_filing'],
-                'declared_salary' => isset($validated['declared_salary']) ? round((float) $validated['declared_salary'], 2) : null,
+                'declared_salary' => $employee->salary !== null ? round((float) $employee->salary, 2) : null,
                 'days_requested' => round((float) $validated['days_requested'], 3),
                 'status' => 'Pending',
                 'current_location_office_id' => $initialOfficeId,

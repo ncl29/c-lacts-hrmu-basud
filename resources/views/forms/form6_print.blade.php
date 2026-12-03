@@ -396,7 +396,7 @@
                     <div style="display: flex; align-items: baseline; gap: 4px;">
                         <span style="font-size: 6.8pt; font-weight: bold; white-space: nowrap;">5. SALARY</span>
                         <span style="border-bottom: 1px solid #000; flex: 1; font-size: 7pt; font-weight: bold; padding-left: 3px; white-space: nowrap; min-height: 12px;">
-                            {{ $application->declared_salary ? '₱ ' . number_format($application->declared_salary, 2) : '—' }}
+                            {{ ($application->declared_salary ?? $application->employee?->salary) ? '₱ ' . number_format($application->declared_salary ?? $application->employee?->salary, 2) : '—' }}
                         </span>
                     </div>
                 </td>

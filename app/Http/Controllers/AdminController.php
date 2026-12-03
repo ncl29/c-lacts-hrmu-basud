@@ -213,6 +213,7 @@ class AdminController extends Controller
                 $employee ? 'unique:employees,employee_no,' . $employee->employee_id . ',employee_id' : 'unique:employees,employee_no'
             ],
             'position' => ['nullable', 'string', 'max:150'],
+            'salary' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'employment_type' => ['nullable', 'string', 'in:Permanent,Casual,Elected,Co-Terminous,Job Order'],
             'office_id' => ['nullable', 'integer', 'exists:offices,office_id'],
             'employee_status' => ['nullable', 'string', 'in:active,inactive,retired,transferred'],
@@ -304,6 +305,11 @@ class AdminController extends Controller
                 }
                 if (!empty($validated['position'])) {
                     $employeeData['position'] = trim($validated['position']);
+                }
+                if ($request->has('salary')) {
+                    $employeeData['salary'] = ($validated['salary'] !== null && $validated['salary'] !== '')
+                        ? round((float) $validated['salary'], 2)
+                        : null;
                 }
                 if (!empty($validated['employment_type'])) {
                     $employeeData['employment_type'] = $validated['employment_type'];
@@ -437,6 +443,7 @@ class AdminController extends Controller
             'full_name' => ['required', 'string', 'max:255'],
             'employee_no' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]+$/', 'max:50', 'unique:employees,employee_no'],
             'position' => ['required', 'string', 'max:150'],
+            'salary' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'employment_type' => ['required', 'string', 'in:Permanent,Casual,Elected,Co-Terminous,Job Order'],
             'office_id' => ['required', 'integer', 'exists:offices,office_id'],
             'date_hired' => ['nullable', 'date'],
@@ -491,6 +498,7 @@ class AdminController extends Controller
                 'employee_no' => $normalizedNo,
                 'full_name' => trim($validated['full_name']),
                 'position' => trim($validated['position']),
+                'salary' => isset($validated['salary']) && $validated['salary'] !== '' ? round((float) $validated['salary'], 2) : null,
                 'employment_type' => $validated['employment_type'],
                 'office_id' => (int) $validated['office_id'],
                 'date_hired' => !empty($validated['date_hired']) ? $validated['date_hired'] : null,

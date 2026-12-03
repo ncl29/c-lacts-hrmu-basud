@@ -24,6 +24,7 @@ class Employee extends Model
         'first_name',
         'middle_name',
         'position',
+        'salary',
         'employment_type',
         'office_id',
         'status',
@@ -35,6 +36,7 @@ class Employee extends Model
      */
     protected $casts = [
         'date_hired' => 'date',
+        'salary' => 'decimal:2',
     ];
 
     /**
