@@ -1600,7 +1600,8 @@ class LeaveRecordService
                 ->whereNull('application_id')
                 ->where(function ($q) {
                     $q->where('particular', 'like', 'Earned (Table II:%')
-                      ->orWhere('particular', '=', 'Certified Baseline Opening Balance');
+                      ->orWhere('particular', 'like', '%Baseline%')
+                      ->orWhere('particular', 'like', '%Opening%');
                 })
                 ->orderBy('row_order')
                 ->orderBy('record_id')

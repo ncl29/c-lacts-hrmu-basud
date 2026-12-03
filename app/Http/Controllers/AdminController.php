@@ -327,7 +327,7 @@ class AdminController extends Controller
                         : null;
                     $newIsJobOrder = $employee->isJobOrder();
 
-                    if (!$newIsJobOrder && ($oldDateHired !== $newDateHired || $oldIsJobOrder)) {
+                    if (!$newIsJobOrder && ($oldDateHired !== $newDateHired || $oldIsJobOrder || $newDateHired !== null)) {
                         app(\App\Services\LeaveRecordService::class)
                             ->syncLeaveRecordsForHireDateChange($employee, $oldDateHired, Auth::id());
                     }
