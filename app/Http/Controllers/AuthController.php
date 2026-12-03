@@ -76,10 +76,12 @@ class AuthController extends Controller
         }
 
         // 2. Match password across active candidate(s) (handles legacy alias user rows sharing an employee_id)
-        $remember = $request->boolean('remember');
         $user = $activeCandidates->first(function ($candidate) use ($credentials) {
             return Hash::check($credentials['password'], $candidate->password_hash);
         });
+
+        // Employees must always be logged out when the browser closes (no persistent remember cookie)
+        $remember = $user && $user->role === 'employee' ? false : $request->boolean('remember');
 
         if (!$user || !Auth::attempt(['username' => $user->username, 'password' => $credentials['password']], $remember)) {
             return back()->withInput($request->only('username', 'remember'))
