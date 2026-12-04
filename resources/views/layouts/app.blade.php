@@ -253,7 +253,7 @@
         <!-- Republic Micro-Tricolor Line -->
         <div class="h-1 w-full bg-gradient-to-r from-blue-700 via-amber-400 to-rose-600"></div>
 
-        <div class="w-full max-w-7xl 2xl:max-w-[1600px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-2.5 sm:py-3">
+        <div class="w-full px-3 sm:px-4 md:px-6 py-2.5 sm:py-3">
             <div class="flex items-center justify-between gap-2 sm:gap-4">
                 <!-- Branding with Official Municipal Seal -->
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
@@ -290,10 +290,19 @@
                             <a href="{{ route('profile.show') }}" class="sm:hidden flex items-center justify-center w-10 h-10 rounded-full bg-slate-800 border border-slate-700 text-amber-300 font-bold text-sm hover:bg-slate-700 transition shrink-0" title="My Profile ({{ Auth::user()->username }})">
                                 {{ strtoupper(substr(Auth::user()->employee->first_name ?? Auth::user()->username, 0, 1)) }}
                             </a>
-                            <a href="{{ route('profile.show') }}" class="text-right hidden sm:flex items-center gap-2 group hover:opacity-90 transition rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-400 max-w-[200px] md:max-w-[240px]" title="View & Edit My Profile">
+                            <a href="{{ route('profile.show') }}" class="text-right hidden sm:flex items-center gap-2 group hover:opacity-90 transition rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-400 max-w-[260px] md:max-w-[320px]" title="View & Edit My Profile">
                                 <span class="text-xs md:text-sm font-semibold text-white truncate group-hover:text-amber-300 transition">
                                     {{ Auth::user()->employee->first_name ?? Auth::user()->username }} {{ Auth::user()->employee->last_name ?? '' }}
                                 </span>
+                                @if(Auth::user()->role === 'admin')
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 shrink-0">ADMIN</span>
+                                @elseif(Auth::user()->role === 'hrmu_staff')
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/40 shrink-0">HR STAFF</span>
+                                @elseif(Auth::user()->role === 'routing_clerk')
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 shrink-0">RECEIVER</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">EMPLOYEE</span>
+                                @endif
                                 <i class="ph ph-user-circle text-base text-slate-300 group-hover:text-amber-300 transition shrink-0"></i>
                             </a>
                         </div>
@@ -470,6 +479,20 @@
             </div>
         </div>
     </header>
+    <script>
+        (function() {
+            function syncHeaderHeight() {
+                var h = document.getElementById('mainAppHeader');
+                if (h) document.documentElement.style.setProperty('--clacts-header-h', h.offsetHeight + 'px');
+            }
+            syncHeaderHeight();
+            window.addEventListener('resize', syncHeaderHeight);
+            if (window.ResizeObserver) {
+                var h = document.getElementById('mainAppHeader');
+                if (h) new ResizeObserver(syncHeaderHeight).observe(h);
+            }
+        })();
+    </script>
 
     <!-- App Body Layout (Side Panel + Main Content) -->
     <div class="flex-1 flex min-h-0">
@@ -478,7 +501,7 @@
             <div id="sidePanelBackdrop" onclick="toggleSidePanel()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-30 hidden md:hidden"></div>
 
             <!-- Side Panel (Desktop Fixed + Mobile Off-Canvas: Stationary while screen scrolls) -->
-            <aside id="sidePanel" class="fixed top-0 md:top-[5.75rem] bottom-0 left-0 z-50 md:z-30 w-72 bg-slate-900 text-slate-200 border-r border-slate-800 shrink-0 flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full md:translate-x-0 h-full md:h-[calc(100vh-5.75rem)] overflow-hidden">
+            <aside id="sidePanel" class="fixed top-0 md:top-[var(--clacts-header-h,4.25rem)] bottom-0 left-0 z-50 md:z-30 w-72 bg-slate-900 text-slate-200 border-r border-slate-800 shrink-0 flex flex-col justify-between transition-transform duration-200 ease-in-out -translate-x-full md:translate-x-0 h-full md:h-[calc(100vh-var(--clacts-header-h,4.25rem))] overflow-hidden">
                 
                 <!-- Mobile Close Bar -->
                 <div class="md:hidden flex items-center justify-between p-3 border-b border-slate-800 bg-slate-950 shrink-0">
@@ -877,7 +900,7 @@
             @endif
 
             <!-- Main Content Area -->
-            <main id="clactsLiveMain" class="flex-1 max-w-7xl 2xl:max-w-[1600px] w-full mx-auto px-2.5 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6">
+            <main id="clactsLiveMain" class="flex-1 w-full px-3 sm:px-4 md:px-6 py-4 sm:py-6">
                 <div id="clactsPageContent">
                     @yield('content')
                 </div>
