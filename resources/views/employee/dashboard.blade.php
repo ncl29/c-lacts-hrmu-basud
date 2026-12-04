@@ -1900,8 +1900,8 @@
                 daysInput.max = '120.000';
             }
             if (daysHelp) {
-                daysHelp.innerText = 'Full days (1.000) or half-days (0.500). Starla fractional tables apply for tardiness/LWOP.';
-                daysHelp.className = 'text-xs font-semibold text-slate-600 mt-1 block';
+                daysHelp.innerText = '';
+                daysHelp.className = 'hidden';
             }
         }
 
