@@ -1735,29 +1735,64 @@
             otherInput.required = false;
         }
 
-        const allowedDetailsByCode = {
-            SL: ['in_hospital', 'out_patient'],
-            SLBW: ['women_illness'],
-            STUDY: ['study_master', 'study_bar'],
-            MONETIZATION: ['monetization', 'monetization_special'],
-            TERMINAL: ['terminal'],
+        const detailsCatalogByCode = {
+            SL: {
+                label: 'In case of Sick Leave:',
+                options: [
+                    { value: 'in_hospital', text: 'In Hospital (Specify Illness & Hospital)' },
+                    { value: 'out_patient', text: 'Out Patient (Specify Illness)' },
+                ],
+            },
+            SLBW: {
+                label: 'In case of Special Leave Benefits for Women:',
+                options: [
+                    { value: 'women_illness', text: 'Special Leave for Women (Specify Illness/Procedure)' },
+                ],
+            },
+            STUDY: {
+                label: 'In case of Study Leave:',
+                options: [
+                    { value: 'study_master', text: "Completion of Master's Degree" },
+                    { value: 'study_bar', text: 'BAR / Board Examination Review' },
+                ],
+            },
+            MONETIZATION: {
+                label: 'Other Purpose / Conversion:',
+                options: [
+                    { value: 'monetization', text: 'Regular Monetization of Leave Credits' },
+                    { value: 'monetization_special', text: 'Special Monetization of Leave Credits (50% or more)' },
+                ],
+            },
+            TERMINAL: {
+                label: 'Other Purpose / Conversion:',
+                options: [
+                    { value: 'terminal', text: 'Terminal Leave' },
+                ],
+            },
         };
-        const allowedDetails = allowedDetailsByCode[code] || ['within_ph', 'abroad'];
 
-        Array.from(detailsSelect.querySelectorAll('optgroup')).forEach(group => {
-            let hasVisible = false;
-            Array.from(group.querySelectorAll('option')).forEach(opt => {
-                const isAllowed = allowedDetails.includes(opt.value);
-                opt.hidden = !isAllowed;
-                opt.disabled = !isAllowed;
-                if (isAllowed) hasVisible = true;
-            });
-            group.hidden = !hasVisible;
+        const groupConfig = detailsCatalogByCode[code] || {
+            label: 'In case of Vacation / Special Privilege Leave:',
+            options: [
+                { value: 'within_ph', text: 'Within the Philippines (Specify Location)' },
+                { value: 'abroad', text: 'Abroad (Specify Country/Destination)' },
+            ],
+        };
+
+        const prevDetailsValue = detailsSelect.value;
+        detailsSelect.innerHTML = '';
+        const optGroup = document.createElement('optgroup');
+        optGroup.label = groupConfig.label;
+        groupConfig.options.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.value;
+            opt.textContent = item.text;
+            optGroup.appendChild(opt);
         });
+        detailsSelect.appendChild(optGroup);
 
-        if (!allowedDetails.includes(detailsSelect.value)) {
-            detailsSelect.value = allowedDetails[0];
-        }
+        const validValues = groupConfig.options.map(o => o.value);
+        detailsSelect.value = validValues.includes(prevDetailsValue) ? prevDetailsValue : validValues[0];
 
         // Dynamic Leave Allowance / Limit Hint
         const hintContainer = document.getElementById('leave_allowance_hint');
