@@ -2126,15 +2126,43 @@
         usernameInput.value = generated;
     }
 
-    function populateOfficePositions(officeId) {
+    const defaultPositionsByOfficeKeyword = {
+        'general service': ['General Services Officer', 'General Services Assistant II', 'Administrative Aide IV', 'Administrative Aide I', 'Utility Worker I', 'Driver I'],
+        'human resource': ['Administrative Officer IV - HRMU II', 'Administrative Officer II', 'Administrative Assistant II', 'Administrative Aide VI', 'Administrative Aide IV'],
+        'accounting': ['Municipal Accountant', 'Accountant II', 'Accounting Clerk II', 'Administrative Aide VI', 'Administrative Aide IV'],
+        'agricultur': ['Municipal Agriculturist', 'Agricultural Technologist', 'Agriculturist II', 'Farm Worker II', 'Administrative Aide IV'],
+        'assessor': ['Municipal Assessor', 'Assessment Clerk II', 'Tax Mapper I', 'Administrative Aide IV'],
+        'budget': ['Municipal Budget Officer', 'Budgeting Assistant', 'Budget Officer I', 'Administrative Aide IV'],
+        'civil registrar': ['Municipal Civil Registrar', 'Registration Officer I', 'Administrative Aide VI', 'Administrative Aide IV'],
+        'engineer': ['Municipal Engineer', 'Engineer II', 'Engineering Assistant', 'Draftsman I', 'Administrative Aide IV'],
+        'health': ['Municipal Health Officer', 'Public Health Nurse', 'Midwife II', 'Sanitation Inspector I', 'Medical Technologist I'],
+        'planning': ['Municipal Planning & Development Coordinator', 'Planning Officer II', 'Planning Assistant', 'Administrative Aide IV'],
+        'social welfare': ['Municipal Social Welfare & Development Officer', 'Social Welfare Officer I', 'Social Welfare Assistant', 'Administrative Aide IV'],
+        'treasur': ['Municipal Treasurer', 'Assistant Municipal Treasurer', 'Revenue Collection Clerk II', 'Revenue Collection Clerk I', 'Administrative Aide I'],
+        'vice mayor': ['Municipal Vice Mayor', 'Sangguniang Bayan Member', 'Secretary to the Sangguniang Bayan', 'Local Legislative Staff Officer I', 'Administrative Aide IV'],
+        'sangguniang': ['Municipal Vice Mayor', 'Sangguniang Bayan Member', 'Secretary to the Sangguniang Bayan', 'Local Legislative Staff Officer I', 'Administrative Aide IV'],
+        'mayor': ['Municipal Mayor', 'Executive Assistant II', 'Administrative Officer II', 'Administrative Aide VI', 'Secretary to the Mayor', 'Security Agent I'],
+    };
+
+    function populateOfficePositions(officeId, officeName = '') {
         const posSelect = document.getElementById('create_position_select');
         const posInput = document.getElementById('create_position');
         if (!posSelect || !posInput) return;
 
-        const positions = positionsByOfficeMap[String(officeId)] || [];
+        const dbPositions = positionsByOfficeMap[String(officeId)] || [];
+        const lowerName = (officeName || '').toLowerCase();
+        let defaultPositions = [];
+        for (const [kw, list] of Object.entries(defaultPositionsByOfficeKeyword)) {
+            if (lowerName.includes(kw)) {
+                defaultPositions = list;
+                break;
+            }
+        }
+
+        const merged = Array.from(new Set([...dbPositions, ...defaultPositions]));
         posSelect.innerHTML = '';
 
-        if (positions.length === 0) {
+        if (merged.length === 0) {
             posSelect.classList.add('hidden');
             posSelect.required = false;
             posInput.classList.remove('hidden');
@@ -2144,10 +2172,10 @@
 
         const placeholderOpt = document.createElement('option');
         placeholderOpt.value = '';
-        placeholderOpt.textContent = '— Select Existing Position —';
+        placeholderOpt.textContent = '— Select Position / Title —';
         posSelect.appendChild(placeholderOpt);
 
-        positions.forEach((pos) => {
+        merged.forEach((pos) => {
             const opt = document.createElement('option');
             opt.value = pos;
             opt.textContent = pos;
@@ -2231,7 +2259,7 @@
             }
         }
         if (inputId === 'create_employee_no') {
-            populateOfficePositions(selectEl.value);
+            populateOfficePositions(selectEl.value, text);
         }
     }
 
