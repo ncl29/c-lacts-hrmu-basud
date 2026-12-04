@@ -127,16 +127,6 @@
                                 @endif
                             </span>
                             <div class="flex items-center gap-2">
-                                @if(!empty($rem['can_cancel']))
-                                    <button 
-                                        type="button" 
-                                        onclick="openCancelModal('{{ $rem['application_id'] }}', '{{ $rem['reference_code'] }}', '{{ $rem['cancel_deadline'] }}', {{ $rem['days_left'] }}, '{{ $rem['status'] }}')"
-                                        class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 border border-rose-200 rounded transition cursor-pointer shrink-0"
-                                        title="Cancel application within the 7-working-day window"
-                                    >
-                                        <span>Cancel</span>
-                                    </button>
-                                @endif
                                 <a 
                                     href="{{ $rem['action_url'] }}" 
                                     target="_blank" 
@@ -174,13 +164,6 @@
                             <span class="text-slate-500 truncate">
                                 Deadline: <strong class="text-slate-700">{{ $rem['deadline'] }}</strong>
                             </span>
-                            <button 
-                                type="button" 
-                                onclick="openCancelModal('{{ $rem['application_id'] }}', '{{ $rem['reference_code'] }}', '{{ $rem['cancel_deadline'] }}', {{ $rem['days_left'] }}, '{{ $rem['status'] }}')"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 border border-rose-200 rounded transition cursor-pointer shrink-0"
-                            >
-                                <span>{{ $rem['action_label'] }}</span>
-                            </button>
                         </div>
                     </div>
                 @endforeach
