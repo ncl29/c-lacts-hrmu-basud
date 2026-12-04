@@ -41,7 +41,17 @@ class HrDepartmentFilingsController extends Controller
             ? (string) $userOfficeId
             : $request->query('office_id');
         $selectedStatus = $request->query('status', 'all');
+        $selectedMonth = (string) $request->query('month', '');
+        $selectedYear = (string) $request->query('year', '');
         $search = trim((string) $request->query('search', ''));
+
+        $availableYears = LeaveApplication::whereNotNull('date_of_filing')
+            ->pluck('date_of_filing')
+            ->map(fn($d) => Carbon::parse($d)->year)
+            ->push(Carbon::now()->year)
+            ->unique()
+            ->sortDesc()
+            ->values();
 
         $baseQuery = LeaveApplication::with(['employee.office', 'leaveType', 'currentLocation'])
             ->when($isScopedDeptHead, function ($query) use ($userOfficeId) {
@@ -53,6 +63,12 @@ class HrDepartmentFilingsController extends Controller
             })
             ->when(!$isScopedDeptHead && $selectedOfficeId, function ($query) use ($selectedOfficeId) {
                 $query->whereHas('employee', fn($q) => $q->where('office_id', (int) $selectedOfficeId));
+            })
+            ->when($selectedYear !== '', function ($query) use ($selectedYear) {
+                $query->whereYear('date_of_filing', (int) $selectedYear);
+            })
+            ->when($selectedMonth !== '', function ($query) use ($selectedMonth) {
+                $query->whereMonth('date_of_filing', (int) $selectedMonth);
             });
 
         // Summary metrics for the selected department (before status/search filter)
@@ -94,6 +110,9 @@ class HrDepartmentFilingsController extends Controller
             'selectedOffice',
             'selectedOfficeId',
             'selectedStatus',
+            'selectedMonth',
+            'selectedYear',
+            'availableYears',
             'search',
             'applications',
             'totalApplications',
