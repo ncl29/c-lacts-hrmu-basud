@@ -273,10 +273,10 @@
                             <img src="{{ asset('images/basud-logo.png') }}" alt="Seal of the Municipality of Basud" class="w-full h-full object-contain">
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2 min-w-0">
-                                <span class="truncate">Basud HRMU</span>
-                                <span class="text-slate-300 text-xs font-medium hidden sm:inline truncate">• Leave Application System</span>
+                            <div class="text-sm sm:text-base md:text-lg font-black tracking-tight text-white flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                <span class="truncate">Basud<span class="hidden min-[380px]:inline"> Municipality</span></span>
                             </div>
+                            <div class="text-xs text-slate-300 hidden lg:block font-medium truncate">Centralized Leave Application & Credit Tracking System (C-LACTS)</div>
                         </div>
                     </a>
                 </div>
