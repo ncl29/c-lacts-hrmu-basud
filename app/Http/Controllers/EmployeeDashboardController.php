@@ -132,10 +132,31 @@ class EmployeeDashboardController extends Controller
 
         // Paginate in-memory for table view and preload timeline payloads (0ms timeline modal)
         $perPage = 10;
+        $activeCategory = $request->query('category', 'all');
+        if (!in_array($activeCategory, ['all', 'active', 'approved', 'disapproved', 'cancelled'], true)) {
+            $activeCategory = 'all';
+        }
+
+        $statusCounts = [
+            'all' => $allEmployeeApps->count(),
+            'active' => $allEmployeeApps->filter(fn ($app) => !in_array($app->status, ['Approved', 'Disapproved', 'Cancelled', 'Recalled'], true))->count(),
+            'approved' => $allEmployeeApps->where('status', 'Approved')->count(),
+            'disapproved' => $allEmployeeApps->where('status', 'Disapproved')->count(),
+            'cancelled' => $allEmployeeApps->filter(fn ($app) => in_array($app->status, ['Cancelled', 'Recalled'], true))->count(),
+        ];
+
+        $filteredApps = match ($activeCategory) {
+            'active' => $allEmployeeApps->filter(fn ($app) => !in_array($app->status, ['Approved', 'Disapproved', 'Cancelled', 'Recalled'], true))->values(),
+            'approved' => $allEmployeeApps->where('status', 'Approved')->values(),
+            'disapproved' => $allEmployeeApps->where('status', 'Disapproved')->values(),
+            'cancelled' => $allEmployeeApps->filter(fn ($app) => in_array($app->status, ['Cancelled', 'Recalled'], true))->values(),
+            default => $allEmployeeApps,
+        };
+
         $currentPage = \Illuminate\Pagination\Paginator::resolveCurrentPage();
         $applications = new \Illuminate\Pagination\LengthAwarePaginator(
-            $allEmployeeApps->forPage($currentPage, $perPage)->values(),
-            $allEmployeeApps->count(),
+            $filteredApps->forPage($currentPage, $perPage)->values(),
+            $filteredApps->count(),
             $perPage,
             $currentPage,
             [
@@ -249,7 +270,9 @@ class EmployeeDashboardController extends Controller
             'leaveDocRules',
             'monetizationInfo',
             'holidaysMap',
-            'workingWeekdays'
+            'workingWeekdays',
+            'activeCategory',
+            'statusCounts'
         ));
     }
 

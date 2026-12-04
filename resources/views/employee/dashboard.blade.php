@@ -191,14 +191,43 @@
 
     <!-- Bottom Section: Leave Applications & Physical Document Tracker (DGV) -->
     <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-3">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <i class="ph ph-clock-counter-clockwise text-gov-700 text-lg"></i>
-                <span>Leave Applications</span>
-            </h3>
-            <span class="text-xs font-medium text-slate-500 font-mono">
-                {{ $applications->total() }} record/s
-            </span>
+        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="ph ph-clock-counter-clockwise text-gov-700 text-lg"></i>
+                    <span>Leave Applications</span>
+                </h3>
+                <span class="text-xs font-medium text-slate-500 font-mono">
+                    {{ $applications->total() }} record/s
+                </span>
+            </div>
+
+            @php
+                $categoryTabs = [
+                    'all' => 'All',
+                    'active' => 'Active Leave',
+                    'approved' => 'Approved Leave',
+                    'disapproved' => 'Disapproved Leave',
+                    'cancelled' => 'Cancelled Leave',
+                ];
+            @endphp
+            <div class="flex flex-wrap items-center gap-1.5">
+                @foreach($categoryTabs as $tabKey => $tabLabel)
+                    @php
+                        $isTabActive = ($activeCategory ?? 'all') === $tabKey;
+                        $tabCount = $statusCounts[$tabKey] ?? 0;
+                    @endphp
+                    <a
+                        href="{{ request()->fullUrlWithQuery(['category' => $tabKey, 'page' => null]) }}"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $isTabActive ? 'bg-gov-700 text-white border-gov-700 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' }}"
+                    >
+                        <span>{{ $tabLabel }}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold {{ $isTabActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' }}">
+                            {{ $tabCount }}
+                        </span>
+                    </a>
+                @endforeach
+            </div>
         </div>
 
         <div class="overflow-x-auto">
