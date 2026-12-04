@@ -55,11 +55,6 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <a href="{{ route('employee.leave-record') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-300 min-h-10">
-                    <i class="ph ph-notebook text-base"></i>
-                    <span>Leave Record</span>
-                </a>
-
                 <button type="button" onclick="openMonetizationModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-amber-300 min-h-10">
                     <i class="ph ph-coins text-base text-amber-700"></i>
                     <span>File Monetization</span>
