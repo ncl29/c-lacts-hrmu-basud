@@ -1148,57 +1148,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- Section 3: All Leaves Taken by Employee -->
-            <div class="pt-4 border-t border-slate-200">
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                        <i class="ph-bold ph-calendar-check text-lg text-gov-700"></i>
-                        <span>All Leaves Taken by {{ $employee->full_name }} ({{ count($takenItems) }} Records)</span>
-                    </h4>
-                </div>
-
-                @if(count($takenItems) > 0)
-                    <div class="border border-slate-200 rounded-xl overflow-auto max-h-72">
-                        <table class="w-full text-left text-sm text-slate-700">
-                            <thead class="bg-slate-50 text-xs font-bold uppercase text-slate-600 border-b border-slate-200 sticky top-0 z-10 tracking-wider">
-                                <tr>
-                                    <th class="py-3 px-4">Leave Type</th>
-                                    <th class="py-3 px-4">Period / Dates</th>
-                                    <th class="py-3 px-4 text-right">Days Taken</th>
-                                    <th class="py-3 px-4">Source &amp; Reference</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 font-mono">
-                                @foreach($takenItems as $item)
-                                    <tr class="hover:bg-slate-50/80 transition">
-                                        <td class="py-3 px-4 font-sans font-medium text-slate-900">
-                                            <span class="font-bold text-sm sm:text-base">{{ $item['leave_name'] }}</span>
-                                            <span class="text-xs text-slate-500 font-mono block">[{{ $item['code'] }}]</span>
-                                        </td>
-                                        <td class="py-3 px-4 text-slate-800 font-sans whitespace-nowrap text-sm">
-                                            {{ $item['period'] }}
-                                        </td>
-                                        <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap text-sm sm:text-base">
-                                            {{ number_format($item['days'], 3) }} d
-                                        </td>
-                                        <td class="py-3 px-4 text-slate-600 font-sans text-xs sm:text-sm">
-                                            <span class="font-medium text-slate-800">{{ $item['source'] }}</span>
-                                            @if(!empty($item['date_action']))
-                                                <span class="text-slate-500 block text-xs">{{ $item['date_action'] }}</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 text-center text-sm text-slate-500">
-                        No leaves have been taken or recorded for this employee yet.
-                    </div>
-                @endif
-            </div>
         </div>
 
         <!-- Modal Footer (Pinned) -->
