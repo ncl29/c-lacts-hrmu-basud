@@ -761,7 +761,7 @@ class AdminController extends Controller
                     }
                 }
 
-                $employeeNo = strtoupper($assoc['employee_no'] ?? $assoc['employee_id'] ?? '');
+                $employeeNo = strtoupper($assoc['employee_no'] ?? $assoc['employee_id'] ?? $assoc['emp_id'] ?? $assoc['emp id'] ?? '');
                 $fullName = $assoc['full_name'] ?? $assoc['name'] ?? '';
                 $position = $assoc['position'] ?? $assoc['position_title'] ?? 'Administrative Aide';
 
@@ -784,7 +784,7 @@ class AdminController extends Controller
                 $employmentType = collect($validTypes)->first(fn($t) => strcasecmp($t, $employmentTypeRaw) === 0) ?? 'Permanent';
                 $isJobOrder = strtolower($employmentType) === 'job order';
 
-                $dateHiredRaw = $assoc['date_hired'] ?? $assoc['start_date'] ?? '';
+                $dateHiredRaw = $assoc['date_hired'] ?? $assoc['employment_date'] ?? $assoc['employment date'] ?? $assoc['hire_date'] ?? $assoc['start_date'] ?? '';
                 $dateHired = null;
                 if ($dateHiredRaw !== '') {
                     try {
@@ -794,7 +794,7 @@ class AdminController extends Controller
                     }
                 }
 
-                $salaryRaw = str_replace([',', '₱', ' '], '', $assoc['salary'] ?? '');
+                $salaryRaw = str_replace([',', '₱', ' '], '', $assoc['salary'] ?? $assoc['monthly_salary'] ?? '');
                 $salary = ($salaryRaw !== '' && is_numeric($salaryRaw)) ? round((float) $salaryRaw, 2) : null;
 
                 $emailRaw = strtolower($assoc['email'] ?? '');
