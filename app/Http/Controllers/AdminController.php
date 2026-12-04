@@ -91,6 +91,18 @@ class AdminController extends Controller
 
         $offices = Office::orderBy('office_name')->get();
 
+        // Distinct existing positions grouped by office_id for quick dropdown selection when adding users
+        $positionsByOffice = Employee::whereNotNull('office_id')
+            ->whereNotNull('position')
+            ->where('position', '!=', '')
+            ->select('office_id', 'position')
+            ->distinct()
+            ->orderBy('position')
+            ->get()
+            ->groupBy('office_id')
+            ->map(fn($rows) => $rows->pluck('position')->unique()->values())
+            ->toArray();
+
         // 8. Disaster Recovery & System Backups
         $backups = BackupService::listBackups();
         $totalBackupBytes = array_sum(array_column($backups, 'size_bytes'));
@@ -125,6 +137,7 @@ class AdminController extends Controller
             'starlaRecords',
             'recentAuditLogs',
             'offices',
+            'positionsByOffice',
             'currentYear',
             'backups',
             'totalBackupSizeFormatted',

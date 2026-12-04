@@ -1330,6 +1330,7 @@
                             id="create_full_name" 
                             name="full_name" 
                             required 
+                            oninput="autoGenerateUsernameFromName()"
                             placeholder="e.g. Juanita R. Mendoza"
                             value="{{ old('full_name') }}"
                             class="w-full border @error('full_name') border-rose-500 ring-1 ring-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-sm text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white"
@@ -1374,14 +1375,21 @@
                     </div>
 
                     <div>
-                        <label for="create_position" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        <label for="create_position_select" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                             Position / Title <span class="text-rose-500">*</span>
                         </label>
+                        <select
+                            id="create_position_select"
+                            onchange="onCreatePositionSelectChange(this.value)"
+                            class="hidden w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white cursor-pointer mb-2"
+                        >
+                        </select>
                         <input 
                             type="text" 
                             id="create_position" 
                             name="position" 
                             required 
+                            value="{{ old('position') }}"
                             placeholder="e.g. Admin Aide IV"
                             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white"
                         >
@@ -1456,6 +1464,7 @@
                             id="create_username" 
                             name="username" 
                             required 
+                            oninput="onCreateUsernameManualInput()"
                             placeholder="e.g. jmendoza"
                             value="{{ old('username') }}"
                             class="w-full border @error('username') border-rose-500 ring-1 ring-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white lowercase"
@@ -2068,9 +2077,109 @@
         document.getElementById('editRoleForm').submit();
     }
 
+    const positionsByOfficeMap = @json($positionsByOffice ?? []);
+    let isCreateUsernameManuallyEdited = false;
+
     function openCreateUserModal() {
+        isCreateUsernameManuallyEdited = false;
         document.getElementById('createUserModal').classList.remove('hidden');
         document.getElementById('create_full_name').focus();
+    }
+
+    function onCreateUsernameManualInput() {
+        const usernameInput = document.getElementById('create_username');
+        isCreateUsernameManuallyEdited = Boolean(usernameInput && usernameInput.value.trim() !== '');
+    }
+
+    function autoGenerateUsernameFromName() {
+        if (isCreateUsernameManuallyEdited) return;
+        const fullNameRaw = (document.getElementById('create_full_name')?.value || '').trim();
+        const usernameInput = document.getElementById('create_username');
+        if (!usernameInput) return;
+
+        if (!fullNameRaw) {
+            usernameInput.value = '';
+            return;
+        }
+
+        // Strip common honorifics/prefixes
+        const cleaned = fullNameRaw.replace(/\b(hon|dr|atty|engr|mr|mrs|ms|prof)\.?\b/gi, '').trim();
+        let firstInitial = '';
+        let lastName = '';
+
+        if (cleaned.includes(',')) {
+            const [lastPart, restPart] = cleaned.split(',', 2).map(s => s.trim());
+            const firstTokens = (restPart || '').split(/\s+/).filter(Boolean);
+            lastName = (lastPart || '').replace(/[^a-zA-Z0-9]/g, '');
+            firstInitial = firstTokens.length > 0 ? firstTokens[0].replace(/[^a-zA-Z0-9]/g, '').charAt(0) : '';
+        } else {
+            const tokens = cleaned.split(/\s+/).filter(Boolean);
+            if (tokens.length === 1) {
+                lastName = tokens[0].replace(/[^a-zA-Z0-9]/g, '');
+            } else if (tokens.length > 1) {
+                firstInitial = tokens[0].replace(/[^a-zA-Z0-9]/g, '').charAt(0);
+                lastName = tokens[tokens.length - 1].replace(/[^a-zA-Z0-9]/g, '');
+            }
+        }
+
+        const generated = `${firstInitial}${lastName}`.toLowerCase();
+        usernameInput.value = generated;
+    }
+
+    function populateOfficePositions(officeId) {
+        const posSelect = document.getElementById('create_position_select');
+        const posInput = document.getElementById('create_position');
+        if (!posSelect || !posInput) return;
+
+        const positions = positionsByOfficeMap[String(officeId)] || [];
+        posSelect.innerHTML = '';
+
+        if (positions.length === 0) {
+            posSelect.classList.add('hidden');
+            posSelect.required = false;
+            posInput.classList.remove('hidden');
+            posInput.required = true;
+            return;
+        }
+
+        const placeholderOpt = document.createElement('option');
+        placeholderOpt.value = '';
+        placeholderOpt.textContent = '— Select Existing Position —';
+        posSelect.appendChild(placeholderOpt);
+
+        positions.forEach((pos) => {
+            const opt = document.createElement('option');
+            opt.value = pos;
+            opt.textContent = pos;
+            posSelect.appendChild(opt);
+        });
+
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = '+ Enter New / Custom Position...';
+        posSelect.appendChild(customOpt);
+
+        posSelect.classList.remove('hidden');
+        posSelect.required = true;
+        posInput.classList.add('hidden');
+        posInput.required = false;
+        posInput.value = '';
+    }
+
+    function onCreatePositionSelectChange(val) {
+        const posInput = document.getElementById('create_position');
+        if (!posInput) return;
+
+        if (val === '__custom__') {
+            posInput.value = '';
+            posInput.classList.remove('hidden');
+            posInput.required = true;
+            posInput.focus();
+        } else {
+            posInput.value = val;
+            posInput.classList.add('hidden');
+            posInput.required = false;
+        }
     }
 
     function closeCreateUserModal() {
@@ -2120,6 +2229,9 @@
                 empInput.value = `${prefix}-`;
                 empInput.focus();
             }
+        }
+        if (inputId === 'create_employee_no') {
+            populateOfficePositions(selectEl.value);
         }
     }
 
