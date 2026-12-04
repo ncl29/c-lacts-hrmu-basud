@@ -199,15 +199,19 @@ Route::middleware('auth')->group(function () {
         // Visual Timeline Tracker (All authenticated personnel can track their application)
         Route::get('/routing/{id}/timeline', [DocumentRoutingController::class, 'trackApplicationStatus'])->name('api.routing.timeline');
 
-        // Office Custody Tracking Actions (Accessible to Any Authenticated Office Personnel Acting as Receiver)
-        Route::middleware('role:employee,routing_clerk,hrmu_staff,admin')->group(function () {
+        // Office Custody Tracking Actions (Accessible to Any Authenticated Office Personnel Acting as Receiver; excludes HR Staff)
+        Route::middleware('role:employee,routing_clerk,admin')->group(function () {
             Route::get('/routing/scan', [DocumentRoutingController::class, 'scanOrEnterReference'])->name('api.routing.scan');
             Route::post('/routing/{id}/status', [DocumentRoutingController::class, 'updateRoutingStatus'])->name('api.routing.status');
         });
 
-        // HRMU Section 7.A Leave Credits Certification & Starla Math Preview
-        Route::middleware('role:hrmu_staff,admin')->group(function () {
+        // HR Head (Admin) Section 7.A Leave Credits Certification
+        Route::middleware('role:admin')->group(function () {
             Route::post('/routing/{id}/certify', [DocumentRoutingController::class, 'certifyCredits'])->name('api.routing.certify');
+        });
+
+        // Supporting Documents Verification & Starla Math Preview
+        Route::middleware('role:hrmu_staff,admin')->group(function () {
             Route::post('/documents/{id}/verify', [DocumentRoutingController::class, 'verifyAttachment'])->name('api.documents.verify');
             Route::get('/starla/preview', [HrAttendanceController::class, 'preview'])->name('api.starla.preview');
             Route::get('/leave-records/preview-particular', [\App\Http\Controllers\LeaveRecordController::class, 'previewParticular'])->name('api.leave-records.preview-particular');

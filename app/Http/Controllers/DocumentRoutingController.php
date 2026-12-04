@@ -511,7 +511,7 @@ class DocumentRoutingController extends Controller
         if ($stationUsers->isEmpty()) {
             $stationUsers = User::with('employee.office')
                 ->where('is_active', true)
-                ->whereIn('role', ['admin', 'hrmu_staff'])
+                ->where('role', 'admin')
                 ->get()
                 ->filter(fn($u) => $u->canAccessQrScanner())
                 ->sortBy(fn($u) => $u->employee?->full_name ?? $u->username)
@@ -724,7 +724,7 @@ class DocumentRoutingController extends Controller
                 'certification' => (function() use ($application) {
                     $authUser = Auth::user();
                     $canViewBalances = $authUser && (
-                        in_array($authUser->role, ['hrmu_staff', 'admin'], true) ||
+                        $authUser->role === 'admin' ||
                         ($authUser->employee_id && (int) $authUser->employee_id === (int) $application->employee_id)
                     );
 
@@ -974,9 +974,9 @@ class DocumentRoutingController extends Controller
                 $application->update(['status' => 'Disapproved']);
             }
 
-            // 5. Box 7.A Certification Update for HRMU:
-            // When handled at HRMU by authorized HRMU Staff or Admin, can certify leave credits or auto-certify upon dispatch to Mayor
-            if (self::isHrmuOffice($office) && in_array($user->role, ['hrmu_staff', 'admin'])) {
+            // 5. Box 7.A Certification Update for HR Head (Admin):
+            // When handled at HRMU by the HR Head (Admin), certify leave credits or auto-certify upon dispatch to Mayor
+            if (self::isHrmuOffice($office) && $user->role === 'admin') {
                 $shouldCertify = $request->boolean('certify_credits') 
                     || $normalizedAction === 'DISPATCHED'
                     || !empty($validated['certify_credits']);
@@ -1472,11 +1472,11 @@ class DocumentRoutingController extends Controller
     {
         $user = Auth::user();
 
-        // RBAC: Only HRMU staff or admin can certify leave credits
-        if (!$user || !in_array($user->role, ['hrmu_staff', 'admin'])) {
+        // RBAC: Only HR Head (admin) can certify leave credits in Section 7.A
+        if (!$user || $user->role !== 'admin') {
             return response()->json([
                 'success' => false,
-                'message' => 'Unauthorized. Only HRMU staff or administrators can certify leave credits in Section 7.A.',
+                'message' => 'Unauthorized. Only the HR Head (Administrator) can certify leave credits in Section 7.A.',
             ], 403);
         }
 

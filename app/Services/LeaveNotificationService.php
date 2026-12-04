@@ -287,8 +287,8 @@ class LeaveNotificationService
             $userOfficeId = (int) ($u->employee?->office_id ?? 0);
 
             if ($actionName === 'FILED') {
-                // Notify applicant's office head/clerks + HRMU staff
-                return $u->role === 'hrmu_staff'
+                // Notify applicant's office head/clerks + HR Head (admin)
+                return $u->role === 'admin'
                     || $u->isDepartmentHead($applicantOfficeId)
                     || ($userOfficeId === $applicantOfficeId && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
             }
@@ -298,18 +298,18 @@ class LeaveNotificationService
                     return $u->isMayor() || $userOfficeId === (int) $station->office_id;
                 }
                 if ($isHrmuStation) {
-                    return $u->role === 'hrmu_staff';
+                    return $u->role === 'admin';
                 }
                 return $u->isDepartmentHead($station->office_id)
                     || ($userOfficeId === (int) $station->office_id && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
             }
 
             if (in_array($actionName, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL', 'APPROVED_PHYSICAL', 'DISAPPROVED_PHYSICAL'], true)) {
-                return $u->role === 'hrmu_staff';
+                return $u->role === 'admin';
             }
 
             if (in_array($actionName, ['CANCELLED', 'RECALLED'], true)) {
-                return $u->role === 'hrmu_staff' || $u->isDepartmentHead($applicantOfficeId);
+                return $u->role === 'admin' || $u->isDepartmentHead($applicantOfficeId);
             }
 
             return false;
@@ -339,11 +339,7 @@ class LeaveNotificationService
         };
 
         foreach ($reviewers as $reviewer) {
-            $reviewerUrl = match ($reviewer->role) {
-                'hrmu_staff' => route('hr.department-filings.index'),
-                'admin' => route('admin.dashboard'),
-                default => route('clerk.scanner'),
-            };
+            $reviewerUrl = route('clerk.scanner');
             if ($hasNotificationsTable) {
                 try {
                     $reviewer->notify(new LeaveRoutingNotification(

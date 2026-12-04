@@ -953,7 +953,7 @@
                                             <span>Print Completed CS Form 6</span>
                                         </a>
                                         ` : ''}
-                                        ${@json(in_array(Auth::user()->role ?? '', ['hrmu_staff', 'admin'])) ? `
+                                        ${@json((Auth::user()->role ?? '') === 'admin') ? `
                                         <a 
                                             href="/hr/leave-records" 
                                             class="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-xs transition"
