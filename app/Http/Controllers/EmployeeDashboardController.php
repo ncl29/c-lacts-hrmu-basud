@@ -842,9 +842,10 @@ class EmployeeDashboardController extends Controller
                     $headline = "Your {$leaveName} begins in {$daysUntilStart} days";
                 }
 
+                $daysLabel = rtrim(rtrim(number_format((float) $app->days_requested, 3), '0'), '.') . ' day' . ((float) $app->days_requested == 1.0 ? '' : 's');
                 $msg = $app->status === 'Approved'
-                    ? "Your {$leaveName} ({$app->reference_code}) for {$app->days_requested} day(s) is approved for {$formattedDates}."
-                    : "Your {$leaveName} ({$app->reference_code}) is scheduled for {$formattedDates}. Current status: {$app->status}. Please ensure physical document routing is finalized.";
+                    ? "Approved for {$daysLabel}."
+                    : "Status: {$app->status} — finalize physical routing before start date.";
 
                 $upcoming[] = [
                     'id' => 'upcoming-' . $app->application_id,
@@ -895,19 +896,18 @@ class EmployeeDashboardController extends Controller
             // 2. 7-WORKING-DAY CANCELLATION WINDOW REMINDER
             // Only add separately if not already included in upcoming (to prevent duplicate cards)
             if ($isCancelActive && !in_array($app->application_id, $upcomingAppIds, true)) {
+                $daysLabel = rtrim(rtrim(number_format((float) $app->days_requested, 3), '0'), '.') . ' day' . ((float) $app->days_requested == 1.0 ? '' : 's');
                 if ($hoursLeft <= 24) {
-                    $badgeText = "Last {$hoursLeft} Hours";
+                    $badgeText = "Last {$hoursLeft} Hours to Cancel";
                     $urgency = 'rose';
-                    $headline = "Cancellation Window Closing ({$hoursLeft}h left)";
                 } elseif ($workdaysLeft <= 2) {
-                    $badgeText = "{$workdaysLeft} Workday" . ($workdaysLeft > 1 ? 's' : '') . " Left";
+                    $badgeText = "{$workdaysLeft} Workday" . ($workdaysLeft > 1 ? 's' : '') . " Left to Cancel";
                     $urgency = 'amber';
-                    $headline = "Cancellation Window Closing Soon ({$workdaysLeft} workday" . ($workdaysLeft > 1 ? 's' : '') . " left)";
                 } else {
-                    $badgeText = "{$workdaysLeft} Workdays Left";
+                    $badgeText = "{$workdaysLeft} Workdays Left to Cancel";
                     $urgency = 'slate';
-                    $headline = "7-Working-Day Cancellation Window Active";
                 }
+                $headline = "{$leaveName} • {$formattedDates}";
 
                 $cancellations[] = [
                     'id' => 'cancel-' . $app->application_id,
@@ -922,10 +922,10 @@ class EmployeeDashboardController extends Controller
                     'deadline' => $formattedDeadline,
                     'days_left' => $workdaysLeft,
                     'hours_left' => $hoursLeft,
-                    'message' => "Application {$app->reference_code} filed on " . $filedAt->format('M d, Y') . " can be cancelled within 7 working days until {$formattedDeadline}.",
+                    'message' => "Filed " . $filedAt->format('M d, Y') . " ({$daysLabel}) • Status: {$app->status}.",
                     'application_id' => $app->application_id,
                     'can_cancel' => true,
-                    'action_label' => 'Cancel Application',
+                    'action_label' => 'Cancel',
                     'cancel_deadline' => $formattedDeadline,
                 ];
             }
