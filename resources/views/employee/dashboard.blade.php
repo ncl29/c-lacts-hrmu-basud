@@ -72,15 +72,15 @@
         <!-- ======================================================================= -->
         <!-- ON-SCREEN ACTION REMINDERS: UPCOMING LEAVE & 7-WORKING-DAY CANCELLATION -->
         <!-- ======================================================================= -->
-        <div id="employeeRemindersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+        <div id="employeeRemindersSection" class="bg-amber-50/70 rounded-xl border border-amber-300 border-l-4 border-l-amber-500 p-4 shadow-xs">
             <div id="remindersHeader" class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-lg bg-gov-50 text-gov-700 border border-gov-200 flex items-center justify-center shrink-0">
-                        <i class="ph ph-bell text-base"></i>
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <i class="ph-bold ph-bell-ringing text-lg"></i>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-900 truncate">Leave Reminders</h3>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-gov-50 text-gov-700 border border-gov-200 shrink-0">
-                        {{ $reminders['total_count'] }}
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Leave Reminders</h3>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-200 text-amber-950 border border-amber-300 shrink-0">
+                        {{ $reminders['total_count'] }} Active
                     </span>
                 </div>
 
@@ -88,10 +88,10 @@
                     type="button" 
                     onclick="toggleRemindersCollapse()" 
                     id="remindersToggleBtn"
-                    class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5 shrink-0"
+                    class="text-xs font-bold text-amber-950 px-3.5 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 transition cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs"
                     title="Show or hide active leave reminders & notices"
                 >
-                    <i id="remindersToggleIcon" class="ph ph-caret-down text-sm"></i>
+                    <i id="remindersToggleIcon" class="ph-bold ph-caret-down text-sm"></i>
                     <span id="remindersToggleText">Show</span>
                 </button>
             </div>
