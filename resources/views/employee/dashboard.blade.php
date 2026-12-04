@@ -950,7 +950,7 @@
 <!-- MODAL 3: CIVIL SERVICE LEAVE ENTITLEMENTS & REMAINING LIMITS            -->
 <!-- ======================================================================= -->
 <div id="limitsModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeLimitsModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto">
+    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto">
         <!-- Modal Header (Pinned) -->
         <div class="bg-gov-navy text-white px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
