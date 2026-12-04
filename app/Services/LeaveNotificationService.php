@@ -260,42 +260,90 @@ class LeaveNotificationService
             }
         }
 
-        // 2. When FILED or RECEIVED, notify appropriate users at the office (in-app + safe email)
-        if (!in_array($actionName, ['FILED', 'RECEIVED'], true) || !$station) {
+        // 2. Notify appropriate reviewers/handlers across the whole system based on workflow action
+        $notifiableActions = [
+            'FILED',
+            'RECEIVED',
+            'RECOMMENDED',
+            'RECOMMENDED_DISAPPROVAL',
+            'APPROVED_PHYSICAL',
+            'DISAPPROVED_PHYSICAL',
+            'CANCELLED',
+            'RECALLED',
+        ];
+        if (!in_array($actionName, $notifiableActions, true)) {
             return;
         }
 
-        $isMayorStation = DocumentRoutingController::isMayorOffice($station);
-        $isHrmuStation = DocumentRoutingController::isHrmuOffice($station);
+        $isMayorStation = $station ? DocumentRoutingController::isMayorOffice($station) : false;
+        $isHrmuStation = $station ? DocumentRoutingController::isHrmuOffice($station) : false;
+        $applicantOfficeId = (int) ($application->employee?->office_id ?? 0);
 
         $activeUsers = User::with('employee')->where('is_active', true)->get();
-        $reviewers = $activeUsers->filter(function (User $u) use ($applicantUser, $station, $isMayorStation, $isHrmuStation, $actionName) {
+        $reviewers = $activeUsers->filter(function (User $u) use ($applicantUser, $station, $isMayorStation, $isHrmuStation, $actionName, $applicantOfficeId) {
             if ($applicantUser && (int) $u->user_id === (int) $applicantUser->user_id) {
                 return false;
             }
-            if ($actionName === 'RECEIVED') {
+            $userOfficeId = (int) ($u->employee?->office_id ?? 0);
+
+            if ($actionName === 'FILED') {
+                // Notify applicant's office head/clerks + HRMU staff
+                return $u->role === 'hrmu_staff'
+                    || $u->isDepartmentHead($applicantOfficeId)
+                    || ($userOfficeId === $applicantOfficeId && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
+            }
+
+            if ($actionName === 'RECEIVED' && $station) {
                 if ($isMayorStation) {
-                    return $u->isMayor() || (int) ($u->employee?->office_id ?? 0) === (int) $station->office_id;
+                    return $u->isMayor() || $userOfficeId === (int) $station->office_id;
                 }
                 if ($isHrmuStation) {
                     return $u->role === 'hrmu_staff';
                 }
+                return $u->isDepartmentHead($station->office_id)
+                    || ($userOfficeId === (int) $station->office_id && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
             }
-            // Department Office (on FILED or RECEIVED): notify Department Head, office routing clerks, or -001 head account
-            $userOfficeId = (int) ($u->employee?->office_id ?? 0);
-            return $u->isDepartmentHead($station->office_id)
-                || ($userOfficeId === (int) $station->office_id && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
+
+            if (in_array($actionName, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL', 'APPROVED_PHYSICAL', 'DISAPPROVED_PHYSICAL'], true)) {
+                return $u->role === 'hrmu_staff';
+            }
+
+            if (in_array($actionName, ['CANCELLED', 'RECALLED'], true)) {
+                return $u->role === 'hrmu_staff' || $u->isDepartmentHead($applicantOfficeId);
+            }
+
+            return false;
         });
 
-        $reviewerTitle = $actionName === 'FILED'
-            ? "New Application Filed in {$stationName}"
-            : "Application Received at {$stationName}";
-        $reviewerMsg = $actionName === 'FILED'
-            ? "Leave application {$referenceCode} was filed and awaits physical receipt at {$stationName}."
-            : "Leave application {$referenceCode} has arrived at {$stationName} for review.";
-        $reviewerUrl = route('clerk.scanner');
+        $reviewerTitle = match ($actionName) {
+            'FILED' => "New Application Filed ({$stationName})",
+            'RECEIVED' => "Application Received at {$stationName}",
+            'RECOMMENDED' => "Recommended at {$stationName}",
+            'RECOMMENDED_DISAPPROVAL' => "Not Recommended at {$stationName}",
+            'APPROVED_PHYSICAL' => "Approved by Municipal Mayor",
+            'DISAPPROVED_PHYSICAL' => "Disapproved by Municipal Mayor",
+            'CANCELLED' => "Application Cancelled",
+            'RECALLED' => "Approved Leave Recalled",
+            default => "Leave Update: {$referenceCode}",
+        };
+        $reviewerMsg = match ($actionName) {
+            'FILED' => "Leave application {$referenceCode} was filed in {$stationName} and awaits physical receipt.",
+            'RECEIVED' => "Leave application {$referenceCode} has arrived at {$stationName} for review.",
+            'RECOMMENDED' => "Leave application {$referenceCode} was recommended for approval and is ready for next routing.",
+            'RECOMMENDED_DISAPPROVAL' => "Leave application {$referenceCode} was not recommended at {$stationName}.",
+            'APPROVED_PHYSICAL' => "Leave application {$referenceCode} was approved by the Municipal Mayor.",
+            'DISAPPROVED_PHYSICAL' => "Leave application {$referenceCode} was disapproved by the Municipal Mayor.",
+            'CANCELLED' => "Leave application {$referenceCode} was cancelled.",
+            'RECALLED' => "Approved leave {$referenceCode} was recalled.",
+            default => "Leave application {$referenceCode} status is now {$application->status}.",
+        };
 
         foreach ($reviewers as $reviewer) {
+            $reviewerUrl = match ($reviewer->role) {
+                'hrmu_staff' => route('hr.department-filings.index'),
+                'admin' => route('admin.dashboard'),
+                default => route('clerk.scanner'),
+            };
             if ($hasNotificationsTable) {
                 try {
                     $reviewer->notify(new LeaveRoutingNotification(
@@ -313,12 +361,8 @@ class LeaveNotificationService
 
             if (!empty($reviewer->email)) {
                 $reviewerName = $reviewer->employee?->full_name ?? $reviewer->username;
-                $emailSubject = $actionName === 'FILED'
-                    ? "[C-LACTS | {$referenceCode}] New Application Filed in {$stationName}"
-                    : "[C-LACTS | {$referenceCode}] Received at {$stationName}";
-                $emailIntro = $actionName === 'FILED'
-                    ? "Leave application {$referenceCode} has been filed in {$stationName} and is awaiting physical receipt."
-                    : "Leave application {$referenceCode} has been physically received at {$stationName} and is ready for your review.";
+                $emailSubject = "[C-LACTS | {$referenceCode}] {$reviewerTitle}";
+                $emailIntro = $reviewerMsg;
                 $emailBody = "HRMU - Municipality of Basud (C-LACTS)\n\n" .
                     "Dear {$reviewerName},\n\n" .
                     "{$emailIntro}\n\n" .

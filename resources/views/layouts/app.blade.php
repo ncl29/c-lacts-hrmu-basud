@@ -365,19 +365,19 @@
                                         @php $isUnread = is_null($notif->read_at); @endphp
                                         <form method="POST" action="{{ route('notifications.read', $notif->id) }}">
                                             @csrf
-                                            <button
-                                                type="submit"
-                                                class="w-full text-left px-4 py-3 hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 {{ $isUnread ? 'bg-sky-50/60' : 'bg-white' }}"
-                                            >
-                                                <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 {{ $isUnread ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
-                                                <div class="min-w-0 flex-1">
-                                                    <div class="flex items-center justify-between gap-2">
-                                                        <span class="text-xs font-bold text-slate-900 truncate">{{ $notif->data['title'] ?? 'Leave Update' }}</span>
-                                                        <span class="text-[10px] text-slate-400 shrink-0">{{ $notif->created_at->diffForHumans(null, true, true) }}</span>
+                                                <button
+                                                    type="submit"
+                                                    class="w-full text-left px-4 py-3 min-h-[44px] hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 {{ $isUnread ? 'bg-sky-50/60' : 'bg-white' }}"
+                                                >
+                                                    <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 {{ $isUnread ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="flex items-center justify-between gap-2">
+                                                            <span class="text-xs font-bold text-slate-900 truncate">{{ $notif->data['title'] ?? 'Leave Update' }}</span>
+                                                            <span class="text-[10px] text-slate-400 shrink-0">{{ $notif->created_at->diffForHumans(null, true, true) }}</span>
+                                                        </div>
+                                                        <p class="text-xs text-slate-600 mt-0.5 leading-snug break-words">{{ $notif->data['message'] ?? '' }}</p>
                                                     </div>
-                                                    <p class="text-xs text-slate-600 mt-0.5 leading-snug">{{ $notif->data['message'] ?? '' }}</p>
-                                                </div>
-                                            </button>
+                                                </button>
                                         </form>
                                     @empty
                                         <div class="px-4 py-8 text-center text-xs text-slate-500">
@@ -1576,14 +1576,14 @@
                                 return `
                                     <form method="POST" action="${actionUrl}">
                                         <input type="hidden" name="_token" value="${escapeNotifHtml(csrfToken)}">
-                                        <button type="submit" class="w-full text-left px-4 py-3 hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 ${item.is_unread ? 'bg-sky-50/60' : 'bg-white'}">
+                                        <button type="submit" class="w-full text-left px-4 py-3 min-h-[44px] hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 ${item.is_unread ? 'bg-sky-50/60' : 'bg-white'}">
                                             <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.is_unread ? 'bg-gov-700' : 'bg-slate-300'}"></span>
                                             <div class="min-w-0 flex-1">
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="text-xs font-bold text-slate-900 truncate">${escapeNotifHtml(item.title)}</span>
                                                     <span class="text-[10px] text-slate-400 shrink-0">${escapeNotifHtml(item.time_ago)}</span>
                                                 </div>
-                                                <p class="text-xs text-slate-600 mt-0.5 leading-snug">${escapeNotifHtml(item.message)}</p>
+                                                <p class="text-xs text-slate-600 mt-0.5 leading-snug break-words">${escapeNotifHtml(item.message)}</p>
                                             </div>
                                         </button>
                                     </form>
