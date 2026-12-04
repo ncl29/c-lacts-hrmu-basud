@@ -266,9 +266,7 @@
                         <button type="button" onclick="toggleDesktopSidebar()" id="btnDesktopSidebarToggle" class="hidden md:flex p-2 min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 border border-transparent hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer shrink-0 transition" aria-label="Toggle sidebar width" title="Collapse sidebar to maximize table workspace">
                             <i class="ph ph-sidebar-simple text-xl" id="desktopSidebarIcon"></i>
                         </button>
-                        <!-- Live Floating Notification Toast Stack (Responsive) -->
-        <div id="liveNotifToastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[90] space-y-2 pointer-events-none" aria-live="polite"></div>
-    @endauth
+                    @endauth
 
                     <a href="{{ Auth::check() && Auth::user()->role === 'hrmu_staff' ? route('hr.leave-records.index') : (Auth::check() && Auth::user()->role === 'admin' ? route('admin.dashboard') : (Auth::check() && Auth::user()->role === 'routing_clerk' ? route('clerk.scanner') : route('employee.dashboard'))) }}" class="flex items-center gap-2.5 sm:gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-lg min-w-0 flex-1">
                         <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white p-0.5 sm:p-1 ring-2 ring-amber-400/40 border border-amber-500/50 shadow-sm shrink-0 flex items-center justify-center overflow-hidden">
@@ -318,9 +316,7 @@
                                 <span>Sign In</span>
                             </a>
                         </div>
-                        <!-- Live Floating Notification Toast Stack (Responsive) -->
-        <div id="liveNotifToastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[90] space-y-2 pointer-events-none" aria-live="polite"></div>
-    @endauth
+                    @endauth
 
                     @auth
                         @php
@@ -364,13 +360,6 @@
                                     </form>
                                 </div>
 
-                                <div id="desktopNotifPermissionBar" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 text-xs">
-                                    <span class="text-amber-950 font-medium">Enable laptop popups?</span>
-                                    <button type="button" onclick="requestDesktopNotificationPermission()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] transition cursor-pointer shrink-0">
-                                        Allow
-                                    </button>
-                                </div>
-
                                 <div id="notificationListContainer" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
                                     @forelse($navNotifications as $notif)
                                         @php $isUnread = is_null($notif->read_at); @endphp
@@ -398,9 +387,7 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- Live Floating Notification Toast Stack (Responsive) -->
-        <div id="liveNotifToastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[90] space-y-2 pointer-events-none" aria-live="polite"></div>
-    @endauth
+                    @endauth
 
                     <!-- Accessibility Settings Dropdown -->
                     <div class="relative shrink-0" id="accessibilityDropdownContainer">
@@ -631,9 +618,7 @@
                     </button>
                 </div>
             </aside>
-            <!-- Live Floating Notification Toast Stack (Responsive) -->
-        <div id="liveNotifToastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[90] space-y-2 pointer-events-none" aria-live="polite"></div>
-    @endauth
+        @endauth
 
         <!-- Main Content Area Column (Offset by stationary sidebar width on desktop) -->
         <div id="mainContentColumn" class="flex-1 flex flex-col min-w-0 bg-slate-50 md:ml-72 transition-[margin] duration-200 ease-in-out">
@@ -1512,30 +1497,11 @@
             const isHidden = panel.classList.contains('hidden');
             if (isHidden) {
                 closeAccessibilityDropdown();
-                syncDesktopNotifPermissionBar();
                 panel.classList.remove('hidden');
                 if (btn) btn.setAttribute('aria-expanded', 'true');
             } else {
                 closeNotificationDropdown();
             }
-        }
-
-        function syncDesktopNotifPermissionBar() {
-            const bar = document.getElementById('desktopNotifPermissionBar');
-            if (!bar) return;
-            if ('Notification' in window && Notification.permission === 'default') {
-                bar.classList.remove('hidden');
-            } else {
-                bar.classList.add('hidden');
-            }
-        }
-
-        async function requestDesktopNotificationPermission() {
-            if (!('Notification' in window)) return;
-            try {
-                await Notification.requestPermission();
-            } catch (e) {}
-            syncDesktopNotifPermissionBar();
         }
 
         function closeNotificationDropdown() {
@@ -1559,89 +1525,6 @@
             const pollUrl = @json(route('notifications.poll'));
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const readUrlTemplate = @json(route('notifications.read', ['id' => '__ID__']));
-            const iconUrl = @json(asset('images/basud-logo.png'));
-            const initialIds = @json(($navNotifications ?? collect())->pluck('id')->values());
-            const knownNotifIds = new Set(Array.isArray(initialIds) ? initialIds.map(String) : []);
-            let audioCtx = null;
-
-            function unlockAudioContext() {
-                try {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) return;
-                    if (!audioCtx) audioCtx = new AudioCtx();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-                } catch (e) {}
-            }
-            document.addEventListener('pointerdown', unlockAudioContext, { once: true });
-            document.addEventListener('keydown', unlockAudioContext, { once: true });
-
-            function playNotificationChime() {
-                try {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioCtx) return;
-                    if (!audioCtx) audioCtx = new AudioCtx();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-                    const now = audioCtx.currentTime;
-                    const notes = [880, 1174.66]; // A5 -> D6 chime
-                    notes.forEach((freq, idx) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-                        gain.gain.setValueAtTime(0.001, now + idx * 0.12);
-                        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.12 + 0.02);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.25);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + idx * 0.12);
-                        osc.stop(now + idx * 0.12 + 0.26);
-                    });
-                } catch (e) {}
-            }
-
-            function showInPageNotifToast(item) {
-                const container = document.getElementById('liveNotifToastContainer');
-                if (!container) return;
-                const actionUrl = readUrlTemplate.replace('__ID__', encodeURIComponent(item.id));
-                const toast = document.createElement('div');
-                toast.className = 'pointer-events-auto bg-gov-navy text-white border border-slate-700 rounded-2xl shadow-2xl p-3.5 flex items-start gap-3 transition-all duration-200';
-                toast.innerHTML = `
-                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                        <i class="ph-bold ph-bell-ringing text-lg"></i>
-                    </div>
-                    <form method="POST" action="${actionUrl}" class="min-w-0 flex-1">
-                        <input type="hidden" name="_token" value="${escapeNotifHtml(csrfToken)}">
-                        <button type="submit" class="w-full text-left cursor-pointer">
-                            <div class="text-xs font-bold text-amber-300 truncate">${escapeNotifHtml(item.title)}</div>
-                            <p class="text-xs text-slate-200 mt-0.5 leading-snug break-words">${escapeNotifHtml(item.message)}</p>
-                        </button>
-                    </form>
-                    <button type="button" onclick="this.closest('div').remove()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer shrink-0" aria-label="Dismiss notification">
-                        <i class="ph ph-x text-sm"></i>
-                    </button>
-                `;
-                container.appendChild(toast);
-                setTimeout(() => {
-                    if (toast.parentNode) toast.remove();
-                }, 6500);
-            }
-
-            function showDesktopNotification(item) {
-                if (!('Notification' in window) || Notification.permission !== 'granted') return;
-                try {
-                    const n = new Notification(item.title || 'C-LACTS Notification', {
-                        body: item.message || '',
-                        icon: iconUrl,
-                        tag: 'clacts-' + item.id,
-                    });
-                    n.onclick = function() {
-                        window.focus();
-                        if (item.url) window.location.href = item.url;
-                        n.close();
-                    };
-                } catch (e) {}
-            }
 
             function escapeNotifHtml(str) {
                 return String(str ?? '')
@@ -1652,9 +1535,8 @@
                     .replace(/'/g, '&#39;');
             }
 
-            syncDesktopNotifPermissionBar();
-
             async function refreshNotifications() {
+                if (document.hidden) return;
                 try {
                     const res = await fetch(pollUrl, {
                         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
@@ -1663,19 +1545,6 @@
                     if (!res.ok) return;
                     const data = await res.json();
                     const unread = Number(data.unread_count || 0);
-
-                    if (Array.isArray(data.items)) {
-                        const newlyArrived = data.items.filter(item => item.is_unread && !knownNotifIds.has(String(item.id)));
-                        data.items.forEach(item => knownNotifIds.add(String(item.id)));
-
-                        if (newlyArrived.length > 0) {
-                            playNotificationChime();
-                            newlyArrived.slice(0, 2).forEach(item => {
-                                showDesktopNotification(item);
-                                showInPageNotifToast(item);
-                            });
-                        }
-                    }
 
                     const bellIcon = document.getElementById('notificationBellIcon');
                     const badge = document.getElementById('notificationUnreadBadge');
@@ -1727,9 +1596,7 @@
 
             setInterval(refreshNotifications, 10000);
         })();
-            <!-- Live Floating Notification Toast Stack (Responsive) -->
-        <div id="liveNotifToastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[90] space-y-2 pointer-events-none" aria-live="polite"></div>
-    @endauth
+        @endauth
 
         // Accessibility Settings Dropdown Controls
         function toggleAccessibilityDropdown() {
@@ -2378,9 +2245,7 @@
                         }
                     });
                 })();
-                    <!-- Live Floating Notification Toast Stack (Responsive) -->
-        <div id="liveNotifToastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[90] space-y-2 pointer-events-none" aria-live="polite"></div>
-    @endauth
+                @endauth
             } catch (e) {}
         });
     </script>
@@ -2623,8 +2488,6 @@
                 </div>
             </div>
         </div>
-        <!-- Live Floating Notification Toast Stack (Responsive) -->
-        <div id="liveNotifToastContainer" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[90] space-y-2 pointer-events-none" aria-live="polite"></div>
     @endauth
 
     <!-- Full-Screen Refresh Loading Overlay Modal (Circular Style with Animation) -->
