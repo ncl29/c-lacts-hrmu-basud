@@ -353,12 +353,14 @@
                                         <span id="notificationUnreadPill" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">{{ $unreadNotifCount }} unread</span>
                                     </div>
                                     <div class="flex items-center gap-3 shrink-0">
-                                        <form id="notificationMarkAllForm" method="POST" action="{{ route('notifications.read-all') }}" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }}">
-                                            @csrf
-                                            <button type="submit" class="text-[11px] font-semibold text-gov-700 hover:text-gov-900 cursor-pointer">
-                                                Mark all read
-                                            </button>
-                                        </form>
+                                        <button
+                                            type="button"
+                                            id="notificationMarkAllBtn"
+                                            onclick="markAllNotificationsRead()"
+                                            class="{{ $navNotifications->count() > 0 ? '' : 'hidden' }} text-[11px] font-semibold text-gov-700 hover:text-gov-900 cursor-pointer"
+                                        >
+                                            Mark all read
+                                        </button>
                                         <button
                                             type="button"
                                             id="notificationClearAllBtn"
@@ -1547,6 +1549,7 @@
             const pollUrl = @json(route('notifications.poll'));
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const readUrlTemplate = @json(route('notifications.read', ['id' => '__ID__']));
+            const readAllUrl = @json(route('notifications.read-all'));
             const destroyUrlTemplate = @json(route('notifications.destroy', ['id' => '__ID__']));
             const clearAllUrl = @json(route('notifications.clear-all'));
             const seenIds = new Set(@json($navNotifications->pluck('id')->values()));
@@ -1645,7 +1648,7 @@
                     const bellIcon = document.getElementById('notificationBellIcon');
                     const badge = document.getElementById('notificationUnreadBadge');
                     const pill = document.getElementById('notificationUnreadPill');
-                    const markAllForm = document.getElementById('notificationMarkAllForm');
+                    const markAllBtn = document.getElementById('notificationMarkAllBtn');
                     const clearAllBtn = document.getElementById('notificationClearAllBtn');
                     const list = document.getElementById('notificationListContainer');
 
@@ -1661,8 +1664,8 @@
                         pill.textContent = `${unread} unread`;
                         pill.classList.toggle('hidden', unread === 0);
                     }
-                    if (markAllForm) {
-                        markAllForm.classList.toggle('hidden', unread === 0);
+                    if (markAllBtn && Array.isArray(data.items)) {
+                        markAllBtn.classList.toggle('hidden', data.items.length === 0);
                     }
                     if (clearAllBtn && Array.isArray(data.items)) {
                         clearAllBtn.classList.toggle('hidden', data.items.length === 0);
@@ -1711,6 +1714,21 @@
                     }
                 } catch (e) {}
             }
+
+            window.markAllNotificationsRead = async function() {
+                try {
+                    await fetch(readAllUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    });
+                    refreshNotifications();
+                } catch (e) {}
+            };
 
             window.deleteNotification = async function(event, id) {
                 if (event) event.stopPropagation();
