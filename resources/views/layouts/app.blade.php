@@ -352,22 +352,33 @@
                                         <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">Notifications</span>
                                         <span id="notificationUnreadPill" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">{{ $unreadNotifCount }} unread</span>
                                     </div>
-                                    <form id="notificationMarkAllForm" method="POST" action="{{ route('notifications.read-all') }}" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }}">
-                                        @csrf
-                                        <button type="submit" class="text-[11px] font-semibold text-gov-700 hover:text-gov-900 cursor-pointer">
-                                            Mark all read
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <form id="notificationMarkAllForm" method="POST" action="{{ route('notifications.read-all') }}" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }}">
+                                            @csrf
+                                            <button type="submit" class="text-[11px] font-semibold text-gov-700 hover:text-gov-900 cursor-pointer">
+                                                Mark all read
+                                            </button>
+                                        </form>
+                                        <button
+                                            type="button"
+                                            id="notificationClearAllBtn"
+                                            onclick="clearAllNotifications()"
+                                            class="{{ $navNotifications->count() > 0 ? '' : 'hidden' }} text-[11px] font-semibold text-rose-600 hover:text-rose-800 cursor-pointer"
+                                        >
+                                            Clear all
                                         </button>
-                                    </form>
+                                    </div>
                                 </div>
 
                                 <div id="notificationListContainer" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
                                     @forelse($navNotifications as $notif)
                                         @php $isUnread = is_null($notif->read_at); @endphp
-                                        <form method="POST" action="{{ route('notifications.read', $notif->id) }}">
-                                            @csrf
+                                        <div class="flex items-start gap-1 pr-2 {{ $isUnread ? 'bg-sky-50/60' : 'bg-white' }} hover:bg-slate-50 transition">
+                                            <form method="POST" action="{{ route('notifications.read', $notif->id) }}" class="flex-1 min-w-0">
+                                                @csrf
                                                 <button
                                                     type="submit"
-                                                    class="w-full text-left px-4 py-3 min-h-[44px] hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 {{ $isUnread ? 'bg-sky-50/60' : 'bg-white' }}"
+                                                    class="w-full text-left px-4 py-3 min-h-[44px] cursor-pointer flex items-start gap-2.5"
                                                 >
                                                     <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 {{ $isUnread ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
                                                     <div class="min-w-0 flex-1">
@@ -378,7 +389,17 @@
                                                         <p class="text-xs text-slate-600 mt-0.5 leading-snug break-words">{{ $notif->data['message'] ?? '' }}</p>
                                                     </div>
                                                 </button>
-                                        </form>
+                                            </form>
+                                            <button
+                                                type="button"
+                                                onclick="deleteNotification(event, '{{ $notif->id }}')"
+                                                class="mt-2.5 p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
+                                                aria-label="Remove notification"
+                                                title="Remove"
+                                            >
+                                                <i class="ph ph-x text-xs"></i>
+                                            </button>
+                                        </div>
                                     @empty
                                         <div class="px-4 py-8 text-center text-xs text-slate-500">
                                             No notifications yet.
@@ -1526,6 +1547,8 @@
             const pollUrl = @json(route('notifications.poll'));
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const readUrlTemplate = @json(route('notifications.read', ['id' => '__ID__']));
+            const destroyUrlTemplate = @json(route('notifications.destroy', ['id' => '__ID__']));
+            const clearAllUrl = @json(route('notifications.clear-all'));
             const seenIds = new Set(@json($navNotifications->pluck('id')->values()));
             let audioCtx = null;
 
@@ -1623,6 +1646,7 @@
                     const badge = document.getElementById('notificationUnreadBadge');
                     const pill = document.getElementById('notificationUnreadPill');
                     const markAllForm = document.getElementById('notificationMarkAllForm');
+                    const clearAllBtn = document.getElementById('notificationClearAllBtn');
                     const list = document.getElementById('notificationListContainer');
 
                     if (bellIcon) {
@@ -1640,6 +1664,9 @@
                     if (markAllForm) {
                         markAllForm.classList.toggle('hidden', unread === 0);
                     }
+                    if (clearAllBtn && Array.isArray(data.items)) {
+                        clearAllBtn.classList.toggle('hidden', data.items.length === 0);
+                    }
                     if (list && Array.isArray(data.items)) {
                         const newItems = data.items.filter(item => item.is_unread && !seenIds.has(item.id));
                         if (newItems.length > 0) {
@@ -1654,25 +1681,68 @@
                             list.innerHTML = data.items.map(item => {
                                 const actionUrl = readUrlTemplate.replace('__ID__', encodeURIComponent(item.id));
                                 return `
-                                    <form method="POST" action="${actionUrl}">
-                                        <input type="hidden" name="_token" value="${escapeNotifHtml(csrfToken)}">
-                                        <button type="submit" class="w-full text-left px-4 py-3 min-h-[44px] hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 ${item.is_unread ? 'bg-sky-50/60' : 'bg-white'}">
-                                            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.is_unread ? 'bg-gov-700' : 'bg-slate-300'}"></span>
-                                            <div class="min-w-0 flex-1">
-                                                <div class="flex items-center justify-between gap-2">
-                                                    <span class="text-xs font-bold text-slate-900 truncate">${escapeNotifHtml(item.title)}</span>
-                                                    <span class="text-[10px] text-slate-400 shrink-0">${escapeNotifHtml(item.time_ago)}</span>
+                                    <div class="flex items-start gap-1 pr-2 ${item.is_unread ? 'bg-sky-50/60' : 'bg-white'} hover:bg-slate-50 transition">
+                                        <form method="POST" action="${actionUrl}" class="flex-1 min-w-0">
+                                            <input type="hidden" name="_token" value="${escapeNotifHtml(csrfToken)}">
+                                            <button type="submit" class="w-full text-left px-4 py-3 min-h-[44px] cursor-pointer flex items-start gap-2.5">
+                                                <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.is_unread ? 'bg-gov-700' : 'bg-slate-300'}"></span>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <span class="text-xs font-bold text-slate-900 truncate">${escapeNotifHtml(item.title)}</span>
+                                                        <span class="text-[10px] text-slate-400 shrink-0">${escapeNotifHtml(item.time_ago)}</span>
+                                                    </div>
+                                                    <p class="text-xs text-slate-600 mt-0.5 leading-snug break-words">${escapeNotifHtml(item.message)}</p>
                                                 </div>
-                                                <p class="text-xs text-slate-600 mt-0.5 leading-snug break-words">${escapeNotifHtml(item.message)}</p>
-                                            </div>
+                                            </button>
+                                        </form>
+                                        <button
+                                            type="button"
+                                            onclick="deleteNotification(event, '${escapeNotifHtml(item.id)}')"
+                                            class="mt-2.5 p-1.5 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0"
+                                            aria-label="Remove notification"
+                                            title="Remove"
+                                        >
+                                            <i class="ph ph-x text-xs"></i>
                                         </button>
-                                    </form>
+                                    </div>
                                 `;
                             }).join('');
                         }
                     }
                 } catch (e) {}
             }
+
+            window.deleteNotification = async function(event, id) {
+                if (event) event.stopPropagation();
+                try {
+                    const url = destroyUrlTemplate.replace('__ID__', encodeURIComponent(id));
+                    await fetch(url, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    });
+                    refreshNotifications();
+                } catch (e) {}
+            };
+
+            window.clearAllNotifications = async function() {
+                try {
+                    await fetch(clearAllUrl, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        credentials: 'same-origin'
+                    });
+                    refreshNotifications();
+                } catch (e) {}
+            };
 
             setInterval(refreshNotifications, 5000);
         })();

@@ -72,18 +72,26 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('notifications.poll');
 
-    Route::post('/notifications/read-all', function () {
+    Route::post('/notifications/read-all', function (\Illuminate\Http\Request $request) {
         $user = Auth::user();
-        if ($user && \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+        if ($user && \App\Services\LeaveNotificationService::ensureNotificationsTable()) {
             $user->unreadNotifications()->update(['read_at' => now()]);
         }
-        return back();
+        return $request->expectsJson() ? response()->json(['success' => true]) : back();
     })->name('notifications.read-all');
+
+    Route::delete('/notifications/clear-all', function (\Illuminate\Http\Request $request) {
+        $user = Auth::user();
+        if ($user && \App\Services\LeaveNotificationService::ensureNotificationsTable()) {
+            $user->notifications()->delete();
+        }
+        return $request->expectsJson() ? response()->json(['success' => true]) : back();
+    })->name('notifications.clear-all');
 
     Route::post('/notifications/{id}/read', function (string $id) {
         $user = Auth::user();
         $redirectUrl = url('/');
-        if ($user && \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+        if ($user && \App\Services\LeaveNotificationService::ensureNotificationsTable()) {
             $notif = $user->notifications()->where('id', $id)->first();
             if ($notif) {
                 if (!$notif->read_at) {
@@ -94,6 +102,14 @@ Route::middleware('auth')->group(function () {
         }
         return redirect($redirectUrl);
     })->name('notifications.read');
+
+    Route::delete('/notifications/{id}', function (\Illuminate\Http\Request $request, string $id) {
+        $user = Auth::user();
+        if ($user && \App\Services\LeaveNotificationService::ensureNotificationsTable()) {
+            $user->notifications()->where('id', $id)->delete();
+        }
+        return $request->expectsJson() ? response()->json(['success' => true]) : back();
+    })->name('notifications.destroy');
 
     // 1. Employee Self-Service Module (Regular Municipal Personnel Only; Excludes Pure Routing Clerks)
     Route::prefix('employee')->name('employee.')->middleware('role:employee,hrmu_staff,admin')->group(function () {
