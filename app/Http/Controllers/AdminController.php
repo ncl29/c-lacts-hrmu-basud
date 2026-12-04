@@ -340,6 +340,7 @@ class AdminController extends Controller
                     $employeeData['employment_type'] = $validated['employment_type'];
                 }
                 if ($request->has('gender')) {
+                    Employee::ensureGenderColumn();
                     $employeeData['gender'] = !empty($validated['gender']) ? $validated['gender'] : null;
                 }
                 if (!empty($validated['office_id'])) {
@@ -523,6 +524,7 @@ class AdminController extends Controller
             }
 
             // 1. Create Employee Record
+            Employee::ensureGenderColumn();
             $employee = Employee::create([
                 'employee_no' => $normalizedNo,
                 'full_name' => trim($validated['full_name']),

@@ -41,6 +41,24 @@ class Employee extends Model
     ];
 
     /**
+     * Ensure the employees.gender column exists (auto-adds if migration hasn't run yet on Hostinger).
+     */
+    public static function ensureGenderColumn(): bool
+    {
+        if (\Illuminate\Support\Facades\Schema::hasColumn('employees', 'gender')) {
+            return true;
+        }
+        try {
+            \Illuminate\Support\Facades\Schema::table('employees', function ($table) {
+                $table->string('gender', 20)->nullable()->after('last_name');
+            });
+            return true;
+        } catch (\Throwable $e) {
+            return \Illuminate\Support\Facades\Schema::hasColumn('employees', 'gender');
+        }
+    }
+
+    /**
      * Return leave type codes that are restricted for this employee's gender,
      * mapped to a concise restriction reason.
      */
