@@ -529,6 +529,9 @@
         <!-- Modal Header (Pinned) -->
         <div class="bg-slate-50 px-5 sm:px-6 py-4 border-b border-slate-200/90 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
+                <button type="button" id="filingBackBtn" onclick="goBackFromFilingModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Back" title="Back">
+                    <i class="ph ph-arrow-left text-lg"></i>
+                </button>
                 <div class="w-10 h-10 rounded-xl bg-gov-700 text-white flex items-center justify-center font-bold shadow-2xs shrink-0">
                     <i class="ph-bold ph-note-pencil text-xl"></i>
                 </div>
@@ -762,20 +765,14 @@
         </div>
 
         <!-- Pinned Modal Footer -->
-        <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
-            <button type="button" id="filingBackBtn" onclick="goBackFromFilingModal()" class="w-full sm:w-auto px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition inline-flex items-center justify-center gap-1.5 min-h-11 cursor-pointer">
-                <i class="ph ph-arrow-left text-base"></i>
-                <span>Back</span>
+        <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 shrink-0">
+            <button type="button" id="filingCancelBtn" onclick="closeFilingModal()" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition min-h-11 cursor-pointer">
+                Cancel
             </button>
-            <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
-                <button type="button" id="filingCancelBtn" onclick="closeFilingModal()" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition min-h-11 cursor-pointer">
-                    Cancel
-                </button>
-                <button type="submit" id="filingSubmitBtn" class="w-full sm:w-auto px-6 py-2.5 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-sm sm:text-base font-bold shadow-sm transition flex items-center justify-center gap-2 min-h-11 cursor-pointer">
-                    <i class="ph-bold ph-paper-plane-tilt text-lg"></i>
-                    <span>Generate CS Form 6 & QR</span>
-                </button>
-            </div>
+            <button type="submit" id="filingSubmitBtn" class="w-full sm:w-auto px-6 py-2.5 bg-gov-700 hover:bg-gov-800 text-white rounded-xl text-sm sm:text-base font-bold shadow-sm transition flex items-center justify-center gap-2 min-h-11 cursor-pointer">
+                <i class="ph-bold ph-paper-plane-tilt text-lg"></i>
+                <span>Generate CS Form 6 & QR</span>
+            </button>
         </div>
     </form>
 </div>
