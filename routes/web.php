@@ -144,6 +144,10 @@ Route::middleware('auth')->group(function () {
     // Department Filings Oversight (HRMU Staff, Admin, Mayor, and Department Heads scoped to their office)
     Route::get('/hr/department-filings', [\App\Http\Controllers\HrDepartmentFilingsController::class, 'index'])->name('hr.department-filings.index');
 
+    // Mayor's Employee Analytics & Report (Municipal Mayor, HRMU Staff, Admin; excludes confidential leave balances)
+    Route::get('/mayor/analytics', [\App\Http\Controllers\MayorAnalyticsController::class, 'index'])->name('mayor.analytics.index');
+    Route::get('/mayor/analytics/export', [\App\Http\Controllers\MayorAnalyticsController::class, 'exportCsv'])->name('mayor.analytics.export');
+
     // 3. HR Attendance Encoding & Starla Computation Engine (HR Staff, Admin)
     Route::prefix('hr')->name('hr.')->middleware('role:hrmu_staff,admin')->group(function () {
         // Official Civil Service Leave Record Card (11-Column Tabular Ledger)

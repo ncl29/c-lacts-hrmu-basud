@@ -554,6 +554,22 @@
                         @endif
                     @endif
 
+                    <!-- Section Label: Executive Analytics (Municipal Mayor, HRMU Staff, and Admin) -->
+                    @if(Auth::user()->isMayor() || in_array(Auth::user()->role, ['hrmu_staff', 'admin']))
+                        <div class="px-2.5 pt-1.5 pb-0.5 border-t border-slate-800/70">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Executive Reports</span>
+                        </div>
+
+                        <a href="{{ route('mayor.analytics.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('mayor.analytics.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}" title="Employee Leave & Attendance Analytics Report (excludes confidential balances)">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('mayor.analytics.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
+                                <i class="ph-bold ph-chart-bar text-base"></i>
+                            </div>
+                            <div class="min-w-0 flex-1 leading-tight">
+                                <div class="truncate">Employee Analytics</div>
+                            </div>
+                        </a>
+                    @endif
+
                     <!-- Section Label: HR Management -->
                     @if(in_array(Auth::user()->role, ['hrmu_staff', 'admin']))
                         <div class="px-2.5 pt-1.5 pb-0.5 border-t border-slate-800/70">
