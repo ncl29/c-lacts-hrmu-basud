@@ -589,12 +589,6 @@
                     @endforeach
                 </select>
 
-                <!-- Remaining days reminder (revealed after a leave type is selected) -->
-                <div id="leave_allowance_hint" class="hidden mt-2 p-3.5 rounded-xl border text-sm font-semibold flex items-start gap-2" role="status">
-                    <i id="leave_allowance_icon" class="ph ph-info text-lg shrink-0 mt-0.5"></i>
-                    <span id="leave_allowance_text"></span>
-                </div>
-
                 <!-- Other Leave Specification (Revealed when 'Others' or 'OTHER' is selected) -->
                 <div id="other_leave_container" class="hidden mt-2.5 p-3.5 bg-amber-50 rounded-xl border border-amber-300">
                     <label for="other_leave_type" class="block text-xs sm:text-sm font-bold text-amber-950 uppercase tracking-wider mb-1.5">
@@ -1785,40 +1779,6 @@
 
         const validValues = groupConfig.options.map(o => o.value);
         detailsSelect.value = validValues.includes(prevDetailsValue) ? prevDetailsValue : validValues[0];
-
-        // Dynamic Leave Allowance / Limit Hint
-        const hintContainer = document.getElementById('leave_allowance_hint');
-        const hintText = document.getElementById('leave_allowance_text');
-        const hintIcon = document.getElementById('leave_allowance_icon');
-
-        if (hintContainer && select.value && leaveAllowances[select.value]) {
-            const allowance = leaveAllowances[select.value];
-            hintContainer.classList.remove('hidden');
-
-            if (allowance.is_credit) {
-                // Vacation Leave or Sick Leave
-                hintContainer.className = 'mt-2 p-3 rounded-lg border text-xs flex items-start gap-2 bg-slate-50 border-slate-200 text-slate-700';
-                hintIcon.className = 'ph ph-info text-base text-gov-700 shrink-0';
-                hintText.innerHTML = `<strong>${allowance.name} (${allowance.code}):</strong> Certified balance is <span class="font-mono font-bold text-slate-900">${allowance.remaining.toFixed(3)} day(s)</span>. <em>(Per CSC policy, if credits are exhausted or 0, applications are still accepted and recorded under Absence/Undertime Without Pay).</em>`;
-            } else if (allowance.limit !== null) {
-                const rem = allowance.remaining;
-                if (rem > 0) {
-                    hintContainer.className = 'mt-2 p-3 rounded-lg border text-xs flex items-start gap-2 bg-emerald-50 border-emerald-200 text-emerald-900';
-                    hintIcon.className = 'ph ph-check-circle text-base text-emerald-600 shrink-0';
-                    hintText.innerHTML = `<strong>${allowance.name} Limit Check:</strong> You have <span class="font-mono font-bold text-emerald-800">${rem.toFixed(3)} day(s) remaining</span> (out of ${allowance.limit.toFixed(3)} days ${allowance.period} limit). ${allowance.used > 0 ? `Already used/filed: <span class="font-mono font-semibold">${allowance.used.toFixed(3)} day(s)</span>.` : ''}`;
-                } else {
-                    hintContainer.className = 'mt-2 p-3 rounded-lg border text-xs flex items-start gap-2 bg-rose-50 border-rose-200 text-rose-900';
-                    hintIcon.className = 'ph ph-warning-circle text-base text-rose-600 shrink-0';
-                    hintText.innerHTML = `<strong>Limit Reached:</strong> You have <span class="font-mono font-bold text-rose-800">0.000 day(s) remaining</span> for ${allowance.name} (full ${allowance.limit.toFixed(3)} days ${allowance.period} limit used). Further applications will be blocked.`;
-                }
-            } else {
-                hintContainer.className = 'mt-2 p-3 rounded-lg border text-xs flex items-start gap-2 bg-amber-50 border-amber-200 text-amber-900';
-                hintIcon.className = 'ph ph-info text-base text-amber-600 shrink-0';
-                hintText.innerHTML = `<strong>${allowance.name}:</strong> Subject to municipal office approval and necessary supporting requirements.`;
-            }
-        } else if (hintContainer) {
-            hintContainer.classList.add('hidden');
-        }
 
         handleDetailsTypeChange();
         evaluateSupportingDocumentRequirements();
