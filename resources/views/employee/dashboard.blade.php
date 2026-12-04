@@ -54,13 +54,13 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" onclick="openMonetizationModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-amber-300 min-h-10">
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
+                <button type="button" onclick="openMonetizationModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-amber-300 min-h-10 whitespace-nowrap">
                     <i class="ph ph-coins text-base text-amber-700"></i>
                     <span>File Monetization</span>
                 </button>
 
-                <button type="button" onclick="openLimitsModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-10">
+                <button type="button" onclick="openLimitsModal()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-10 whitespace-nowrap">
                     <i class="ph ph-plus-circle text-base"></i>
                     <span>File Leave</span>
                 </button>
@@ -194,12 +194,12 @@
                     'cancelled' => 'Cancelled Leave',
                 ];
             @endphp
-            <div class="flex items-center gap-2 shrink-0">
-                <label for="applicationCategoryFilter" class="text-xs font-semibold text-slate-500">Filter:</label>
+            <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                <label for="applicationCategoryFilter" class="text-xs font-semibold text-slate-500 shrink-0">Filter:</label>
                 <select
                     id="applicationCategoryFilter"
                     onchange="filterLeaveApplicationsByCategory(this.value)"
-                    class="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 hover:bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-9"
+                    class="w-full sm:w-auto text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 hover:bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-10"
                 >
                     @foreach($categoryOptions as $optKey => $optLabel)
                         <option value="{{ $optKey }}" {{ ($activeCategory ?? 'all') === $optKey ? 'selected' : '' }}>
@@ -857,29 +857,29 @@
 <div id="limitsModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeLimitsModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto">
         <!-- Modal Header (Pinned) -->
-        <div class="bg-gov-navy text-white px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
-                <i class="ph ph-scales text-2xl text-slate-300"></i>
-                <h3 class="text-lg sm:text-xl font-bold">File Leave — Entitlements &amp; Remaining Limits</h3>
+        <div class="bg-gov-navy text-white px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <i class="ph ph-scales text-xl sm:text-2xl text-slate-300 shrink-0"></i>
+                <h3 class="text-base sm:text-xl font-bold truncate">File Leave — Entitlements &amp; Remaining Limits</h3>
             </div>
-            <button type="button" onclick="closeLimitsModal()" class="text-slate-400 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-gov-600 rounded-lg p-1.5" aria-label="Close limits modal">
-                <i class="ph ph-x text-2xl"></i>
+            <button type="button" onclick="closeLimitsModal()" class="text-slate-400 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-gov-600 rounded-lg p-1.5 shrink-0" aria-label="Close limits modal">
+                <i class="ph ph-x text-xl sm:text-2xl"></i>
             </button>
         </div>
 
         <!-- Modal Body (Scrollable, fits within viewport) -->
-        <div class="p-6 overflow-y-auto flex-1 space-y-6">
+        <div class="p-3 sm:p-6 overflow-y-auto flex-1 space-y-4 sm:space-y-6">
 
-            <div class="border border-slate-200 rounded-xl max-h-96 overflow-y-auto overflow-x-hidden">
-                <table class="w-full text-left text-sm text-slate-800">
-                    <thead class="bg-slate-100 text-xs font-bold uppercase text-slate-700 border-b border-slate-300 sticky top-0 z-10 tracking-wider">
+            <div class="border border-slate-200 rounded-xl max-h-96 overflow-y-auto overflow-x-auto lg:overflow-x-hidden">
+                <table class="w-full text-left text-xs sm:text-sm text-slate-800">
+                    <thead class="bg-slate-100 text-[11px] sm:text-xs font-bold uppercase text-slate-700 border-b border-slate-300 sticky top-0 z-10 tracking-wider">
                         <tr>
-                            <th class="py-3 px-3">Leave Category</th>
-                            <th class="py-3 px-3">Statutory Limit</th>
-                            <th class="py-3 px-3">Nature</th>
-                            <th class="py-3 px-3 text-right bg-amber-100/80 text-amber-950 border-x border-amber-200">Used / Availed</th>
-                            <th class="py-3 px-3 text-right">Remaining</th>
-                            <th class="py-3 px-3 text-right">Action</th>
+                            <th class="py-3 px-2.5 sm:px-3">Leave Category</th>
+                            <th class="py-3 px-3 hidden md:table-cell">Statutory Limit</th>
+                            <th class="py-3 px-3 hidden md:table-cell">Nature</th>
+                            <th class="py-3 px-2.5 sm:px-3 text-right bg-amber-100/80 text-amber-950 border-x border-amber-200">Used</th>
+                            <th class="py-3 px-2.5 sm:px-3 text-right">Remaining</th>
+                            <th class="py-3 px-2.5 sm:px-3 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200 font-mono">
@@ -889,22 +889,22 @@
                                 $rem = $allowance['remaining'];
                                 $isCredit = $allowance['is_credit'];
                                 $isEligibleToFile = $isCredit || $rem === null || $rem > 0;
+                                $limitSummary = $allowance['limit'] !== null
+                                    ? rtrim(rtrim(number_format($allowance['limit'], 3), '0'), '.') . ' days'
+                                    : ($isCredit ? '15 days/yr' : 'As Specified');
                             @endphp
                             <tr class="hover:bg-slate-50 transition">
-                                <td class="py-3 px-3 font-sans font-medium text-slate-950">
-                                    <div class="font-bold text-sm">{{ $allowance['name'] }}</div>
-                                    <div class="text-xs text-slate-500 font-mono font-semibold">[{{ $allowance['code'] }}]</div>
+                                <td class="py-3 px-2.5 sm:px-3 font-sans font-medium text-slate-950">
+                                    <div class="font-bold text-xs sm:text-sm leading-snug">{{ $allowance['name'] }}</div>
+                                    <div class="text-[11px] sm:text-xs text-slate-500 font-mono font-semibold">
+                                        [{{ $allowance['code'] }}]
+                                        <span class="md:hidden font-sans font-normal text-slate-500">• {{ $limitSummary }}</span>
+                                    </div>
                                 </td>
-                                <td class="py-3 px-3 whitespace-nowrap text-slate-900 font-sans font-bold text-sm">
-                                    @if($allowance['limit'] !== null)
-                                        {{ rtrim(rtrim(number_format($allowance['limit'], 3), '0'), '.') }} days
-                                    @elseif($isCredit)
-                                        15 days/yr
-                                    @else
-                                        As Specified
-                                    @endif
+                                <td class="py-3 px-3 whitespace-nowrap text-slate-900 font-sans font-bold text-sm hidden md:table-cell">
+                                    {{ $limitSummary }}
                                 </td>
-                                <td class="py-3 px-3 font-sans whitespace-nowrap text-xs">
+                                <td class="py-3 px-3 font-sans whitespace-nowrap text-xs hidden md:table-cell">
                                     @if($isCredit)
                                         <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 font-semibold border border-blue-200">Cumulative</span>
                                     @elseif($allowance['period'] === 'per event')
@@ -913,35 +913,37 @@
                                         <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-semibold border border-slate-300">Annually</span>
                                     @endif
                                 </td>
-                                <td class="py-3 px-3 text-right text-amber-950 bg-amber-50/70 border-x border-amber-100 font-bold text-sm whitespace-nowrap">
+                                <td class="py-3 px-2.5 sm:px-3 text-right text-amber-950 bg-amber-50/70 border-x border-amber-100 font-bold text-xs sm:text-sm whitespace-nowrap">
                                     {{ number_format($allowance['used'], 3) }}
                                 </td>
-                                <td class="py-3 px-3 text-right font-bold whitespace-nowrap">
+                                <td class="py-3 px-2.5 sm:px-3 text-right font-bold whitespace-nowrap">
                                     @if($rem === null)
-                                        <span class="text-slate-500 font-sans text-sm">—</span>
+                                        <span class="text-slate-500 font-sans text-xs sm:text-sm">—</span>
                                     @elseif($rem > 0)
-                                        <span class="inline-flex items-center gap-1 text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-300 font-extrabold text-sm">
+                                        <span class="inline-flex items-center gap-1 text-emerald-900 bg-emerald-100 px-2 sm:px-2.5 py-1 rounded-lg border border-emerald-300 font-extrabold text-xs sm:text-sm">
                                             {{ number_format($rem, 3) }}
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 text-rose-900 bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-300 font-extrabold text-sm">
+                                        <span class="inline-flex items-center gap-1 text-rose-900 bg-rose-100 px-2 sm:px-2.5 py-1 rounded-lg border border-rose-300 font-extrabold text-xs sm:text-sm">
                                             0.000
                                         </span>
                                     @endif
                                 </td>
-                                <td class="py-3 px-3 text-right font-sans whitespace-nowrap">
+                                <td class="py-3 px-2.5 sm:px-3 text-right font-sans whitespace-nowrap">
                                     @if($isEligibleToFile)
                                         <button
                                             type="button"
                                             onclick="openFilingModalForType('{{ $typeId }}', '{{ $allowance['code'] }}')"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
+                                            class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer shadow-2xs min-h-[34px] sm:min-h-0"
                                         >
                                             <i class="ph ph-plus-circle text-sm"></i>
-                                            <span>File Leave</span>
+                                            <span class="hidden sm:inline">File Leave</span>
+                                            <span class="sm:hidden">File</span>
                                         </button>
                                     @else
-                                        <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-100 text-slate-400 rounded-lg text-xs font-semibold border border-slate-200 cursor-not-allowed">
-                                            Unavailable
+                                        <span class="inline-flex items-center px-2 sm:px-2.5 py-1.5 bg-slate-100 text-slate-400 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 cursor-not-allowed">
+                                            <span class="hidden sm:inline">Unavailable</span>
+                                            <span class="sm:hidden">N/A</span>
                                         </span>
                                     @endif
                                 </td>
@@ -957,8 +959,8 @@
         </div>
 
         <!-- Modal Footer (Pinned) -->
-        <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end shrink-0">
-            <button type="button" onclick="closeLimitsModal()" class="px-5 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 font-semibold text-slate-700 text-sm transition cursor-pointer">
+        <div class="bg-slate-50 px-4 sm:px-6 py-3 sm:py-4 border-t border-slate-200 flex justify-end shrink-0">
+            <button type="button" onclick="closeLimitsModal()" class="w-full sm:w-auto px-5 py-2.5 sm:py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 font-semibold text-slate-700 text-sm transition cursor-pointer min-h-10">
                 Close
             </button>
         </div>
@@ -971,18 +973,18 @@
 <div id="monetizationModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeMonetizationModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto">
         <!-- Modal Header (Pinned) -->
-        <div class="bg-gov-navy text-white px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
-                <i class="ph ph-coins text-2xl text-amber-400"></i>
-                <h3 class="text-lg sm:text-xl font-bold">File Monetization (Civil Service Commission Rule XVI)</h3>
+        <div class="bg-gov-navy text-white px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <i class="ph ph-coins text-xl sm:text-2xl text-amber-400 shrink-0"></i>
+                <h3 class="text-base sm:text-xl font-bold truncate">File Monetization (CSC Rule XVI)</h3>
             </div>
-            <button type="button" onclick="closeMonetizationModal()" class="text-slate-400 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-gov-600 rounded-lg p-1.5" aria-label="Close monetization modal">
-                <i class="ph ph-x text-2xl"></i>
+            <button type="button" onclick="closeMonetizationModal()" class="text-slate-400 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-gov-600 rounded-lg p-1.5 shrink-0" aria-label="Close monetization modal">
+                <i class="ph ph-x text-xl sm:text-2xl"></i>
             </button>
         </div>
 
         <!-- Modal Body -->
-        <div class="p-6 overflow-y-auto flex-1 space-y-5">
+        <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4 sm:space-y-5">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Regular Monetization Card -->
                 <div class="p-5 rounded-xl border bg-white {{ $monetizationInfo['regular']['is_eligible'] ? 'border-amber-300 ring-1 ring-amber-200 shadow-xs' : 'border-slate-200 bg-slate-50/60' }} flex flex-col justify-between">

@@ -347,7 +347,7 @@
                                 id="notificationDropdownPanel"
                                 role="dialog"
                                 aria-label="Notifications"
-                                class="hidden absolute right-0 top-full mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden"
+                                class="hidden fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden"
                             >
                                 <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
@@ -416,7 +416,7 @@
                             id="accessibilityDropdownPanel" 
                             role="dialog"
                             aria-label="Accessibility & Display Settings"
-                            class="hidden absolute right-0 top-full mt-2 w-72 sm:w-80 max-w-[calc(100vw-24px)] bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 z-50 p-4 space-y-3 focus:outline-none"
+                            class="hidden fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 z-50 p-4 space-y-3 focus:outline-none"
                         >
                             <!-- Panel Header -->
                             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
