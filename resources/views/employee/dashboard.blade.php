@@ -72,14 +72,14 @@
         <!-- ======================================================================= -->
         <!-- ON-SCREEN ACTION REMINDERS: UPCOMING LEAVE & 7-WORKING-DAY CANCELLATION -->
         <!-- ======================================================================= -->
-        <div id="employeeRemindersSection" class="bg-amber-50/70 rounded-xl border border-amber-300 border-l-4 border-l-amber-500 p-4 shadow-xs">
+        <div id="employeeRemindersSection" class="bg-sky-50/80 rounded-xl border border-sky-300 border-l-4 border-l-sky-600 p-4 shadow-xs">
             <div id="remindersHeader" class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                    <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
                         <i class="ph-bold ph-bell-ringing text-lg"></i>
                     </div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Leave Reminders</h3>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-200 text-amber-950 border border-amber-300 shrink-0">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-200 text-sky-950 border border-sky-300 shrink-0">
                         {{ $reminders['total_count'] }} Active
                     </span>
                 </div>
@@ -88,7 +88,7 @@
                     type="button" 
                     onclick="toggleRemindersCollapse()" 
                     id="remindersToggleBtn"
-                    class="text-xs font-bold text-amber-950 px-3.5 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 transition cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs"
+                    class="text-xs font-bold text-sky-950 px-3.5 py-1.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100 transition cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs"
                     title="Show or hide active leave reminders & notices"
                 >
                     <i id="remindersToggleIcon" class="ph-bold ph-caret-down text-sm"></i>
