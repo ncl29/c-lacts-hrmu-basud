@@ -678,27 +678,17 @@ class AdminController extends Controller
             'email',
             'username',
             'role',
-            'vl_balance',
-            'sl_balance',
         ];
 
         $callback = function () use ($columns) {
             $out = fopen('php://output', 'w');
+            // UTF-8 BOM so Excel opens the CSV cleanly in editable columns
+            fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, $columns);
-            fputcsv($out, [
-                'MPDO-004',
-                'Mendoza, Juanita R.',
-                'Planning Officer II',
-                'Municipal Planning and Development Office (MPDO)',
-                'Permanent',
-                '2025-01-15',
-                '28500.00',
-                'jmendoza@basud.gov.ph',
-                'jmendoza',
-                'employee',
-                '15.000',
-                '15.000',
-            ]);
+            // Provide 5 blank rows ready for the Admin to fill out
+            for ($i = 0; $i < 5; $i++) {
+                fputcsv($out, array_fill(0, count($columns), ''));
+            }
             fclose($out);
         };
 
@@ -711,63 +701,10 @@ class AdminController extends Controller
      */
     public function importUsers(Request $request): RedirectResponse
     {
-        if ($request->filled('manual_rows_json')) {
-            $decoded = json_decode((string) $request->input('manual_rows_json'), true);
-            if (!is_array($decoded) || empty($decoded)) {
-                return redirect()->route('admin.dashboard')
-                    ->with('error', 'Please fill out at least one employee row before importing.');
-            }
-            $offices = Office::all();
-            $validTypes = ['Permanent', 'Casual', 'Elected', 'Co-Terminous', 'Job Order'];
-            $importedList = [];
-
-            foreach ($decoded as $item) {
-                $fullName = trim((string) ($item['full_name'] ?? ''));
-                $employeeNo = strtoupper(trim((string) ($item['employee_no'] ?? '')));
-                if ($fullName === '' && $employeeNo === '') {
-                    continue;
-                }
-                $officeId = (string) ($item['office_id'] ?? '');
-                $matchedOffice = $officeId !== '' ? $offices->firstWhere('office_id', (int) $officeId) : null;
-                $empTypeRaw = trim((string) ($item['employment_type'] ?? ''));
-                $empType = $empTypeRaw !== '' ? (collect($validTypes)->first(fn($t) => strcasecmp($t, $empTypeRaw) === 0) ?? '') : '';
-                $salaryRaw = str_replace([',', '₱', ' '], '', (string) ($item['salary'] ?? ''));
-                $salary = ($salaryRaw !== '' && is_numeric($salaryRaw)) ? number_format((float) $salaryRaw, 2, '.', '') : '';
-                $emailRaw = strtolower(trim((string) ($item['email'] ?? '')));
-                $email = filter_var($emailRaw, FILTER_VALIDATE_EMAIL) ? $emailRaw : '';
-
-                $importedList[] = [
-                    'employee_no' => $employeeNo,
-                    'full_name' => $fullName,
-                    'position' => trim((string) ($item['position'] ?? '')),
-                    'office_id' => $matchedOffice?->office_id ? (string) $matchedOffice->office_id : '',
-                    'office_name' => $matchedOffice?->office_name ?? '',
-                    'employment_type' => $empType,
-                    'date_hired' => trim((string) ($item['date_hired'] ?? '')),
-                    'salary' => $salary,
-                    'email' => $email,
-                    'username' => strtolower(preg_replace('/[^a-zA-Z0-9_.-]/', '', (string) ($item['username'] ?? '')) ?: ''),
-                    'role' => 'employee',
-                ];
-            }
-
-            if (empty($importedList)) {
-                return redirect()->route('admin.dashboard')
-                    ->with('error', 'Please fill out at least one employee row before importing.');
-            }
-
-            session(['admin_imported_employees' => $importedList]);
-            $count = count($importedList);
-            return redirect()->route('admin.dashboard')->with(
-                'success',
-                "Loaded {$count} employee(s) into the Add Personnel & User dropdown! Click \"Add Personnel & User\" to complete their registration."
-            );
-        }
-
         $request->validate([
             'import_file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:5120'],
         ], [
-            'import_file.required' => 'Please select a CSV or Excel (.xlsx) file to import, or fill out the editable table.',
+            'import_file.required' => 'Please select a CSV or Excel (.xlsx) file to import.',
             'import_file.mimes' => 'Only .csv or .xlsx files are supported.',
         ]);
 
