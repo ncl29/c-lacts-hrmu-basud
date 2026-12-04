@@ -239,6 +239,7 @@ class AdminController extends Controller
             'position' => ['nullable', 'string', 'max:150'],
             'salary' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'employment_type' => ['nullable', 'string', 'in:Permanent,Casual,Elected,Co-Terminous,Job Order'],
+            'gender' => ['nullable', 'string', 'in:Male,Female'],
             'office_id' => ['nullable', 'integer', 'exists:offices,office_id'],
             'employee_status' => ['nullable', 'string', 'in:active,inactive,retired,transferred'],
             'date_hired' => ['nullable', 'date'],
@@ -337,6 +338,9 @@ class AdminController extends Controller
                 }
                 if (!empty($validated['employment_type'])) {
                     $employeeData['employment_type'] = $validated['employment_type'];
+                }
+                if ($request->has('gender')) {
+                    $employeeData['gender'] = !empty($validated['gender']) ? $validated['gender'] : null;
                 }
                 if (!empty($validated['office_id'])) {
                     $employeeData['office_id'] = (int) $validated['office_id'];
@@ -469,6 +473,7 @@ class AdminController extends Controller
             'position' => ['required', 'string', 'max:150'],
             'salary' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'employment_type' => ['required', 'string', 'in:Permanent,Casual,Elected,Co-Terminous,Job Order'],
+            'gender' => ['required', 'string', 'in:Male,Female'],
             'office_id' => ['required', 'integer', 'exists:offices,office_id'],
             'date_hired' => ['nullable', 'date'],
             'username' => ['required', 'string', 'max:60', 'unique:users,username', 'regex:/^[a-zA-Z0-9_.-]+$/'],
@@ -524,6 +529,7 @@ class AdminController extends Controller
                 'position' => trim($validated['position']),
                 'salary' => isset($validated['salary']) && $validated['salary'] !== '' ? round((float) $validated['salary'], 2) : null,
                 'employment_type' => $validated['employment_type'],
+                'gender' => $validated['gender'],
                 'office_id' => (int) $validated['office_id'],
                 'date_hired' => !empty($validated['date_hired']) ? $validated['date_hired'] : null,
                 'status' => 'active',
@@ -670,6 +676,7 @@ class AdminController extends Controller
         $columns = [
             'employee_no',
             'full_name',
+            'gender',
             'position',
             'office_name',
             'employment_type',
@@ -761,6 +768,13 @@ class AdminController extends Controller
                 ? (collect($validTypes)->first(fn($t) => strcasecmp($t, $employmentTypeRaw) === 0) ?? '')
                 : '';
 
+            $genderRaw = strtolower(trim($assoc['gender'] ?? $assoc['sex'] ?? ''));
+            $gender = match ($genderRaw) {
+                'm', 'male' => 'Male',
+                'f', 'female' => 'Female',
+                default => '',
+            };
+
             $dateHiredRaw = $assoc['date_hired'] ?? $assoc['employment_date'] ?? $assoc['employment date'] ?? $assoc['hire_date'] ?? $assoc['start_date'] ?? '';
             $dateHired = '';
             if ($dateHiredRaw !== '') {
@@ -788,6 +802,7 @@ class AdminController extends Controller
                 'office_id' => $matchedOffice?->office_id ? (string) $matchedOffice->office_id : '',
                 'office_name' => $matchedOffice?->office_name ?? ($assoc['office_name'] ?? $assoc['office'] ?? $assoc['department'] ?? ''),
                 'employment_type' => $employmentType,
+                'gender' => $gender,
                 'date_hired' => $dateHired,
                 'salary' => $salary,
                 'email' => $email,

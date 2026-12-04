@@ -111,11 +111,14 @@ class EmployeeDashboardController extends Controller
         $usedByCode = $leaveUsage['usedByCode'];
         $takenItems = $leaveUsage['takenItems'];
 
+        $genderRestrictedCodes = $employee->getGenderRestrictedLeaveCodes();
+
         // Remaining entitlement per leave type, shown in the filing modal and limits modal
-        $leaveAllowances = $leaveTypes->mapWithKeys(function ($type) use ($employee, $balances, $usedByCode) {
+        $leaveAllowances = $leaveTypes->mapWithKeys(function ($type) use ($employee, $balances, $usedByCode, $genderRestrictedCodes) {
             $isCredit = in_array($type->code, ['VL', 'SL'], true);
             $limit = $type->annual_limit !== null ? (float) $type->annual_limit : null;
             $used = (float) ($usedByCode[$type->code] ?? 0.0);
+            $genderReason = $genderRestrictedCodes[$type->code] ?? null;
 
             return [$type->leave_type_id => [
                 'name' => $type->type_name,
@@ -127,6 +130,8 @@ class EmployeeDashboardController extends Controller
                 'remaining' => $isCredit
                     ? round((float) ($balances->get($type->code)?->balance ?? 0), 3)
                     : ($limit === null ? null : round(max($limit - $used, 0), 3)),
+                'gender_restricted' => $genderReason !== null,
+                'gender_restriction_reason' => $genderReason,
             ]];
         });
 
@@ -314,6 +319,16 @@ class EmployeeDashboardController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', "Job Order personnel ({$employee->full_name}) are not eligible to file Civil Service leave applications under CSC rules.");
+        }
+
+        $selectedLeaveType = LeaveType::find((int) $validated['leave_type_id']);
+        $genderRestrictedCodes = $employee->getGenderRestrictedLeaveCodes();
+        if ($selectedLeaveType && isset($genderRestrictedCodes[$selectedLeaveType->code])) {
+            $reason = $genderRestrictedCodes[$selectedLeaveType->code];
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['leave_type_id' => "{$selectedLeaveType->type_name} is restricted ({$reason})."])
+                ->with('error', "Restriction: {$selectedLeaveType->type_name} is available to {$reason} personnel.");
         }
 
         // PERMITTED FILING WINDOW & WORKING DAY RESTRICTIONS

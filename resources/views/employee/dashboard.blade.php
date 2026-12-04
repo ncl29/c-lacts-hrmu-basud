@@ -575,9 +575,13 @@
                 </label>
                 <select id="leave_type_id" name="leave_type_id" required onchange="handleLeaveTypeChange()" onkeydown="if(this.dataset.locked==='true'){event.preventDefault();return false;}" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-900 focus:ring-2 focus:ring-gov-600 bg-white transition">
                     <option value="" disabled selected>— Select Civil Service Leave Category —</option>
+                    @php
+                        $genderRestrictedMap = $employee->getGenderRestrictedLeaveCodes();
+                    @endphp
                     @foreach($leaveTypes as $type)
-                        <option value="{{ $type->leave_type_id }}" data-code="{{ $type->code }}">
-                            {{ $type->type_name }} ({{ $type->code }}) — {{ $type->annual_limit ? $type->annual_limit . ' days/yr' : 'Cumulative' }}
+                        @php $isGenderBlocked = isset($genderRestrictedMap[$type->code]); @endphp
+                        <option value="{{ $type->leave_type_id }}" data-code="{{ $type->code }}" {{ $isGenderBlocked ? 'disabled' : '' }}>
+                            {{ $type->type_name }} ({{ $type->code }}) — {{ $isGenderBlocked ? $genderRestrictedMap[$type->code] : ($type->annual_limit ? $type->annual_limit . ' days/yr' : 'Cumulative') }}
                         </option>
                     @endforeach
                 </select>
@@ -888,7 +892,8 @@
                             @php
                                 $rem = $allowance['remaining'];
                                 $isCredit = $allowance['is_credit'];
-                                $isEligibleToFile = $isCredit || $rem === null || $rem > 0;
+                                $isGenderRestricted = !empty($allowance['gender_restricted']);
+                                $isEligibleToFile = !$isGenderRestricted && ($isCredit || $rem === null || $rem > 0);
                                 $limitSummary = $allowance['limit'] !== null
                                     ? rtrim(rtrim(number_format($allowance['limit'], 3), '0'), '.') . ' days'
                                     : ($isCredit ? '15 days/yr' : 'As Specified');
@@ -940,6 +945,10 @@
                                             <span class="hidden sm:inline">File Leave</span>
                                             <span class="sm:hidden">File</span>
                                         </button>
+                                    @elseif($isGenderRestricted)
+                                        <span class="inline-flex items-center px-2 sm:px-2.5 py-1.5 bg-slate-100 text-slate-500 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 cursor-not-allowed">
+                                            {{ $allowance['gender_restriction_reason'] ?? 'Restricted' }}
+                                        </span>
                                     @else
                                         <span class="inline-flex items-center px-2 sm:px-2.5 py-1.5 bg-slate-100 text-slate-400 rounded-lg text-[11px] sm:text-xs font-semibold border border-slate-200 cursor-not-allowed">
                                             <span class="hidden sm:inline">Unavailable</span>

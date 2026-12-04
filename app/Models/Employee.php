@@ -23,6 +23,7 @@ class Employee extends Model
         'last_name',
         'first_name',
         'middle_name',
+        'gender',
         'position',
         'salary',
         'employment_type',
@@ -38,6 +39,28 @@ class Employee extends Model
         'date_hired' => 'date',
         'salary' => 'decimal:2',
     ];
+
+    /**
+     * Return leave type codes that are restricted for this employee's gender,
+     * mapped to a concise restriction reason.
+     */
+    public function getGenderRestrictedLeaveCodes(): array
+    {
+        $gender = strtolower(trim((string) ($this->gender ?? '')));
+        if ($gender === 'male') {
+            return [
+                'ML' => 'Female Only',
+                'SLBW' => 'Female Only',
+                'VAWC' => 'Female Only',
+            ];
+        }
+        if ($gender === 'female') {
+            return [
+                'PL' => 'Male Only',
+            ];
+        }
+        return [];
+    }
 
     /**
      * Get department code abbreviation from office name or id.

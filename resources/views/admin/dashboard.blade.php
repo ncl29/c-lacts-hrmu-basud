@@ -262,7 +262,7 @@
                                 <td class="px-3 sm:px-4 py-3 text-right">
                                     <button 
                                         type="button" 
-                                        onclick="openEditRoleModal({{ $u->user_id }}, '{{ $u->username }}', '{{ addslashes($u->employee->full_name ?? '') }}', '{{ $u->role }}', {{ $u->is_active ? 1 : 0 }}, '{{ $u->employee->employee_no ?? '' }}', '{{ addslashes($u->employee->position ?? '') }}', {{ $u->employee->office_id ?? 'null' }}, '{{ $u->employee->employment_type ?? 'Permanent' }}', '{{ $u->employee->status ?? 'active' }}', '{{ $u->employee->date_hired ? $u->employee->date_hired->format('Y-m-d') : '' }}', '{{ addslashes($u->email ?? '') }}', '{{ $u->employee->salary !== null ? number_format((float) $u->employee->salary, 2, '.', '') : '' }}')"
+                                        onclick="openEditRoleModal({{ $u->user_id }}, '{{ $u->username }}', '{{ addslashes($u->employee->full_name ?? '') }}', '{{ $u->role }}', {{ $u->is_active ? 1 : 0 }}, '{{ $u->employee->employee_no ?? '' }}', '{{ addslashes($u->employee->position ?? '') }}', {{ $u->employee->office_id ?? 'null' }}, '{{ $u->employee->employment_type ?? 'Permanent' }}', '{{ $u->employee->status ?? 'active' }}', '{{ $u->employee->date_hired ? $u->employee->date_hired->format('Y-m-d') : '' }}', '{{ addslashes($u->email ?? '') }}', '{{ $u->employee->salary !== null ? number_format((float) $u->employee->salary, 2, '.', '') : '' }}', '{{ addslashes($u->employee->gender ?? '') }}')"
                                         class="px-2.5 py-1.5 text-xs font-semibold text-gov-700 hover:text-gov-900 bg-slate-50 hover:bg-slate-100 rounded-lg transition border border-slate-300 cursor-pointer min-h-[32px] inline-flex items-center gap-1 shadow-2xs"
                                         title="Edit user credentials and personnel profile"
                                     >
@@ -1058,6 +1058,17 @@
                     </div>
 
                     <div>
+                        <label for="edit_gender" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Gender
+                        </label>
+                        <select id="edit_gender" name="gender" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white cursor-pointer">
+                            <option value="">— Not Specified —</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+
+                    <div>
                         <label for="edit_employee_status" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                             Personnel Employment Status
                         </label>
@@ -1427,6 +1438,20 @@
                             <option value="Co-Terminous">Co-Terminous</option>
                             <option value="Job Order">Job Order</option>
                         </select>
+                    </div>
+
+                    <div>
+                        <label for="create_gender" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Gender <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="create_gender" name="gender" required class="w-full border @error('gender') border-rose-500 @else border-slate-300 @enderror rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white cursor-pointer">
+                            <option value="" disabled {{ old('gender') ? '' : 'selected' }}>— Select Gender —</option>
+                            <option value="Male" {{ old('gender') === 'Male' ? 'selected' : '' }}>Male</option>
+                            <option value="Female" {{ old('gender') === 'Female' ? 'selected' : '' }}>Female</option>
+                        </select>
+                        @error('gender')
+                            <p class="text-xs text-rose-600 font-medium mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
@@ -2012,7 +2037,7 @@
     let originalEditDateHired = '';
     let isDateHiredChangeConfirmed = false;
 
-    function openEditRoleModal(userId, username, employeeName, role, isActive, employeeNo, position, officeId, employmentType, employeeStatus, dateHired, email, salary) {
+    function openEditRoleModal(userId, username, employeeName, role, isActive, employeeNo, position, officeId, employmentType, employeeStatus, dateHired, email, salary, gender) {
         currentEditUserId = userId;
         currentEditUsername = username;
         currentEditEmployeeName = employeeName || username;
@@ -2045,6 +2070,8 @@
         document.getElementById('edit_date_hired').value = dateHired || '';
         const editSalaryEl = document.getElementById('edit_salary');
         if (editSalaryEl) editSalaryEl.value = salary || '';
+        const editGenderEl = document.getElementById('edit_gender');
+        if (editGenderEl) editGenderEl.value = gender || '';
 
         // Hide delete button if editing self or root admin; hide force-logout if editing self
         const btnDelete = document.getElementById('btnDeleteFromEditModal');
@@ -2152,6 +2179,10 @@
         const empTypeEl = document.getElementById('create_employment_type');
         if (empTypeEl && emp.employment_type) {
             empTypeEl.value = emp.employment_type;
+        }
+        const genderEl = document.getElementById('create_gender');
+        if (genderEl) {
+            genderEl.value = emp.gender || '';
         }
 
         const dateHiredEl = document.getElementById('create_date_hired');
