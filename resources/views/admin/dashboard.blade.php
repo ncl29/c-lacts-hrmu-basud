@@ -619,8 +619,9 @@
                                     <div class="flex items-center justify-end gap-1.5">
                                         <a 
                                             href="{{ route('admin.backups.download', ['token' => base64_encode($b['filename'])]) }}" 
+                                            onclick="return downloadBackupWithPicker(event, this.href, '{{ addslashes($b['filename']) }}')"
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gov-700 hover:text-gov-800 bg-gov-50 hover:bg-gov-100 border border-gov-200 rounded-lg transition"
-                                            title="Download archive to local PC or USB drive"
+                                            title="Choose folder/path and download archive to local PC or USB drive"
                                         >
                                             <i class="ph ph-download-simple text-sm"></i>
                                             <span>Download</span>
@@ -2224,6 +2225,41 @@
     function closeCreateBackupModal() {
         const modal = document.getElementById('createBackupModal');
         if (modal) modal.classList.add('hidden');
+    }
+
+    async function downloadBackupWithPicker(event, downloadUrl, filename) {
+        if (typeof window.showSaveFilePicker !== 'function') {
+            return true; // Fallback to standard browser download
+        }
+
+        event.preventDefault();
+        try {
+            const ext = filename.endsWith('.zip') ? '.zip' : (filename.endsWith('.sql.gz') ? '.gz' : '.sql');
+            const mime = ext === '.zip' ? 'application/zip' : (ext === '.gz' ? 'application/gzip' : 'application/sql');
+            const handle = await window.showSaveFilePicker({
+                suggestedName: filename,
+                types: [{
+                    description: 'C-LACTS Backup Archive',
+                    accept: { [mime]: [ext] },
+                }],
+            });
+
+            const response = await fetch(downloadUrl, { credentials: 'same-origin' });
+            if (!response.ok) {
+                throw new Error(`Download failed (HTTP ${response.status})`);
+            }
+
+            const blob = await response.blob();
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+        } catch (err) {
+            if (err && err.name === 'AbortError') {
+                return false; // User cancelled Save As picker
+            }
+            window.location.href = downloadUrl;
+        }
+        return false;
     }
 
     function openDeleteBackupModal(filename) {
