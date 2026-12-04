@@ -1174,15 +1174,114 @@
 
             <!-- GovTech System Footer -->
             <footer class="bg-white border-t border-slate-200 mt-auto py-3.5 sm:py-4 text-xs text-slate-500">
-                <div class="max-w-7xl 2xl:max-w-[1600px] mx-auto px-2.5 sm:px-4 md:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
+                <div class="max-w-7xl 2xl:max-w-[1600px] mx-auto px-2.5 sm:px-4 md:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                     <div class="flex items-center justify-center gap-2">
                         <img src="{{ asset('images/basud-logo.png') }}" alt="Basud Seal" class="w-5 h-5 object-contain">
                         <span>© {{ date('Y') }} <strong>Municipal Government of Basud, Camarines Norte</strong> — Human Resource Management Unit (HRMU)</span>
                     </div>
+                    <button
+                        type="button"
+                        onclick="openAcronymsLegendModal()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition cursor-pointer shrink-0"
+                        title="View definitions of acronyms and abbreviations used in C-LACTS"
+                    >
+                        <i class="ph ph-book-open-text text-sm text-gov-700"></i>
+                        <span>Acronyms &amp; Legend</span>
+                    </button>
                 </div>
             </footer>
         </div>
     </div>
+
+    <!-- Modal: Acronyms & Abbreviations Legend -->
+    <div id="acronymsLegendModal" role="dialog" aria-modal="true" aria-labelledby="acronymsLegendTitle" onclick="if(event.target === this) closeAcronymsLegendModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+            <div class="bg-gov-navy text-white px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-book-open-text text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 id="acronymsLegendTitle" class="text-sm font-bold text-white">Acronyms &amp; Abbreviations Legend</h3>
+                        <p class="text-xs text-slate-300 font-mono">Standard Civil Service &amp; Municipal Basud Terminology</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAcronymsLegendModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close legend">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 space-y-6 overflow-y-auto flex-1 min-h-0 text-xs">
+                <div>
+                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">System &amp; Civil Service Terms</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">C-LACTS</strong> — Centralized Leave Application &amp; Credit Tracking System</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">HRMU</strong> — Human Resource Management Unit</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">CSC</strong> — Civil Service Commission</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">LGU</strong> — Local Government Unit</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">CS Form No. 6</strong> — Application for Leave (Revised 2020)</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">CS Form No. 41</strong> — Employees' Leave Record Card</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">DTR</strong> — Daily Time Record</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SLA</strong> — Service Level Agreement (5-working-day rule)</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">RBAC</strong> — Role-Based Access Control</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">JO</strong> — Job Order Personnel</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">LWOP</strong> — Leave Without Pay</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">UT</strong> — Undertime</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">Leave Types &amp; Ledger Codes</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">VL</strong> — Vacation Leave</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SL</strong> — Sick Leave</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">FL</strong> — Mandatory / Forced Leave</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SPL</strong> — Special Privilege Leave</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">WL</strong> — Wellness Leave (CSC MC No. 01, s. 2026)</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">ML / PL</strong> — Maternity Leave / Paternity Leave</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SOLO / VAWC</strong> — Solo Parent Leave / 10-Day VAWC Leave</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">L / ABS</strong> — Late (Tardiness/UT) / Unexcused Absence</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">Municipal Office Abbreviations</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MPDO</strong> — Municipal Planning &amp; Development Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MTO</strong> — Municipal Treasury Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MBO</strong> — Municipal Budget Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MASSO</strong> — Municipal Assessor's Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MCR</strong> — Municipal Civil Registrar</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MEO</strong> — Municipal Engineering Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MHO</strong> — Municipal Health Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MAO</strong> — Municipal Agriculture Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MSWDO</strong> — Municipal Social Welfare &amp; Development Office</div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">GSO / SB</strong> — General Services Office / Sangguniang Bayan</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end shrink-0">
+                <button type="button" onclick="closeAcronymsLegendModal()" class="px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-bold transition cursor-pointer min-h-[40px]">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openAcronymsLegendModal() {
+            const modal = document.getElementById('acronymsLegendModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+        function closeAcronymsLegendModal() {
+            const modal = document.getElementById('acronymsLegendModal');
+            if (modal) modal.classList.add('hidden');
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeAcronymsLegendModal();
+        });
+    </script>
 
     <!-- Side Panel Controller Script -->
     <script>
