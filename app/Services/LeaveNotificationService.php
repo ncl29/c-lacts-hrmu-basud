@@ -260,8 +260,8 @@ class LeaveNotificationService
             }
         }
 
-        // 2. When RECEIVED, notify appropriate reviewers at the receiving office (in-app + safe email)
-        if ($actionName !== 'RECEIVED' || !$station) {
+        // 2. When FILED or RECEIVED, notify appropriate users at the office (in-app + safe email)
+        if (!in_array($actionName, ['FILED', 'RECEIVED'], true) || !$station) {
             return;
         }
 
@@ -269,21 +269,30 @@ class LeaveNotificationService
         $isHrmuStation = DocumentRoutingController::isHrmuOffice($station);
 
         $activeUsers = User::with('employee')->where('is_active', true)->get();
-        $reviewers = $activeUsers->filter(function (User $u) use ($applicantUser, $station, $isMayorStation, $isHrmuStation) {
+        $reviewers = $activeUsers->filter(function (User $u) use ($applicantUser, $station, $isMayorStation, $isHrmuStation, $actionName) {
             if ($applicantUser && (int) $u->user_id === (int) $applicantUser->user_id) {
                 return false;
             }
-            if ($isMayorStation) {
-                return $u->isMayor() || (int) ($u->employee?->office_id ?? 0) === (int) $station->office_id;
+            if ($actionName === 'RECEIVED') {
+                if ($isMayorStation) {
+                    return $u->isMayor() || (int) ($u->employee?->office_id ?? 0) === (int) $station->office_id;
+                }
+                if ($isHrmuStation) {
+                    return $u->role === 'hrmu_staff';
+                }
             }
-            if ($isHrmuStation) {
-                return $u->role === 'hrmu_staff';
-            }
-            return $u->isDepartmentHead($station->office_id);
+            // Department Office (on FILED or RECEIVED): notify Department Head & office routing clerks
+            $userOfficeId = (int) ($u->employee?->office_id ?? 0);
+            return $u->isDepartmentHead($station->office_id)
+                || ($u->role === 'routing_clerk' && $userOfficeId === (int) $station->office_id);
         });
 
-        $reviewerTitle = "Application Received at {$stationName}";
-        $reviewerMsg = "Leave application {$referenceCode} has arrived at {$stationName} for review.";
+        $reviewerTitle = $actionName === 'FILED'
+            ? "New Application Filed in {$stationName}"
+            : "Application Received at {$stationName}";
+        $reviewerMsg = $actionName === 'FILED'
+            ? "Leave application {$referenceCode} was filed and awaits physical receipt at {$stationName}."
+            : "Leave application {$referenceCode} has arrived at {$stationName} for review.";
         $reviewerUrl = route('clerk.scanner');
 
         foreach ($reviewers as $reviewer) {
@@ -304,13 +313,18 @@ class LeaveNotificationService
 
             if (!empty($reviewer->email)) {
                 $reviewerName = $reviewer->employee?->full_name ?? $reviewer->username;
-                $emailSubject = "[C-LACTS | {$referenceCode}] Received at {$stationName}";
+                $emailSubject = $actionName === 'FILED'
+                    ? "[C-LACTS | {$referenceCode}] New Application Filed in {$stationName}"
+                    : "[C-LACTS | {$referenceCode}] Received at {$stationName}";
+                $emailIntro = $actionName === 'FILED'
+                    ? "Leave application {$referenceCode} has been filed in {$stationName} and is awaiting physical receipt."
+                    : "Leave application {$referenceCode} has been physically received at {$stationName} and is ready for your review.";
                 $emailBody = "HRMU - Municipality of Basud (C-LACTS)\n\n" .
                     "Dear {$reviewerName},\n\n" .
-                    "Leave application {$referenceCode} has been physically received at {$stationName} and is ready for your review.\n\n" .
+                    "{$emailIntro}\n\n" .
                     "Reference No. : {$referenceCode}\n" .
-                    "Receiving Office : {$stationName}\n" .
-                    "Current Status : {$application->status}\n\n" .
+                    "Office        : {$stationName}\n" .
+                    "Current Status: {$application->status}\n\n" .
                     "Please log in to C-LACTS to review or update the routing status.\n\n" .
                     "Respectfully,\n" .
                     "HRMU Basud (Automated Notice — Do Not Reply)\n";
