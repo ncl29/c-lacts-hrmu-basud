@@ -1299,17 +1299,17 @@
     </div>
 </div>
 
-<!-- Modal: Import Employees (CSV / XLSX) -->
+<!-- Modal: Import Employees (Editable Sheet or CSV / XLSX) -->
 <div id="importEmployeesModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeImportUsersModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
-        <div class="bg-gov-navy text-white px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div class="bg-gov-navy text-white px-5 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center shrink-0">
                     <i class="ph-bold ph-upload-simple text-lg"></i>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-white">Import Employee Data (CSV / Excel)</h3>
-                    <p class="text-xs text-slate-300 font-mono">Bulk upload personnel &amp; auto-populate dropdowns</p>
+                    <h3 class="text-sm font-bold text-white">Employee Roster Sheet &amp; Import</h3>
+                    <p class="text-xs text-slate-300 font-mono">Fill out directly in the editable table below or upload a CSV / Excel file</p>
                 </div>
             </div>
             <button type="button" onclick="closeImportUsersModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close modal">
@@ -1317,38 +1317,61 @@
             </button>
         </div>
 
-        <form method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data">
+        <form id="importEmployeesForm" method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data" onsubmit="return prepareImportEmployeesSubmit(event)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
-            <div class="p-5 sm:p-6 space-y-4">
-                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3">
-                    <div class="text-xs text-slate-700">
-                        <div class="font-bold text-slate-900">Need the column format?</div>
-                        <div class="text-[11px] text-slate-500">Download the sample CSV template and fill it in Excel.</div>
+            <input type="hidden" id="manual_rows_json" name="manual_rows_json" value="">
+
+            <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
+                <!-- Editable Roster Table -->
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900 uppercase tracking-wider">Editable Employee Format</div>
+                            <div class="text-[11px] text-slate-500">Fill out any available fields below. Blank fields can be completed later in Add Personnel &amp; User.</div>
+                        </div>
+                        <button type="button" onclick="addEditableImportRow()" class="px-3 py-1.5 bg-gov-50 hover:bg-gov-100 text-gov-700 border border-gov-200 rounded-lg text-xs font-semibold transition cursor-pointer inline-flex items-center gap-1.5">
+                            <i class="ph-bold ph-plus text-xs"></i>
+                            <span>Add Row</span>
+                        </button>
                     </div>
-                    <a href="{{ route('admin.users.import-template') }}" class="px-3 py-2 bg-white hover:bg-slate-100 text-gov-700 border border-slate-300 rounded-lg text-xs font-semibold shrink-0 inline-flex items-center gap-1.5">
-                        <i class="ph ph-download-simple text-sm"></i>
-                        <span>Template</span>
-                    </a>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="min-w-full divide-y divide-slate-200 text-xs">
+                            <thead class="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
+                                <tr>
+                                    <th class="px-2 py-2 text-left">Emp ID</th>
+                                    <th class="px-2 py-2 text-left">Full Name</th>
+                                    <th class="px-2 py-2 text-left">Municipal Office</th>
+                                    <th class="px-2 py-2 text-left">Position</th>
+                                    <th class="px-2 py-2 text-left">Type</th>
+                                    <th class="px-2 py-2 text-left">Date Hired</th>
+                                    <th class="px-2 py-2 text-left">Salary</th>
+                                    <th class="px-2 py-2 text-left">Email</th>
+                                    <th class="px-2 py-2 text-center"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="editableImportTbody" class="divide-y divide-slate-100 bg-white">
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <div>
-                    <label for="import_file" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                        Select CSV or Excel (.xlsx) File <span class="text-rose-500">*</span>
+                <!-- Optional CSV / Excel Upload -->
+                <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <label for="import_file" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                        Or Upload an Existing CSV / Excel (.xlsx) File
                     </label>
-                    <input type="file" id="import_file" name="import_file" accept=".csv,.txt,.xlsx" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-gov-50 file:text-gov-700 hover:file:bg-gov-100 cursor-pointer">
-                    <p class="text-[11px] text-slate-500 mt-1.5">
-                        Required columns: <code class="font-mono">employee_no</code>, <code class="font-mono">full_name</code>. Optional: <code class="font-mono">position</code>, <code class="font-mono">office_name</code>, <code class="font-mono">employment_type</code>, <code class="font-mono">date_hired</code>, <code class="font-mono">salary</code>, <code class="font-mono">email</code>, <code class="font-mono">username</code>, <code class="font-mono">role</code>, <code class="font-mono">vl_balance</code>, <code class="font-mono">sl_balance</code>. New accounts default to password <code class="font-mono">password123</code>.
-                    </p>
+                    <input type="file" id="import_file" name="import_file" accept=".csv,.txt,.xlsx" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-gov-50 file:text-gov-700 hover:file:bg-gov-100 cursor-pointer">
                 </div>
             </div>
 
-            <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+            <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 shrink-0">
                 <button type="button" onclick="closeImportUsersModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer min-h-[40px]">
                     Cancel
                 </button>
                 <button type="submit" class="px-5 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5">
                     <i class="ph-bold ph-upload-simple text-sm"></i>
-                    <span>Import &amp; Populate System</span>
+                    <span>Load into Add User Dropdown</span>
                 </button>
             </div>
         </form>
@@ -2255,8 +2278,81 @@
         }
     }
 
+    const importOfficesList = @json($offices->map(fn($o) => ['id' => $o->office_id, 'name' => $o->office_name])->values());
+
     function openImportUsersModal() {
+        const tbody = document.getElementById('editableImportTbody');
+        if (tbody && tbody.children.length === 0) {
+            addEditableImportRow();
+            addEditableImportRow();
+        }
         document.getElementById('importEmployeesModal').classList.remove('hidden');
+    }
+
+    function addEditableImportRow() {
+        const tbody = document.getElementById('editableImportTbody');
+        if (!tbody) return;
+        const tr = document.createElement('tr');
+        tr.className = 'editable-import-row';
+
+        const officeOpts = ['<option value="">— Office —</option>']
+            .concat(importOfficesList.map(o => `<option value="${o.id}">${o.name}</option>`))
+            .join('');
+
+        tr.innerHTML = `
+            <td class="p-1.5"><input type="text" data-col="employee_no" placeholder="MPDO-004" class="w-24 border border-slate-300 rounded px-2 py-1 text-xs font-mono uppercase"></td>
+            <td class="p-1.5"><input type="text" data-col="full_name" placeholder="Last, First M.I." class="w-36 border border-slate-300 rounded px-2 py-1 text-xs"></td>
+            <td class="p-1.5"><select data-col="office_id" class="w-40 border border-slate-300 rounded px-2 py-1 text-xs bg-white">${officeOpts}</select></td>
+            <td class="p-1.5"><input type="text" data-col="position" placeholder="Position" class="w-32 border border-slate-300 rounded px-2 py-1 text-xs"></td>
+            <td class="p-1.5">
+                <select data-col="employment_type" class="w-28 border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+                    <option value="">— Type —</option>
+                    <option value="Permanent">Permanent</option>
+                    <option value="Casual">Casual</option>
+                    <option value="Elected">Elected</option>
+                    <option value="Co-Terminous">Co-Terminous</option>
+                    <option value="Job Order">Job Order</option>
+                </select>
+            </td>
+            <td class="p-1.5"><input type="date" data-col="date_hired" class="w-32 border border-slate-300 rounded px-2 py-1 text-xs"></td>
+            <td class="p-1.5"><input type="number" step="0.01" min="0" data-col="salary" placeholder="25000.00" class="w-24 border border-slate-300 rounded px-2 py-1 text-xs font-mono"></td>
+            <td class="p-1.5"><input type="email" data-col="email" placeholder="email@basud.gov.ph" class="w-36 border border-slate-300 rounded px-2 py-1 text-xs"></td>
+            <td class="p-1.5 text-center">
+                <button type="button" onclick="this.closest('tr').remove()" class="text-rose-600 hover:text-rose-800 p-1 cursor-pointer" title="Remove row">
+                    <i class="ph ph-trash text-sm"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function prepareImportEmployeesSubmit(event) {
+        const fileInput = document.getElementById('import_file');
+        const hiddenJson = document.getElementById('manual_rows_json');
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+            if (hiddenJson) hiddenJson.value = '';
+            return true;
+        }
+
+        const rows = [];
+        document.querySelectorAll('#editableImportTbody .editable-import-row').forEach((tr) => {
+            const rowObj = {};
+            let hasAny = false;
+            tr.querySelectorAll('[data-col]').forEach((el) => {
+                const val = (el.value || '').trim();
+                rowObj[el.dataset.col] = val;
+                if (val !== '') hasAny = true;
+            });
+            if (hasAny) rows.push(rowObj);
+        });
+
+        if (rows.length === 0) {
+            event.preventDefault();
+            return false;
+        }
+
+        if (hiddenJson) hiddenJson.value = JSON.stringify(rows);
+        return true;
     }
 
     function closeImportUsersModal() {
