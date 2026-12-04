@@ -387,6 +387,7 @@
                                 </div>
                             </div>
                         </div>
+                        <div id="liveNotificationToastContainer" class="fixed top-16 left-3 right-3 sm:left-auto sm:right-4 sm:top-20 sm:w-96 z-50 space-y-2 pointer-events-none" aria-live="polite"></div>
                     @endauth
 
                     <!-- Accessibility Settings Dropdown -->
@@ -1525,6 +1526,78 @@
             const pollUrl = @json(route('notifications.poll'));
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             const readUrlTemplate = @json(route('notifications.read', ['id' => '__ID__']));
+            const seenIds = new Set(@json($navNotifications->pluck('id')->values()));
+            let audioCtx = null;
+
+            function unlockAudio() {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    if (!audioCtx) audioCtx = new Ctx();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                } catch (e) {}
+            }
+            document.addEventListener('pointerdown', unlockAudio, { once: true });
+            document.addEventListener('keydown', unlockAudio, { once: true });
+
+            function playNotificationSound() {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    if (!audioCtx) audioCtx = new Ctx();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                    const now = audioCtx.currentTime;
+                    const notes = [587.33, 880]; // D5 -> A5 chime
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.12 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.12);
+                        osc.stop(now + idx * 0.12 + 0.36);
+                    });
+                } catch (e) {}
+            }
+
+            function showLiveNotificationToast(item) {
+                const container = document.getElementById('liveNotificationToastContainer');
+                if (!container) return;
+
+                const actionUrl = readUrlTemplate.replace('__ID__', encodeURIComponent(item.id));
+                const toast = document.createElement('div');
+                toast.className = 'pointer-events-auto bg-white border border-slate-200 border-l-4 border-l-gov-700 rounded-xl shadow-2xl p-3.5 flex items-start gap-3 transition-all duration-300';
+                toast.innerHTML = `
+                    <div class="w-9 h-9 rounded-lg bg-gov-700 text-white flex items-center justify-center shrink-0">
+                        <i class="ph-bold ph-bell-ringing text-base"></i>
+                    </div>
+                    <form method="POST" action="${actionUrl}" class="min-w-0 flex-1">
+                        <input type="hidden" name="_token" value="${escapeNotifHtml(csrfToken)}">
+                        <button type="submit" class="w-full text-left cursor-pointer group">
+                            <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-gov-700 truncate">${escapeNotifHtml(item.title)}</div>
+                            <p class="text-xs text-slate-600 mt-0.5 leading-snug break-words">${escapeNotifHtml(item.message)}</p>
+                        </button>
+                    </form>
+                    <button type="button" aria-label="Dismiss notification" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition cursor-pointer shrink-0">
+                        <i class="ph ph-x text-sm"></i>
+                    </button>
+                `;
+
+                const closeBtn = toast.querySelector('button[aria-label="Dismiss notification"]');
+                const dismiss = () => {
+                    toast.classList.add('opacity-0', 'translate-y-1');
+                    setTimeout(() => toast.remove(), 250);
+                };
+                if (closeBtn) closeBtn.addEventListener('click', dismiss);
+
+                container.prepend(toast);
+                setTimeout(dismiss, 6500);
+            }
 
             function escapeNotifHtml(str) {
                 return String(str ?? '')
@@ -1568,6 +1641,13 @@
                         markAllForm.classList.toggle('hidden', unread === 0);
                     }
                     if (list && Array.isArray(data.items)) {
+                        const newItems = data.items.filter(item => item.is_unread && !seenIds.has(item.id));
+                        if (newItems.length > 0) {
+                            playNotificationSound();
+                            newItems.slice(0, 2).forEach(showLiveNotificationToast);
+                        }
+                        data.items.forEach(item => seenIds.add(item.id));
+
                         if (data.items.length === 0) {
                             list.innerHTML = '<div class="px-4 py-8 text-center text-xs text-slate-500">No notifications yet.</div>';
                         } else {
@@ -1594,7 +1674,7 @@
                 } catch (e) {}
             }
 
-            setInterval(refreshNotifications, 10000);
+            setInterval(refreshNotifications, 5000);
         })();
         @endauth
 
