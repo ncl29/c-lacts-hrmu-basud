@@ -647,6 +647,370 @@ class AdminController extends Controller
     }
 
     /**
+     * Download a ready-to-fill CSV template for bulk employee import.
+     */
+    public function downloadEmployeeImportTemplate()
+    {
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="clacts_employee_import_template.csv"',
+        ];
+
+        $columns = [
+            'employee_no',
+            'full_name',
+            'position',
+            'office_name',
+            'employment_type',
+            'date_hired',
+            'salary',
+            'email',
+            'username',
+            'role',
+            'vl_balance',
+            'sl_balance',
+        ];
+
+        $callback = function () use ($columns) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, $columns);
+            fputcsv($out, [
+                'MPDO-004',
+                'Mendoza, Juanita R.',
+                'Planning Officer II',
+                'Municipal Planning and Development Office (MPDO)',
+                'Permanent',
+                '2025-01-15',
+                '28500.00',
+                'jmendoza@basud.gov.ph',
+                'jmendoza',
+                'employee',
+                '15.000',
+                '15.000',
+            ]);
+            fclose($out);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Bulk import employees and user accounts from CSV or XLSX.
+     * Automatically populates all system dropdowns, leave balances, and initial leave records.
+     */
+    public function importUsers(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'import_file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:5120'],
+        ], [
+            'import_file.required' => 'Please select a CSV or Excel (.xlsx) file to import.',
+            'import_file.mimes' => 'Only .csv or .xlsx files are supported.',
+        ]);
+
+        $file = $request->file('import_file');
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        try {
+            $rows = $ext === 'xlsx'
+                ? $this->parseXlsxRows($file->getRealPath())
+                : $this->parseCsvRows($file->getRealPath());
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.dashboard')
+                ->with('error', 'Failed to read import file: ' . $e->getMessage());
+        }
+
+        if (count($rows) < 2) {
+            return redirect()->route('admin.dashboard')
+                ->with('error', 'The uploaded file has no data rows. Please include a header row and at least one employee.');
+        }
+
+        $headerRow = array_map(fn($h) => strtolower(trim((string) $h)), $rows[0]);
+        $dataRows = array_slice($rows, 1);
+
+        $offices = Office::all();
+        $leaveTypes = LeaveType::whereIn('code', ['VL', 'SL', 'FL', 'SPL', 'WL'])->get()->keyBy('code');
+        $leaveRecordService = app(\App\Services\LeaveRecordService::class);
+        $currentYear = Carbon::now()->year;
+        $defaultPassword = Hash::make('password123');
+
+        $created = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        DB::transaction(function () use (
+            $headerRow,
+            $dataRows,
+            $offices,
+            $leaveTypes,
+            $leaveRecordService,
+            $currentYear,
+            $defaultPassword,
+            &$created,
+            &$updated,
+            &$skipped
+        ) {
+            foreach ($dataRows as $rawRow) {
+                if (count(array_filter($rawRow, fn($v) => trim((string) $v) !== '')) === 0) {
+                    continue;
+                }
+
+                $assoc = [];
+                foreach ($headerRow as $idx => $colName) {
+                    if ($colName !== '') {
+                        $assoc[$colName] = trim((string) ($rawRow[$idx] ?? ''));
+                    }
+                }
+
+                $employeeNo = strtoupper($assoc['employee_no'] ?? $assoc['employee_id'] ?? '');
+                $fullName = $assoc['full_name'] ?? $assoc['name'] ?? '';
+                $position = $assoc['position'] ?? $assoc['position_title'] ?? 'Administrative Aide';
+
+                if ($employeeNo === '' || $fullName === '') {
+                    $skipped++;
+                    continue;
+                }
+
+                $officeInput = strtolower($assoc['office_name'] ?? $assoc['office'] ?? $assoc['department'] ?? '');
+                $matchedOffice = $offices->first(function ($off) use ($officeInput) {
+                    if ($officeInput === '') {
+                        return false;
+                    }
+                    $name = strtolower($off->office_name);
+                    return $name === $officeInput || str_contains($name, $officeInput) || str_contains($officeInput, $name);
+                }) ?? $offices->first();
+
+                $employmentTypeRaw = $assoc['employment_type'] ?? $assoc['classification'] ?? 'Permanent';
+                $validTypes = ['Permanent', 'Casual', 'Elected', 'Co-Terminous', 'Job Order'];
+                $employmentType = collect($validTypes)->first(fn($t) => strcasecmp($t, $employmentTypeRaw) === 0) ?? 'Permanent';
+                $isJobOrder = strtolower($employmentType) === 'job order';
+
+                $dateHiredRaw = $assoc['date_hired'] ?? $assoc['start_date'] ?? '';
+                $dateHired = null;
+                if ($dateHiredRaw !== '') {
+                    try {
+                        $dateHired = Carbon::parse($dateHiredRaw)->format('Y-m-d');
+                    } catch (\Throwable $e) {
+                        $dateHired = null;
+                    }
+                }
+
+                $salaryRaw = str_replace([',', '₱', ' '], '', $assoc['salary'] ?? '');
+                $salary = ($salaryRaw !== '' && is_numeric($salaryRaw)) ? round((float) $salaryRaw, 2) : null;
+
+                $emailRaw = strtolower($assoc['email'] ?? '');
+                $email = filter_var($emailRaw, FILTER_VALIDATE_EMAIL) ? $emailRaw : null;
+
+                $roleRaw = strtolower($assoc['role'] ?? 'employee');
+                $role = in_array($roleRaw, ['admin', 'hrmu_staff', 'routing_clerk', 'employee'], true) ? $roleRaw : 'employee';
+                if ($isJobOrder && $role === 'routing_clerk') {
+                    $role = 'employee';
+                }
+
+                $parsedName = Employee::parsePhilippineName($fullName);
+                $existingEmployee = Employee::where('employee_no', $employeeNo)->first();
+
+                if ($existingEmployee) {
+                    $existingEmployee->update([
+                        'full_name' => $fullName,
+                        'last_name' => $parsedName['last_name'],
+                        'first_name' => $parsedName['first_name'],
+                        'middle_name' => $parsedName['middle_name'],
+                        'position' => $position,
+                        'salary' => $salary ?? $existingEmployee->salary,
+                        'employment_type' => $employmentType,
+                        'office_id' => $matchedOffice?->office_id ?? $existingEmployee->office_id,
+                        'date_hired' => $dateHired ?? $existingEmployee->date_hired,
+                    ]);
+                    $employee = $existingEmployee;
+                    $updated++;
+                } else {
+                    $employee = Employee::create([
+                        'employee_no' => $employeeNo,
+                        'full_name' => $fullName,
+                        'last_name' => $parsedName['last_name'],
+                        'first_name' => $parsedName['first_name'],
+                        'middle_name' => $parsedName['middle_name'],
+                        'position' => $position,
+                        'salary' => $salary,
+                        'employment_type' => $employmentType,
+                        'office_id' => $matchedOffice?->office_id ?? 1,
+                        'date_hired' => $dateHired,
+                        'status' => 'active',
+                    ]);
+
+                    $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9_.-]/', '', $assoc['username'] ?? '') ?: '');
+                    if ($baseUsername === '') {
+                        $firstInitial = substr(preg_replace('/[^a-zA-Z0-9]/', '', $parsedName['first_name']), 0, 1);
+                        $lastClean = preg_replace('/[^a-zA-Z0-9]/', '', $parsedName['last_name']);
+                        $baseUsername = strtolower($firstInitial . $lastClean) ?: strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $employeeNo));
+                    }
+
+                    $username = $baseUsername;
+                    $suffix = 1;
+                    while (User::where('username', $username)->exists()) {
+                        $username = $baseUsername . $suffix;
+                        $suffix++;
+                    }
+
+                    $safeEmail = ($email && !User::where('email', $email)->exists()) ? $email : null;
+
+                    User::create([
+                        'employee_id' => $employee->employee_id,
+                        'username' => $username,
+                        'email' => $safeEmail,
+                        'password_hash' => $defaultPassword,
+                        'role' => $role,
+                        'is_active' => true,
+                    ]);
+
+                    $vlBal = $isJobOrder ? 0.000 : (is_numeric($assoc['vl_balance'] ?? '') ? (float) $assoc['vl_balance'] : 0.000);
+                    $slBal = $isJobOrder ? 0.000 : (is_numeric($assoc['sl_balance'] ?? '') ? (float) $assoc['sl_balance'] : 0.000);
+
+                    if (!$isJobOrder && $employee->date_hired && $vlBal == 0.000 && $slBal == 0.000) {
+                        $table2Calc = $employee->getStartingMonthTableIICredit();
+                        if ($table2Calc && isset($table2Calc['credit'])) {
+                            $vlBal = (float) $table2Calc['credit'];
+                            $slBal = (float) $table2Calc['credit'];
+                        }
+                    }
+
+                    $balanceMap = [
+                        'VL' => $vlBal,
+                        'SL' => $slBal,
+                        'FL' => $isJobOrder ? 0.000 : 5.000,
+                        'SPL' => $isJobOrder ? 0.000 : 3.000,
+                        'WL' => $isJobOrder ? 0.000 : 5.000,
+                    ];
+
+                    foreach ($balanceMap as $code => $bal) {
+                        if (isset($leaveTypes[$code])) {
+                            LeaveBalance::create([
+                                'employee_id' => $employee->employee_id,
+                                'leave_type_id' => $leaveTypes[$code]->leave_type_id,
+                                'year' => $currentYear,
+                                'balance' => $bal,
+                                'last_posted_at' => Carbon::now(),
+                            ]);
+                        }
+                    }
+
+                    if (!$isJobOrder) {
+                        $leaveRecordService->ensureInitialRecordForEmployee($employee, Auth::id() ?? 1);
+                    }
+
+                    $created++;
+                }
+            }
+
+            AuditLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'IMPORT_EMPLOYEES_BULK',
+                'table_name' => 'employees',
+                'record_id' => null,
+                'details' => json_encode([
+                    'created' => $created,
+                    'updated' => $updated,
+                    'skipped' => $skipped,
+                    'imported_by' => Auth::user()?->username ?? 'admin',
+                ]),
+                'ip_address' => request()->ip() ?? '127.0.0.1',
+                'logged_at' => Carbon::now(),
+            ]);
+        });
+
+        return redirect()->route('admin.dashboard')->with(
+            'success',
+            "Employee import complete: {$created} created, {$updated} updated" . ($skipped > 0 ? ", {$skipped} skipped (missing Employee ID or Full Name)." : '.')
+        );
+    }
+
+    private function parseCsvRows(string $path): array
+    {
+        $rows = [];
+        if (($handle = fopen($path, 'r')) !== false) {
+            while (($data = fgetcsv($handle, 0, ',')) !== false) {
+                $rows[] = $data;
+            }
+            fclose($handle);
+        }
+        return $rows;
+    }
+
+    private function parseXlsxRows(string $path): array
+    {
+        if (!class_exists(\ZipArchive::class)) {
+            throw new \RuntimeException('PHP ZipArchive extension is required for .xlsx files. Please save as .csv instead.');
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) {
+            throw new \RuntimeException('Unable to open .xlsx file.');
+        }
+
+        $sharedStrings = [];
+        $sharedXml = $zip->getFromName('xl/sharedStrings.xml');
+        if ($sharedXml !== false) {
+            $sx = simplexml_load_string($sharedXml);
+            if ($sx && isset($sx->si)) {
+                foreach ($sx->si as $si) {
+                    if (isset($si->t)) {
+                        $sharedStrings[] = (string) $si->t;
+                    } elseif (isset($si->r)) {
+                        $text = '';
+                        foreach ($si->r as $r) {
+                            $text .= (string) ($r->t ?? '');
+                        }
+                        $sharedStrings[] = $text;
+                    } else {
+                        $sharedStrings[] = '';
+                    }
+                }
+            }
+        }
+
+        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+
+        if ($sheetXml === false) {
+            throw new \RuntimeException('Worksheet 1 not found inside .xlsx file.');
+        }
+
+        $xml = simplexml_load_string($sheetXml);
+        $rows = [];
+
+        if ($xml && isset($xml->sheetData->row)) {
+            foreach ($xml->sheetData->row as $row) {
+                $rowArr = [];
+                foreach ($row->c as $cell) {
+                    $ref = (string) $cell['r'];
+                    $colLetters = preg_replace('/[0-9]+/', '', $ref);
+                    $colIdx = 0;
+                    for ($i = 0; $i < strlen($colLetters); $i++) {
+                        $colIdx = $colIdx * 26 + (ord($colLetters[$i]) - ord('A') + 1);
+                    }
+                    $colIdx = max(0, $colIdx - 1);
+
+                    while (count($rowArr) < $colIdx) {
+                        $rowArr[] = '';
+                    }
+
+                    $type = (string) $cell['t'];
+                    $val = isset($cell->v) ? (string) $cell->v : '';
+                    if ($type === 's' && $val !== '') {
+                        $val = $sharedStrings[(int) $val] ?? '';
+                    } elseif ($type === 'inlineStr' && isset($cell->is->t)) {
+                        $val = (string) $cell->is->t;
+                    }
+                    $rowArr[$colIdx] = $val;
+                }
+                $rows[] = $rowArr;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
      * Administrator reset password for any user account.
      */
     public function resetUserPassword(Request $request, int $id): RedirectResponse

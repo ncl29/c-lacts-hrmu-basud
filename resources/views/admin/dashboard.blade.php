@@ -121,7 +121,15 @@
                         <span>Municipal Personnel User Directory & RBAC Tiers</span>
                     </h3>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                    <button 
+                        type="button" 
+                        onclick="openImportUsersModal()" 
+                        class="px-4 py-2 rounded-xl text-xs font-semibold text-gov-700 bg-gov-50 hover:bg-gov-100 border border-gov-200 transition flex items-center gap-2 shadow-2xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 w-full sm:w-auto justify-center min-h-[40px]"
+                    >
+                        <i class="ph ph-upload-simple text-base"></i>
+                        <span>Import Employees</span>
+                    </button>
                     <button 
                         type="button" 
                         onclick="openCreateUserModal()" 
@@ -1291,6 +1299,62 @@
     </div>
 </div>
 
+<!-- Modal: Import Employees (CSV / XLSX) -->
+<div id="importEmployeesModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeImportUsersModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
+        <div class="bg-gov-navy text-white px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-upload-simple text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white">Import Employee Data (CSV / Excel)</h3>
+                    <p class="text-xs text-slate-300 font-mono">Bulk upload personnel &amp; auto-populate dropdowns</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeImportUsersModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close modal">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data">
+            @csrf
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3">
+                    <div class="text-xs text-slate-700">
+                        <div class="font-bold text-slate-900">Need the column format?</div>
+                        <div class="text-[11px] text-slate-500">Download the sample CSV template and fill it in Excel.</div>
+                    </div>
+                    <a href="{{ route('admin.users.import-template') }}" class="px-3 py-2 bg-white hover:bg-slate-100 text-gov-700 border border-slate-300 rounded-lg text-xs font-semibold shrink-0 inline-flex items-center gap-1.5">
+                        <i class="ph ph-download-simple text-sm"></i>
+                        <span>Template</span>
+                    </a>
+                </div>
+
+                <div>
+                    <label for="import_file" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Select CSV or Excel (.xlsx) File <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="file" id="import_file" name="import_file" accept=".csv,.txt,.xlsx" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-gov-50 file:text-gov-700 hover:file:bg-gov-100 cursor-pointer">
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        Required columns: <code class="font-mono">employee_no</code>, <code class="font-mono">full_name</code>. Optional: <code class="font-mono">position</code>, <code class="font-mono">office_name</code>, <code class="font-mono">employment_type</code>, <code class="font-mono">date_hired</code>, <code class="font-mono">salary</code>, <code class="font-mono">email</code>, <code class="font-mono">username</code>, <code class="font-mono">role</code>, <code class="font-mono">vl_balance</code>, <code class="font-mono">sl_balance</code>. New accounts default to password <code class="font-mono">password123</code>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+                <button type="button" onclick="closeImportUsersModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 transition cursor-pointer min-h-[40px]">
+                    Cancel
+                </button>
+                <button type="submit" class="px-5 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-bold shadow-xs transition cursor-pointer min-h-[40px] flex items-center justify-center gap-1.5">
+                    <i class="ph-bold ph-upload-simple text-sm"></i>
+                    <span>Import &amp; Populate System</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Modal: Add Personnel & User Account -->
 <div id="createUserModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeCreateUserModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden my-auto" onclick="event.stopPropagation()">
@@ -2079,6 +2143,14 @@
 
     const positionsByOfficeMap = @json($positionsByOffice ?? []);
     let isCreateUsernameManuallyEdited = false;
+
+    function openImportUsersModal() {
+        document.getElementById('importEmployeesModal').classList.remove('hidden');
+    }
+
+    function closeImportUsersModal() {
+        document.getElementById('importEmployeesModal').classList.add('hidden');
+    }
 
     function openCreateUserModal() {
         isCreateUsernameManuallyEdited = false;
