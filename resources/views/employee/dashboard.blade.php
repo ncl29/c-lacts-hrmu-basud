@@ -662,7 +662,7 @@
                     <span>Number of Working Days Applied For (Box 6.C)</span>
                     <span class="text-rose-500">*</span>
                 </label>
-                <input type="number" step="0.125" min="0.500" max="120.000" id="days_requested" name="days_requested" placeholder="e.g. 3.000 or 0.500" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-slate-900 focus:border-gov-600 focus:ring-2 focus:ring-gov-600/20 bg-white min-h-11">
+                <input type="number" step="0.125" min="0.500" max="120.000" id="days_requested" name="days_requested" placeholder="Auto-calculated from dates" required readonly tabindex="-1" aria-readonly="true" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-slate-700 bg-slate-100 cursor-not-allowed pointer-events-none select-none min-h-11">
                 <p id="days_requested_help" class="hidden text-xs text-slate-500 mt-1"></p>
             </div>
 
@@ -1390,12 +1390,15 @@
         if (dateToInput) dateToInput.required = true;
 
         if (daysInput) {
-            daysInput.readOnly = false;
-            daysInput.classList.remove('bg-slate-100');
+            daysInput.readOnly = true;
+            daysInput.tabIndex = -1;
+            daysInput.setAttribute('aria-readonly', 'true');
+            daysInput.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-200', 'cursor-not-allowed', 'pointer-events-none', 'select-none');
+            daysInput.classList.remove('bg-white', 'text-slate-900', 'border-slate-300');
             daysInput.step = '0.125';
             daysInput.min = '0.500';
             daysInput.max = '120.000';
-            daysInput.placeholder = 'e.g. 3.000 or 0.500';
+            daysInput.placeholder = 'Auto-calculated from dates';
         }
         if (daysHelp) {
             daysHelp.innerText = 'Full days (1.000) or half-days (0.500). Starla fractional tables apply for tardiness/LWOP.';
@@ -1508,7 +1511,10 @@
         if (subType === 'regular') {
             if (daysInput) {
                 daysInput.readOnly = false;
-                daysInput.classList.remove('bg-slate-100');
+                daysInput.tabIndex = 0;
+                daysInput.removeAttribute('aria-readonly');
+                daysInput.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-200', 'cursor-not-allowed', 'pointer-events-none', 'select-none');
+                daysInput.classList.add('bg-white', 'text-slate-900', 'border-slate-300');
                 daysInput.step = '1';
                 daysInput.min = 1;
                 daysInput.max = 10;
@@ -1524,7 +1530,10 @@
             const maxDays = Math.max(minDays, Math.floor(specData.max_days || (monetizationData.combined_total - 5.0)));
             if (daysInput) {
                 daysInput.readOnly = false;
-                daysInput.classList.remove('bg-slate-100');
+                daysInput.tabIndex = 0;
+                daysInput.removeAttribute('aria-readonly');
+                daysInput.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-200', 'cursor-not-allowed', 'pointer-events-none', 'select-none');
+                daysInput.classList.add('bg-white', 'text-slate-900', 'border-slate-300');
                 daysInput.step = '1';
                 daysInput.min = minDays;
                 daysInput.max = maxDays;
