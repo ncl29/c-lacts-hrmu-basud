@@ -1027,9 +1027,9 @@
                 </table>
             </div>
 
-            <div class="text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <strong class="text-slate-900">Note on Vacation &amp; Sick Leave:</strong> If your certified VL or SL credits are exhausted, applications are still accepted and recorded as <em>Absence/Undertime Without Pay</em> on your Leave Record Card.
-            </div>
+            <p class="text-xs italic text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Note on Vacation &amp; Sick Leave:</strong> If your certified VL or SL credits are exhausted, applications are still accepted and recorded as Absence/Undertime Without Pay on your Leave Record Card.
+            </p>
 
             <!-- Section 2: Civil Service Leave Monetization Limits & Conversion Thresholds -->
             <div class="pt-4 border-t border-slate-200">
