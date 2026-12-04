@@ -69,7 +69,10 @@ class BackupService
             $dataToWrite = $sqlContent;
         }
 
-        File::put($filePath, $dataToWrite);
+        $written = File::put($filePath, $dataToWrite);
+        if ($written === false || !file_exists($filePath)) {
+            throw new \RuntimeException("Unable to write backup file to {$filePath}. Please verify storage/app/backups permissions.");
+        }
 
         $size = filesize($filePath);
         $sha256 = hash_file('sha256', $filePath);
@@ -114,6 +117,10 @@ class BackupService
 
         $sqlContent = self::dumpDatabaseToSqlString();
 
+        if (!class_exists(ZipArchive::class)) {
+            throw new \RuntimeException("PHP ZipArchive extension is not enabled on this server. Please use Database Dump (.sql.gz) instead.");
+        }
+
         $zip = new ZipArchive();
         if ($zip->open($filePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new \RuntimeException("Could not create ZIP archive at {$filePath}");
@@ -132,7 +139,7 @@ class BackupService
 
         $filesCount = 0;
         foreach ($attachmentDirs as $dir) {
-            if (File::exists($dir) && File::isDirectory($dir)) {
+            if (File::exists($dir) && File::isDirectory($dir) && is_readable($dir)) {
                 $files = File::allFiles($dir);
                 foreach ($files as $file) {
                     $relativePath = 'attachments/' . $file->getRelativePathname();
@@ -148,7 +155,7 @@ class BackupService
             'municipality' => 'Municipality of Basud, Camarines Norte',
             'unit' => 'Human Resource Management Unit (HRMU)',
             'created_at' => Carbon::now()->toIso8601String(),
-            'created_by' => Auth::user()?->full_name ?? 'System Automated Scheduler',
+            'created_by' => Auth::user()?->employee?->full_name ?? Auth::user()?->username ?? 'System Automated Scheduler',
             'type' => 'Full Disaster Recovery Archive',
             'database_sql_size_bytes' => strlen($sqlContent),
             'attachment_files_count' => $filesCount,
