@@ -73,7 +73,7 @@
         <!-- ON-SCREEN ACTION REMINDERS: UPCOMING LEAVE & 7-WORKING-DAY CANCELLATION -->
         <!-- ======================================================================= -->
         <div id="employeeRemindersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <div id="remindersHeader" class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div id="remindersHeader" class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-lg bg-gov-50 text-gov-700 border border-gov-200 flex items-center justify-center shrink-0">
                         <i class="ph ph-bell text-base"></i>
@@ -91,13 +91,13 @@
                     class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5 shrink-0"
                     title="Show or hide active leave reminders & notices"
                 >
-                    <i id="remindersToggleIcon" class="ph ph-caret-up text-sm"></i>
-                    <span id="remindersToggleText">Hide</span>
+                    <i id="remindersToggleIcon" class="ph ph-caret-down text-sm"></i>
+                    <span id="remindersToggleText">Show</span>
                 </button>
             </div>
 
-            <!-- Reminders Cards Container (Visible by default) -->
-            <div id="remindersCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
+            <!-- Reminders Cards Container (Hidden by default) -->
+            <div id="remindersCardsList" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
                 
                 {{-- 1. UPCOMING LEAVE REMINDERS (Before Date of Leave) --}}
                 @foreach($reminders['upcoming'] as $rem)
