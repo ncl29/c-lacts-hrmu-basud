@@ -1133,7 +1133,7 @@
         </div>
 
         <!-- Form Body (Scrollable with pinned footer) -->
-        <form id="cancelApplicationForm" method="POST" action="" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <form id="cancelApplicationForm" method="POST" action="" onsubmit="return handleCancelSubmit(this)" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
             <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
                 <div class="text-sm font-semibold text-slate-800 leading-relaxed">
@@ -1157,12 +1157,12 @@
 
             <!-- Modal Actions (Pinned) -->
             <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 shrink-0">
-                <button type="button" onclick="closeCancelModal()" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer min-h-11">
+                <button type="button" id="cancelKeepBtn" onclick="closeCancelModal()" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer min-h-11">
                     Keep Application
                 </button>
-                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition flex items-center justify-center gap-2 cursor-pointer min-h-11">
-                    <i class="ph-bold ph-trash text-base sm:text-lg"></i>
-                    <span>Confirm Cancellation</span>
+                <button type="submit" id="cancelSubmitBtn" class="w-full sm:w-auto px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition flex items-center justify-center gap-2 cursor-pointer min-h-11 disabled:opacity-75 disabled:cursor-not-allowed">
+                    <i id="cancelSubmitIcon" class="ph-bold ph-trash text-base sm:text-lg"></i>
+                    <span id="cancelSubmitText">Confirm Cancellation</span>
                 </button>
             </div>
         </form>
@@ -1262,6 +1262,21 @@
 
     function closeCancelModal() {
         document.getElementById('cancelModal').classList.add('hidden');
+    }
+
+    function handleCancelSubmit(form) {
+        if (form && !form.checkValidity()) {
+            return true;
+        }
+        const submitBtn = document.getElementById('cancelSubmitBtn');
+        const keepBtn = document.getElementById('cancelKeepBtn');
+        const icon = document.getElementById('cancelSubmitIcon');
+        const text = document.getElementById('cancelSubmitText');
+        if (submitBtn) submitBtn.disabled = true;
+        if (keepBtn) keepBtn.disabled = true;
+        if (icon) icon.className = 'ph ph-spinner animate-spin text-base sm:text-lg';
+        if (text) text.textContent = 'Cancelling...';
+        return true;
     }
 
     function openFilingOptionModal() {
