@@ -5,85 +5,45 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Top Executive Header (Unified White Card) -->
-    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-xs border border-slate-200">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gov-50 border border-gov-200 flex items-center justify-center text-gov-700 text-xl sm:text-2xl shrink-0">
-                    <i class="ph ph-shield-star"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <h1 class="text-lg sm:text-2xl font-bold text-slate-900 leading-tight">
-                        Governance & Security Control Center
-                    </h1>
-                </div>
+    <!-- Top Executive Header -->
+    <div class="bg-white rounded-xl p-4 sm:p-6 shadow-xs border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gov-50 border border-gov-200 flex items-center justify-center text-gov-700 text-xl shrink-0">
+                <i class="ph ph-shield-star"></i>
             </div>
-
-            <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
-                <div class="bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-left sm:text-right w-full sm:w-auto">
-                    <div class="text-[10px] text-slate-500 font-mono">Calendar Year</div>
-                    <div class="text-xs font-mono font-bold text-slate-900">{{ $currentYear }} Active</div>
-                </div>
-            </div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                Governance &amp; Security Control Center
+            </h1>
         </div>
+        <span class="text-xs font-mono font-semibold text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 self-start sm:self-auto shrink-0">
+            CY {{ $currentYear }}
+        </span>
     </div>
 
-    <!-- Executive KPI Metrics Grid (4-col on desktop, 2x2 on smaller devices) -->
+    <!-- Executive KPI Metrics Grid -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <!-- Metric 1: Municipal Personnel -->
-        <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 border-t-gov-700 shadow-xs relative overflow-hidden flex flex-col justify-between hover:shadow-md transition">
-            <div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono mb-1 truncate">Personnel Baseline</div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">
-                    {{ $totalEmployees }}
-                </div>
-            </div>
-            <div class="text-[10px] sm:text-[11px] text-emerald-700 mt-2 sm:mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1">
-                <span class="font-semibold">{{ $activeEmployees }} Active Regulars</span>
-                <span class="text-slate-400 font-mono text-[10px]">~158 Baseline</span>
-            </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500 truncate">Personnel</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tabular-nums">{{ $totalEmployees }}</div>
+            <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">{{ $activeEmployees }} active</div>
         </div>
 
-        <!-- Metric 2: Municipal Offices -->
-        <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 border-t-emerald-600 shadow-xs relative overflow-hidden flex flex-col justify-between hover:shadow-md transition">
-            <div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono mb-1 truncate">Routing Stations</div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">
-                    {{ $totalOffices }}
-                </div>
-            </div>
-            <div class="text-[10px] sm:text-[11px] text-gov-700 mt-2 sm:mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1">
-                <span class="font-semibold">{{ $totalOffices }} Offices</span>
-                <span class="text-slate-400 font-mono text-[10px]">LGU Basud</span>
-            </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500 truncate">Offices</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tabular-nums">{{ $totalOffices }}</div>
+            <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">Routing stations</div>
         </div>
 
-        <!-- Metric 3: Leave Pipeline -->
-        <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 border-t-amber-500 shadow-xs relative overflow-hidden flex flex-col justify-between hover:shadow-md transition">
-            <div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono mb-1 truncate">Applications Processed</div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">
-                    {{ $totalApplications }}
-                </div>
-            </div>
-            <div class="text-[10px] sm:text-[11px] text-slate-600 mt-2 sm:mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1">
-                <span class="text-amber-700 font-semibold font-mono">{{ $pendingApplications }} In Transit</span>
-                <span class="text-emerald-700 font-semibold font-mono">{{ $approvedApplications }} Approved</span>
-            </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500 truncate">Applications</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tabular-nums">{{ $totalApplications }}</div>
+            <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">{{ $pendingApplications }} in transit • {{ $approvedApplications }} approved</div>
         </div>
 
-        <!-- Metric 4: System User Accounts -->
-        <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 border-t-slate-700 shadow-xs relative overflow-hidden flex flex-col justify-between hover:shadow-md transition">
-            <div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono mb-1 truncate">RBAC User Accounts</div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">
-                    {{ $totalUsers }}
-                </div>
-            </div>
-            <div class="text-[10px] sm:text-[11px] text-slate-600 mt-2 sm:mt-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1">
-                <span class="text-gov-700 font-semibold font-mono">{{ $usersByRole['admin'] ?? 0 }} Admin • {{ $usersByRole['hrmu_staff'] ?? 0 }} HR</span>
-                <span class="text-slate-400 font-mono text-[10px]">{{ $usersByRole['routing_clerk'] ?? 0 }} Receivers</span>
-            </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-500 truncate">User Accounts</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tabular-nums">{{ $totalUsers }}</div>
+            <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">{{ $usersByRole['admin'] ?? 0 }} Admin • {{ $usersByRole['hrmu_staff'] ?? 0 }} HR • {{ $usersByRole['routing_clerk'] ?? 0 }} Receiver</div>
         </div>
     </div>
 
@@ -115,17 +75,18 @@
         <!-- ================================================================= -->
         <div id="tabContentUsers" class="p-4 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
+                <div class="flex items-center gap-3">
                     <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                         <i class="ph ph-users-three text-gov-700"></i>
-                        <span>Municipal Personnel User Directory & RBAC Tiers</span>
+                        <span>User Directory</span>
                     </h3>
+                    <span id="userDirCount" class="text-xs text-slate-500 font-mono">Showing {{ $users->count() }} of {{ $users->count() }} accounts</span>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
                     <button 
                         type="button" 
                         onclick="openImportUsersModal()" 
-                        class="px-4 py-2 rounded-xl text-xs font-semibold text-gov-700 bg-gov-50 hover:bg-gov-100 border border-gov-200 transition flex items-center gap-2 shadow-2xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 w-full sm:w-auto justify-center min-h-[40px]"
+                        class="px-3.5 py-2 rounded-lg text-xs font-semibold text-gov-700 bg-gov-50 hover:bg-gov-100 border border-gov-200 transition flex items-center gap-1.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 justify-center min-h-10"
                     >
                         <i class="ph ph-upload-simple text-base"></i>
                         <span>Import Employees</span>
@@ -133,77 +94,66 @@
                     <button 
                         type="button" 
                         onclick="openCreateUserModal()" 
-                        class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gov-700 hover:bg-gov-800 transition flex items-center gap-2 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 w-full sm:w-auto justify-center min-h-[40px]"
+                        class="px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-gov-700 hover:bg-gov-800 transition flex items-center gap-1.5 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 justify-center min-h-10"
                     >
                         <i class="ph ph-user-plus text-base"></i>
-                        <span>Add Personnel & User</span>
+                        <span>Add User</span>
                     </button>
                 </div>
             </div>
 
             <!-- Directory Filters -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-                    <div class="lg:col-span-4">
-                        <label for="userDirSearch" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">Search Personnel</label>
-                        <div class="relative">
-                            <i class="ph ph-magnifying-glass text-slate-400 text-base absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input
-                                type="text"
-                                id="userDirSearch"
-                                oninput="filterUserDirectory()"
-                                placeholder="Name, ID, username, email, position..."
-                                class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-[40px]"
-                            >
-                        </div>
-                    </div>
-
-                    <div class="lg:col-span-3">
-                        <label for="userDirOfficeFilter" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">Assigned Station</label>
-                        <select id="userDirOfficeFilter" onchange="filterUserDirectory()" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-[40px]">
-                            <option value="">All Offices / Stations</option>
-                            @foreach($offices as $off)
-                                <option value="{{ $off->office_id }}">{{ $off->office_name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-2">
-                        <label for="userDirRoleFilter" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">RBAC Role</label>
-                        <select id="userDirRoleFilter" onchange="filterUserDirectory()" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-[40px]">
-                            <option value="">All Roles</option>
-                            <option value="admin">Administrator</option>
-                            <option value="hrmu_staff">HR Staff</option>
-                            <option value="routing_clerk">Receiver</option>
-                            <option value="employee">Employee</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-2">
-                        <label for="userDirStatusFilter" class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1 font-mono">Status</label>
-                        <select id="userDirStatusFilter" onchange="filterUserDirectory()" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-[40px]">
-                            <option value="">All Statuses</option>
-                            <option value="active">Active</option>
-                            <option value="inactive">Deactivated</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-1 flex items-center justify-end">
-                        <button
-                            type="button"
-                            id="userDirResetBtn"
-                            onclick="resetUserDirectoryFilters()"
-                            class="hidden w-full px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer min-h-[40px] items-center justify-center gap-1"
-                            title="Clear all directory filters"
-                        >
-                            <i class="ph ph-x text-sm"></i>
-                            <span>Reset</span>
-                        </button>
-                    </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+                <div class="lg:col-span-4 relative">
+                    <i class="ph ph-magnifying-glass text-slate-400 text-base absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                        type="text"
+                        id="userDirSearch"
+                        oninput="filterUserDirectory()"
+                        placeholder="Search name, ID, username, position..."
+                        aria-label="Search Personnel"
+                        class="w-full pl-9 pr-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-10"
+                    >
                 </div>
 
-                <div class="flex items-center justify-between text-[11px] text-slate-500 font-mono">
-                    <span id="userDirCount">Showing {{ $users->count() }} of {{ $users->count() }} accounts</span>
+                <div class="lg:col-span-3">
+                    <select id="userDirOfficeFilter" onchange="filterUserDirectory()" aria-label="Assigned Station" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-10">
+                        <option value="">All Offices</option>
+                        @foreach($offices as $off)
+                            <option value="{{ $off->office_id }}">{{ $off->office_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <select id="userDirRoleFilter" onchange="filterUserDirectory()" aria-label="RBAC Role" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-10">
+                        <option value="">All Roles</option>
+                        <option value="admin">Administrator</option>
+                        <option value="hrmu_staff">HR Staff</option>
+                        <option value="routing_clerk">Receiver</option>
+                        <option value="employee">Employee</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <select id="userDirStatusFilter" onchange="filterUserDirectory()" aria-label="Status" class="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-10">
+                        <option value="">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Deactivated</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-1 flex items-center justify-end">
+                    <button
+                        type="button"
+                        id="userDirResetBtn"
+                        onclick="resetUserDirectoryFilters()"
+                        class="hidden w-full px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition cursor-pointer min-h-10 items-center justify-center gap-1"
+                        title="Clear all directory filters"
+                    >
+                        <i class="ph ph-x text-sm"></i>
+                        <span>Reset</span>
+                    </button>
                 </div>
             </div>
 
@@ -525,46 +475,29 @@
             </div>
 
             <!-- Backup Status & Storage KPI Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider font-mono">Available Archives</div>
-                    <div class="text-2xl font-black text-slate-900 mt-0.5 font-mono">{{ count($backups) }}</div>
-                    <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                        <i class="ph ph-folder text-slate-400"></i>
-                        <span>storage/app/backups</span>
-                    </div>
+                    <div class="text-xs font-semibold text-slate-500">Archives</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-1 font-mono">{{ count($backups) }}</div>
+                    <div class="text-[11px] text-slate-500 mt-1">storage/app/backups</div>
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider font-mono">Total Backup Storage</div>
-                    <div class="text-2xl font-black text-slate-900 mt-0.5 font-mono">{{ $totalBackupSizeFormatted }}</div>
-                    <div class="text-[11px] text-emerald-700 mt-1 flex items-center gap-1 font-semibold">
-                        <i class="ph ph-hard-drive"></i>
-                        <span>Compressed & Verified</span>
-                    </div>
+                    <div class="text-xs font-semibold text-slate-500">Storage Used</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-1 font-mono">{{ $totalBackupSizeFormatted }}</div>
+                    <div class="text-[11px] text-emerald-700 mt-1 font-medium">Compressed</div>
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider font-mono">Last Generated</div>
+                    <div class="text-xs font-semibold text-slate-500">Last Backup</div>
                     <div class="text-sm font-bold text-slate-900 mt-1.5 truncate">{{ $lastBackupDate }}</div>
-                    <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-                        <i class="ph ph-clock text-slate-400"></i>
-                        <span>Timestamped snapshot</span>
-                    </div>
+                    <div class="text-[11px] text-slate-500 mt-1">Latest snapshot</div>
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider font-mono">Weekly Automation</div>
-                    <div class="flex items-center gap-1.5 mt-1">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            <i class="ph ph-check-circle"></i>
-                            <span>Active</span>
-                        </span>
-                        <span class="text-xs font-bold text-slate-800">Every Sunday</span>
-                    </div>
-                    <div class="text-[11px] text-slate-500 mt-1">
-                        <span>01:00 AM • Auto-retain 4 weeks</span>
-                    </div>
+                    <div class="text-xs font-semibold text-slate-500">Weekly Schedule</div>
+                    <div class="text-sm font-bold text-slate-900 mt-1.5">Sundays, 1:00 AM</div>
+                    <div class="text-[11px] text-emerald-700 mt-1 font-medium">Auto-retain 4 weeks</div>
                 </div>
             </div>
 

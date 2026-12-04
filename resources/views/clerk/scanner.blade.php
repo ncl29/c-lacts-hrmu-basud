@@ -31,23 +31,23 @@
     </div>
 
     <!-- Station Location Header -->
-    <div class="bg-white rounded-xl p-3.5 sm:p-6 border border-slate-200 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4">
-        <div class="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gov-50 text-gov-700 border border-gov-200 flex items-center justify-center text-xl sm:text-2xl shrink-0">
+    <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-10 h-10 rounded-xl bg-gov-50 text-gov-700 border border-gov-200 flex items-center justify-center text-xl shrink-0">
                 <i class="ph ph-barcode"></i>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <h1 class="text-base sm:text-xl font-bold text-slate-900 leading-tight">Document Physical Custody Terminal</h1>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Document Routing Terminal</h1>
                     @if($isMayorOffice)
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                            <i class="ph ph-seal-check text-sm sm:text-base"></i>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                            <i class="ph ph-seal-check text-sm"></i>
                             <span>Appointing Authority</span>
                         </span>
                     @endif
                 </div>
-                <div class="text-[11px] sm:text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span>Station: <strong class="text-slate-800">{{ $currentOffice->office_name }}</strong></span>
+                <div class="text-xs text-slate-500 mt-0.5 truncate">
+                    {{ $currentOffice->office_name }}
                 </div>
             </div>
         </div>

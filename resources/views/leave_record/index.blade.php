@@ -6,135 +6,113 @@
 <div class="space-y-6">
 
     <!-- Top Action Bar & Employee Selector -->
-    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5 w-full">
-        <!-- Row 1: Employee Selector & Primary Action Group -->
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-            
-            <!-- Employee Selector & Badges -->
-            <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
-                    <i class="ph ph-identification-card text-2xl"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Leave Record Management</span>
-                    </div>
-                    <form id="employeeSelectForm" method="GET" action="{{ route('hr.leave-records.index') }}" class="flex flex-wrap items-center gap-2 mt-1">
-                        <!-- Hidden input containing selected employee ID -->
-                        <input type="hidden" name="employee_id" id="selected_employee_id" value="{{ $employee->employee_id }}">
+    <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-4 sm:p-5 w-full space-y-3">
+        <!-- Row 1: Employee Selector & Print Action -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <form id="employeeSelectForm" method="GET" action="{{ route('hr.leave-records.index') }}" class="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+                <input type="hidden" name="employee_id" id="selected_employee_id" value="{{ $employee->employee_id }}">
 
-                        <!-- Typeable Searchable Employee Combobox -->
-                        <div class="relative min-w-0 w-full max-w-full sm:max-w-sm lg:max-w-md" id="employeeComboboxWrapper">
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                                    <i class="ph ph-magnifying-glass text-sm"></i>
-                                </div>
-                                <input 
-                                    type="text" 
-                                    id="employeeSearchInput" 
-                                    autocomplete="off"
-                                    spellcheck="false"
-                                    value="{{ $employee->full_name }} ({{ $employee->control_no }}) - {{ $employee->office->office_name ?? 'LGU Basud' }}"
-                                    placeholder="Type employee name, badge #, or office..." 
-                                    class="w-full pl-9 pr-14 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 focus:border-gov-600 rounded-xl focus:ring-2 focus:ring-gov-600/20 focus:outline-none transition shadow-2xs cursor-text"
-                                >
-                                <div class="absolute inset-y-0 right-0 pr-1.5 flex items-center gap-0.5">
-                                    <button 
-                                        type="button" 
-                                        id="clearEmployeeSearchBtn" 
-                                        class="p-1 text-slate-400 hover:text-slate-600 rounded-md transition focus:outline-none cursor-pointer"
-                                        title="Clear to type a new search"
-                                    >
-                                        <i class="ph ph-x text-xs"></i>
-                                    </button>
-                                    <button 
-                                        type="button" 
-                                        id="toggleEmployeeDropdownBtn" 
-                                        class="p-1 text-slate-400 hover:text-slate-600 rounded-md transition focus:outline-none cursor-pointer"
-                                        title="Show all municipal personnel"
-                                    >
-                                        <i class="ph ph-caret-down text-xs transition-transform duration-150" id="employeeCaretIcon"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Filterable Floating Autocomplete Dropdown List -->
-                            <div 
-                                id="employeeDropdownList" 
-                                class="hidden absolute z-50 left-0 right-0 mt-1 max-h-72 overflow-y-auto bg-white rounded-xl shadow-2xl border border-slate-200 divide-y divide-slate-100 text-xs text-slate-700"
-                            ></div>
+                <!-- Typeable Searchable Employee Combobox -->
+                <div class="relative min-w-0 w-full sm:max-w-sm lg:max-w-md" id="employeeComboboxWrapper">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="ph ph-magnifying-glass text-sm"></i>
                         </div>
-                        <span class="px-2.5 py-1 text-xs font-semibold text-slate-500 bg-slate-100 rounded-full border border-slate-200 font-mono">
-                            {{ $records->count() }} entries
-                        </span>
-                        
-                        <!-- Selected Employee Monthly Accrual Status -->
-                        @if($isCurrentMonthAccrued)
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300" title="{{ $currentMonthDate->format('F Y') }} monthly earned credits already posted">
-                                <i class="ph ph-check-circle text-emerald-600"></i>
-                                <span>{{ $currentMonthDate->format('M Y') }} Accrued</span>
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-300" title="Awaiting {{ $currentMonthDate->format('F Y') }} 1.25 VL/SL credit">
-                                <i class="ph ph-clock text-amber-600"></i>
-                                <span>Pending {{ $currentMonthDate->format('M Y') }}</span>
-                            </span>
-                        @endif
-                    </form>
-                </div>
-            </div>
+                        <input 
+                            type="text" 
+                            id="employeeSearchInput" 
+                            autocomplete="off"
+                            spellcheck="false"
+                            value="{{ $employee->full_name }} ({{ $employee->control_no }}) - {{ $employee->office->office_name ?? 'LGU Basud' }}"
+                            placeholder="Search employee name, badge #, or office..." 
+                            class="w-full pl-9 pr-14 py-2 text-xs sm:text-sm font-semibold text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 focus:border-gov-600 rounded-lg focus:ring-2 focus:ring-gov-600/20 focus:outline-none transition cursor-text min-h-10"
+                        >
+                        <div class="absolute inset-y-0 right-0 pr-1.5 flex items-center gap-0.5">
+                            <button 
+                                type="button" 
+                                id="clearEmployeeSearchBtn" 
+                                class="p-1 text-slate-400 hover:text-slate-600 rounded-md transition focus:outline-none cursor-pointer"
+                                title="Clear to type a new search"
+                            >
+                                <i class="ph ph-x text-xs"></i>
+                            </button>
+                            <button 
+                                type="button" 
+                                id="toggleEmployeeDropdownBtn" 
+                                class="p-1 text-slate-400 hover:text-slate-600 rounded-md transition focus:outline-none cursor-pointer"
+                                title="Show all municipal personnel"
+                            >
+                                <i class="ph ph-caret-down text-xs transition-transform duration-150" id="employeeCaretIcon"></i>
+                            </button>
+                        </div>
+                    </div>
 
-            <!-- Primary Actions for Current Employee -->
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0 w-full sm:w-auto">
-                <!-- Print Official Cardstock -->
+                    <!-- Filterable Floating Autocomplete Dropdown List -->
+                    <div 
+                        id="employeeDropdownList" 
+                        class="hidden absolute z-50 left-0 right-0 mt-1 max-h-72 overflow-y-auto bg-white rounded-xl shadow-2xl border border-slate-200 divide-y divide-slate-100 text-xs text-slate-700"
+                    ></div>
+                </div>
+
+                <!-- Selected Employee Monthly Accrual Status -->
+                @if($isCurrentMonthAccrued)
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200" title="{{ $currentMonthDate->format('F Y') }} monthly earned credits already posted">
+                        <i class="ph ph-check-circle text-emerald-600"></i>
+                        <span>{{ $currentMonthDate->format('M Y') }} Accrued</span>
+                    </span>
+                @else
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200" title="Awaiting {{ $currentMonthDate->format('F Y') }} 1.25 VL/SL credit">
+                        <i class="ph ph-clock text-amber-600"></i>
+                        <span>Pending {{ $currentMonthDate->format('M Y') }}</span>
+                    </span>
+                @endif
+            </form>
+
+            <!-- Primary Action -->
+            <div class="flex items-center gap-2 shrink-0">
                 <a 
                     href="{{ route('hr.leave-records.print', $employee->employee_id) }}" 
                     target="_blank" 
-                    class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-900 text-white transition flex items-center justify-center gap-2 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-700 flex-1 sm:flex-none min-h-[38px]"
+                    class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-900 text-white transition inline-flex items-center justify-center gap-1.5 shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-700 min-h-10"
                     title="Print Civil Service Form No. 41 Official Cardstock"
                 >
                     <i class="ph ph-printer text-sm"></i>
                     <span>Print Cardstock</span>
                 </a>
-
-
             </div>
         </div>
 
         <!-- Row 2: Ledger Actions Toolbar -->
-        <div class="pt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Partial Month / Prorated Entry (Table II) -->
                 <button 
                     type="button" 
                     onclick="openModal('proratedModal')" 
-                    class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer" 
+                    class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition inline-flex items-center gap-1.5 cursor-pointer" 
                     title="Credit earned leave for employees who started mid-month or rendered partial service (CSC Table II)"
                 >
                     <i class="ph ph-calendar-plus text-sm text-slate-600"></i>
-                    <span>+ Partial Month (Prorated)</span>
+                    <span>Partial Month</span>
                 </button>
 
-                <!-- Days of Service (Table II Reference) -->
                 <button 
                     type="button" 
                     onclick="openModal('tableIIModal')" 
-                    class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer" 
+                    class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition inline-flex items-center gap-1.5 cursor-pointer" 
                     title="View CSC Table II: Daily Leave Credits Earned (1-30 days of service)"
                 >
                     <i class="ph ph-table text-sm text-slate-600"></i>
-                    <span>Days of Service (Table II)</span>
+                    <span>Table II Reference</span>
                 </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Recalculate Balances -->
                 <form id="recalculateForm" method="POST" action="{{ route('hr.leave-records.recalculate', $employee->employee_id) }}" class="inline">
                     @csrf
                     <button 
                         type="submit" 
                         id="btnRecalculate"
-                        class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 transition flex items-center gap-1.5 border border-slate-300 cursor-pointer shadow-2xs disabled:opacity-75 disabled:cursor-not-allowed" 
+                        class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-700 transition inline-flex items-center gap-1.5 border border-slate-300 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed" 
                         title="Re-computes all subsequent balances in chronological order"
                     >
                         <i id="recalculateIcon" class="ph ph-arrows-clockwise text-sm text-slate-600"></i>
@@ -142,13 +120,12 @@
                     </button>
                 </form>
 
-                <!-- Update All Leave Records (Earned at start of month) -->
                 <form method="POST" action="{{ route('hr.leave-records.update-all') }}" class="inline" onsubmit="return openConfirmActionModal(this, 'Update All Leave Records', 'Update all municipal personnel leave records to ensure every month begins with an Earned row (1.25 VL / 1.25 SL) in chronological sequence?', 'Update All Records', 'gov');">
                     @csrf
                     <input type="hidden" name="employee_id" value="{{ $employee->employee_id }}">
                     <button 
                         type="submit" 
-                        class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 transition flex items-center gap-1.5 border border-slate-300 cursor-pointer shadow-2xs" 
+                        class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-700 transition inline-flex items-center gap-1.5 border border-slate-300 cursor-pointer" 
                         title="Ensures all months begin with 'Earned' in Particular and 1.25 in Earned days across all employees"
                     >
                         <i class="ph ph-calendar-check text-sm text-slate-600"></i>

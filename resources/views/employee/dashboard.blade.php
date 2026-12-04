@@ -30,102 +30,88 @@
         </div>
     @endif
 
-    <!-- Profile Header & Switcher Strip -->
-    <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-slate-100 border-2 border-slate-300 flex items-center justify-center text-slate-900 font-black text-xl sm:text-2xl shadow-xs shrink-0">
-                {{ substr($employee->full_name, 0, 1) }}
-            </div>
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <h1 class="text-xl sm:text-3xl font-black text-slate-950 truncate max-w-full">{{ $employee->full_name }}</h1>
-                    <span class="inline-flex items-center px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shrink-0">
-                        {{ $employee->employment_type }}
-                    </span>
+    <!-- Profile Header & Quick Actions -->
+    <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gov-50 border border-gov-200 flex items-center justify-center text-gov-800 font-bold text-lg sm:text-xl shrink-0">
+                    {{ substr($employee->full_name, 0, 1) }}
                 </div>
-                <div class="text-xs sm:text-sm font-semibold text-slate-700 flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                    <span class="flex items-center gap-1.5"><i class="ph ph-identification-badge text-slate-700 text-base sm:text-lg"></i> Emp ID <strong class="font-mono text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">{{ $employee->employee_no }}</strong></span>
-                    <span class="text-slate-400 hidden min-[360px]:inline">•</span>
-                    <span class="flex items-center gap-1.5"><i class="ph ph-briefcase text-slate-700 text-base sm:text-lg"></i> {{ $employee->position }}</span>
-                    <span class="text-slate-400 hidden min-[360px]:inline">•</span>
-                    <span class="flex items-center gap-1.5"><i class="ph ph-buildings text-slate-700 text-base sm:text-lg"></i> {{ $employee->office->office_name ?? 'Municipal Office' }}</span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="text-lg sm:text-2xl font-bold text-slate-900 truncate">{{ $employee->full_name }}</h1>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+                            {{ $employee->employment_type }}
+                        </span>
+                    </div>
+                    <div class="text-xs sm:text-sm text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                        <span class="font-mono font-semibold text-slate-800">#{{ $employee->employee_no }}</span>
+                        <span class="text-slate-300">•</span>
+                        <span>{{ $employee->position }}</span>
+                        <span class="text-slate-300">•</span>
+                        <span>{{ $employee->office->office_name ?? 'Municipal Office' }}</span>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Employee Switcher & Quick Actions -->
-        <div class="flex flex-col gap-3 w-full lg:w-auto lg:items-end shrink-0 min-w-0">
-            @if(Auth::user() && in_array(Auth::user()->role, ['admin', 'hrmu_staff']))
-                <form method="GET" action="{{ route('employee.dashboard') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto min-w-0">
-                    <label for="emp_switch" class="text-xs font-bold text-slate-700 whitespace-nowrap shrink-0">Review Ledger:</label>
-                    <select id="emp_switch" name="employee_id" onchange="this.form.submit()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 text-slate-900 font-bold focus:ring-2 focus:ring-gov-600 w-full sm:flex-1 lg:w-72 truncate min-w-0 max-w-full min-h-10">
-                        @foreach($allEmployees as $emp)
-                            <option value="{{ $emp->employee_id }}" {{ $emp->employee_id == $employee->employee_id ? 'selected' : '' }}>
-                                {{ $emp->full_name }} ({{ $emp->office->office_name ?? 'LGU' }})
-                            </option>
-                        @endforeach
-                    </select>
-                </form>
-            @endif
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-                <button type="button" onclick="openLimitsModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 rounded-lg text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer border border-slate-300 min-h-10 sm:min-h-11 w-full sm:flex-1 lg:flex-initial lg:w-auto whitespace-nowrap">
-                    <i class="ph ph-scales text-base sm:text-lg text-slate-700"></i>
-                    <span>Check Limits</span>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" onclick="openLimitsModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-300 min-h-10">
+                    <i class="ph ph-scales text-base"></i>
+                    <span>Limits</span>
                 </button>
 
-                <a href="{{ route('employee.leave-record') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 rounded-lg text-xs sm:text-sm font-bold shadow-2xs transition cursor-pointer border border-slate-300 min-h-10 sm:min-h-11 w-full sm:flex-1 lg:flex-initial lg:w-auto whitespace-nowrap">
-                    <i class="ph ph-notebook text-base sm:text-lg"></i>
+                <a href="{{ route('employee.leave-record') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-300 min-h-10">
+                    <i class="ph ph-notebook text-base"></i>
                     <span>Leave Record</span>
                 </a>
 
-                <button type="button" onclick="openFilingOptionModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-10 sm:min-h-11 w-full sm:flex-1 lg:flex-initial lg:w-auto whitespace-nowrap">
-                    <i class="ph ph-plus-circle text-base sm:text-lg"></i>
+                <button type="button" onclick="openFilingOptionModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-10">
+                    <i class="ph ph-plus-circle text-base"></i>
                     <span>File Application</span>
                 </button>
             </div>
         </div>
+
+        @if(Auth::user() && in_array(Auth::user()->role, ['admin', 'hrmu_staff']))
+            <form method="GET" action="{{ route('employee.dashboard') }}" class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label for="emp_switch" class="text-xs font-semibold text-slate-500">Viewing Employee Ledger</label>
+                <select id="emp_switch" name="employee_id" onchange="this.form.submit()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 text-slate-800 font-semibold focus:ring-2 focus:ring-gov-600 w-full sm:w-80 truncate min-h-10">
+                    @foreach($allEmployees as $emp)
+                        <option value="{{ $emp->employee_id }}" {{ $emp->employee_id == $employee->employee_id ? 'selected' : '' }}>
+                            {{ $emp->full_name }} ({{ $emp->office->office_name ?? 'LGU' }})
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+        @endif
     </div>
 
     @if(isset($reminders) && $reminders['total_count'] > 0)
         <!-- ======================================================================= -->
         <!-- ON-SCREEN ACTION REMINDERS: UPCOMING LEAVE & 7-WORKING-DAY CANCELLATION -->
         <!-- ======================================================================= -->
-        <div id="employeeRemindersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs">
-            <div id="remindersHeader" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
-                <div class="flex items-start sm:items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-gov-100 text-gov-800 flex items-center justify-center font-bold shrink-0 mt-0.5 sm:mt-0">
-                        <i class="ph ph-bell text-lg"></i>
+        <div id="employeeRemindersSection" class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+            <div id="remindersHeader" class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-gov-50 text-gov-700 border border-gov-200 flex items-center justify-center shrink-0">
+                        <i class="ph ph-bell text-base"></i>
                     </div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h3 class="text-sm font-bold text-slate-900">Active Leave Reminders & Notices</h3>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-gov-100 text-gov-800 border border-gov-200">
-                                {{ $reminders['total_count'] }} Active
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap mt-0.5">
-                            <span>Upcoming leave dates & 7-working-day cancellation window</span>
-                            <span class="text-slate-300">•</span>
-                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                <i class="ph ph-envelope-simple text-xs"></i> Scheduled Email Reminders Active (9:00 AM)
-                            </span>
-                        </p>
-                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 truncate">Leave Reminders</h3>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-gov-50 text-gov-700 border border-gov-200 shrink-0">
+                        {{ $reminders['total_count'] }}
+                    </span>
                 </div>
 
-                <div class="flex items-center gap-2 self-end sm:self-auto">
-                    <button 
-                        type="button" 
-                        onclick="toggleRemindersCollapse()" 
-                        id="remindersToggleBtn"
-                        class="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 shadow-2xs transition cursor-pointer flex items-center gap-1.5"
-                        title="Show or hide active leave reminders & notices"
-                    >
-                        <i id="remindersToggleIcon" class="ph ph-caret-up text-sm"></i>
-                        <span id="remindersToggleText">Hide</span>
-                    </button>
-                </div>
+                <button 
+                    type="button" 
+                    onclick="toggleRemindersCollapse()" 
+                    id="remindersToggleBtn"
+                    class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition cursor-pointer flex items-center gap-1.5 shrink-0"
+                    title="Show or hide active leave reminders & notices"
+                >
+                    <i id="remindersToggleIcon" class="ph ph-caret-up text-sm"></i>
+                    <span id="remindersToggleText">Hide</span>
+                </button>
             </div>
 
             <!-- Reminders Cards Container (Visible by default) -->
@@ -133,59 +119,46 @@
                 
                 {{-- 1. UPCOMING LEAVE REMINDERS (Before Date of Leave) --}}
                 @foreach($reminders['upcoming'] as $rem)
-                    <div id="{{ $rem['id'] }}" class="relative rounded-lg p-3.5 border transition bg-white shadow-2xs {{ $rem['urgency'] === 'emerald' ? 'border-emerald-200' : ($rem['urgency'] === 'amber' ? 'border-amber-300 bg-amber-50/20' : 'border-sky-200 bg-sky-50/20') }} flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-start justify-between gap-2 mb-1.5">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold {{ $rem['urgency'] === 'emerald' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : ($rem['urgency'] === 'amber' ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-sky-100 text-sky-800 border border-sky-200') }}">
-                                        <i class="ph {{ $rem['icon'] }} text-xs"></i>
-                                        <span>{{ $rem['badge'] }}</span>
-                                    </span>
-                                    <span class="font-mono text-xs font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">{{ $rem['reference_code'] }}</span>
-                                </div>
-                                <span class="text-[11px] font-semibold text-slate-600 px-2 py-0.5 bg-slate-100 rounded shrink-0">
-                                    {{ $rem['status'] }}
+                    <div id="{{ $rem['id'] }}" class="rounded-lg p-3.5 border transition bg-white {{ $rem['urgency'] === 'emerald' ? 'border-emerald-200' : ($rem['urgency'] === 'amber' ? 'border-amber-200' : 'border-sky-200') }} flex flex-col justify-between gap-2.5">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold {{ $rem['urgency'] === 'emerald' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : ($rem['urgency'] === 'amber' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-sky-50 text-sky-800 border border-sky-200') }}">
+                                    <i class="ph {{ $rem['icon'] }} text-xs"></i>
+                                    <span>{{ $rem['badge'] }}</span>
                                 </span>
+                                <span class="font-mono text-xs font-semibold text-slate-500">{{ $rem['reference_code'] }}</span>
                             </div>
 
-                            <h4 class="text-sm font-bold text-slate-900 leading-snug">
+                            <h4 class="text-sm font-semibold text-slate-900 leading-snug">
                                 {{ $rem['headline'] }}
                             </h4>
-                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            <p class="text-xs text-slate-600 leading-relaxed">
                                 {{ $rem['message'] }}
                             </p>
-
-                            @if(!empty($rem['can_cancel']))
-                                <div class="mt-2.5 p-2 rounded bg-amber-50 border border-amber-200 flex items-start gap-1.5 text-xs text-amber-900">
-                                    <i class="ph ph-info text-amber-700 text-sm mt-0.5 shrink-0"></i>
-                                    <div>
-                                        <strong class="font-semibold">Cancellation Window Active:</strong>
-                                        <span>You can cancel until {{ $rem['cancel_deadline'] }} ({{ $rem['days_left'] }} working day{{ $rem['days_left'] > 1 ? 's' : '' }} remaining).</span>
-                                    </div>
-                                </div>
-                            @endif
                         </div>
 
-                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs gap-2">
-                            <span class="text-slate-500 font-medium truncate">
+                        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs gap-2">
+                            <span class="text-slate-500 truncate">
                                 {{ $rem['inclusive_dates'] }} ({{ $rem['days_requested'] }}d)
+                                @if(!empty($rem['can_cancel']))
+                                    • Cancel by {{ $rem['cancel_deadline'] }}
+                                @endif
                             </span>
                             <div class="flex items-center gap-2">
                                 @if(!empty($rem['can_cancel']))
                                     <button 
                                         type="button" 
                                         onclick="openCancelModal('{{ $rem['application_id'] }}', '{{ $rem['reference_code'] }}', '{{ $rem['cancel_deadline'] }}', {{ $rem['days_left'] }}, '{{ $rem['status'] }}')"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-rose-700 hover:text-rose-800 hover:bg-rose-50 border border-rose-300 rounded transition cursor-pointer shrink-0"
+                                        class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 border border-rose-200 rounded transition cursor-pointer shrink-0"
                                         title="Cancel application within the 7-working-day window"
                                     >
-                                        <i class="ph ph-x-circle text-sm"></i>
                                         <span>Cancel</span>
                                     </button>
                                 @endif
                                 <a 
                                     href="{{ $rem['action_url'] }}" 
                                     target="_blank" 
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-gov-700 hover:text-gov-800 hover:bg-gov-50 rounded transition shrink-0"
+                                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-gov-700 hover:bg-gov-50 rounded transition shrink-0"
                                 >
                                     <i class="ph ph-printer text-sm"></i>
                                     <span>{{ $rem['action_label'] }}</span>
@@ -197,39 +170,33 @@
 
                 {{-- 2. 7-WORKING-DAY CANCELLATION WINDOW REMINDERS (Before 7 Working Days End) --}}
                 @foreach($reminders['cancellations'] as $rem)
-                    <div id="{{ $rem['id'] }}" class="relative rounded-lg p-3.5 border transition bg-white shadow-2xs {{ $rem['urgency'] === 'rose' ? 'border-rose-300 bg-rose-50/30' : ($rem['urgency'] === 'amber' ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200') }} flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-start justify-between gap-2 mb-1.5">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold {{ $rem['urgency'] === 'rose' ? 'bg-rose-100 text-rose-800 border border-rose-200' : ($rem['urgency'] === 'amber' ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200') }}">
-                                        <i class="ph {{ $rem['icon'] }} text-xs"></i>
-                                        <span>{{ $rem['badge'] }}</span>
-                                    </span>
-                                    <span class="font-mono text-xs font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">{{ $rem['reference_code'] }}</span>
-                                </div>
-                                <span class="text-[11px] font-semibold text-slate-600 px-2 py-0.5 bg-slate-100 rounded shrink-0">
-                                    {{ $rem['status'] }}
+                    <div id="{{ $rem['id'] }}" class="rounded-lg p-3.5 border transition bg-white {{ $rem['urgency'] === 'rose' ? 'border-rose-200' : ($rem['urgency'] === 'amber' ? 'border-amber-200' : 'border-slate-200') }} flex flex-col justify-between gap-2.5">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold {{ $rem['urgency'] === 'rose' ? 'bg-rose-50 text-rose-800 border border-rose-200' : ($rem['urgency'] === 'amber' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200') }}">
+                                    <i class="ph {{ $rem['icon'] }} text-xs"></i>
+                                    <span>{{ $rem['badge'] }}</span>
                                 </span>
+                                <span class="font-mono text-xs font-semibold text-slate-500">{{ $rem['reference_code'] }}</span>
                             </div>
 
-                            <h4 class="text-sm font-bold text-slate-900 leading-snug">
+                            <h4 class="text-sm font-semibold text-slate-900 leading-snug">
                                 {{ $rem['headline'] }}
                             </h4>
-                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                            <p class="text-xs text-slate-600 leading-relaxed">
                                 {{ $rem['message'] }}
                             </p>
                         </div>
 
-                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
-                            <span class="text-slate-500 font-medium truncate">
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
+                            <span class="text-slate-500 truncate">
                                 Deadline: <strong class="text-slate-700">{{ $rem['deadline'] }}</strong>
                             </span>
                             <button 
                                 type="button" 
                                 onclick="openCancelModal('{{ $rem['application_id'] }}', '{{ $rem['reference_code'] }}', '{{ $rem['cancel_deadline'] }}', {{ $rem['days_left'] }}, '{{ $rem['status'] }}')"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-rose-700 hover:text-rose-800 hover:bg-rose-50 border border-rose-200 rounded transition cursor-pointer shrink-0"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 border border-rose-200 rounded transition cursor-pointer shrink-0"
                             >
-                                <i class="ph ph-x-circle text-sm"></i>
                                 <span>{{ $rem['action_label'] }}</span>
                             </button>
                         </div>
@@ -242,102 +209,66 @@
 
     <!-- Top Section: Certified Leave Balances (3 Decimal Places) -->
     <div>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3.5">
-            <h2 class="text-lg sm:text-xl font-black text-slate-950 flex items-center gap-2">
-                <i class="ph ph-wallet text-xl text-slate-800"></i>
-                <span>Certified Leave Balances (Year {{ $currentYear }})</span>
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="ph ph-wallet text-lg text-gov-700"></i>
+                <span>Leave Balances ({{ $currentYear }})</span>
             </h2>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <!-- Vacation Leave Card (Primary) -->
-            <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 border-t-gov-700 shadow-xs flex flex-col justify-between hover:shadow-md transition">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider font-mono truncate">Vacation Leave</span>
-                        <span class="text-[9px] sm:text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gov-50 text-gov-700 border border-gov-200 shrink-0">VL</span>
-                    </div>
-                    <div class="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums mt-1">
-                        {{ number_format($balances->get('VL')?->balance ?? 0.000, 3) }}
-                    </div>
+            <!-- Vacation Leave Card -->
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-slate-500 truncate">Vacation Leave</span>
+                    <span class="text-[11px] font-mono font-semibold text-gov-700">VL</span>
                 </div>
-                <div class="text-[10px] min-[400px]:text-xs text-slate-500 mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span class="font-medium truncate">Cumulative w/ Pay</span>
-                    <span class="text-gov-700 font-bold font-mono shrink-0">+1.250/mo</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">
+                    {{ number_format($balances->get('VL')?->balance ?? 0.000, 3) }}
                 </div>
+                <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">+1.250 days / mo</div>
             </div>
 
-            <!-- Sick Leave Card (Primary) -->
-            <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 border-t-emerald-600 shadow-xs flex flex-col justify-between hover:shadow-md transition">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider font-mono truncate">Sick Leave</span>
-                        <span class="text-[9px] sm:text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">SL</span>
-                    </div>
-                    <div class="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums mt-1">
-                        {{ number_format($balances->get('SL')?->balance ?? 0.000, 3) }}
-                    </div>
+            <!-- Sick Leave Card -->
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-slate-500 truncate">Sick Leave</span>
+                    <span class="text-[11px] font-mono font-semibold text-emerald-700">SL</span>
                 </div>
-                <div class="text-[10px] min-[400px]:text-xs text-slate-500 mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span class="font-medium truncate">Medical / Illness</span>
-                    <span class="text-emerald-700 font-bold font-mono shrink-0">+1.250/mo</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">
+                    {{ number_format($balances->get('SL')?->balance ?? 0.000, 3) }}
                 </div>
+                <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">+1.250 days / mo</div>
             </div>
 
-            <!-- Total Paid Leave Credits Card (VL + SL Combined) -->
-            <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 border-t-slate-700 shadow-xs flex flex-col justify-between hover:shadow-md transition">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider font-mono truncate">Total Paid Leave</span>
-                        <span class="text-[9px] sm:text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 shrink-0">VL + SL</span>
-                    </div>
-                    <div class="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums mt-1">
-                        {{ number_format($monetizationInfo['combined_total'] ?? ((float)($balances->get('VL')?->balance ?? 0) + (float)($balances->get('SL')?->balance ?? 0)), 3) }}
-                    </div>
+            <!-- Total Paid Leave Credits Card -->
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-slate-500 truncate">Total Paid Leave</span>
+                    <span class="text-[11px] font-mono font-semibold text-slate-500">VL + SL</span>
                 </div>
-                <div class="text-[10px] min-[400px]:text-xs text-slate-500 mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span class="font-medium truncate">Combined Balance</span>
-                    <span class="text-slate-700 font-bold font-mono shrink-0">+2.500/mo</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono tracking-tight tabular-nums">
+                    {{ number_format($monetizationInfo['combined_total'] ?? ((float)($balances->get('VL')?->balance ?? 0) + (float)($balances->get('SL')?->balance ?? 0)), 3) }}
                 </div>
+                <div class="text-xs text-slate-500 pt-2 border-t border-slate-100">Combined credits</div>
             </div>
 
-            <!-- Dedicated Monetization Limit Card (CSC Rule: Min 15 VL Days, Retain 5 VL Days) -->
-            <div class="bg-white rounded-xl p-3 sm:p-4 border border-slate-200 border-t-4 {{ $monetizationInfo['is_eligible'] ? 'border-t-amber-500' : 'border-t-slate-400' }} shadow-xs flex flex-col justify-between hover:shadow-md transition">
-                <div>
-                    <div class="flex items-center justify-between gap-1 mb-1">
-                        <span class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider font-mono truncate">Monetization Limit</span>
-                        <span class="text-[9px] sm:text-[10px] font-mono font-bold px-1.5 py-0.5 rounded {{ $monetizationInfo['is_eligible'] ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }} shrink-0">
-                            {{ $monetizationInfo['is_eligible'] ? 'ELIGIBLE' : 'NOT ELIGIBLE' }}
-                        </span>
-                    </div>
-
-                    <div class="text-xl min-[400px]:text-2xl sm:text-3xl lg:text-4xl font-extrabold {{ $monetizationInfo['is_eligible'] ? 'text-amber-600' : 'text-slate-400' }} font-mono tracking-tight tabular-nums mt-1">
-                        {{ number_format($monetizationInfo['max_monetizable'], 3) }}
-                        <span class="text-[10px] sm:text-xs font-semibold text-slate-500 font-sans tracking-normal">days</span>
-                    </div>
-
-                    <div class="mt-1 text-[10px] min-[400px]:text-[11px] sm:text-xs leading-snug">
-                        @if($monetizationInfo['is_eligible'])
-                            <p class="text-slate-600 font-medium line-clamp-2 sm:line-clamp-none">
-                                Max allowable conversion (retains 5d buffer).
-                            </p>
-                        @else
-                            <p class="text-rose-700 font-medium line-clamp-2 sm:line-clamp-none">
-                                Need <strong class="font-mono text-rose-900 font-bold">{{ number_format($monetizationInfo['remaining_needed'] ?? $monetizationInfo['regular']['remaining_needed'] ?? 0.000, 3) }}</strong> more VL days.
-                            </p>
-                        @endif
-                    </div>
+            <!-- Monetization Limit Card -->
+            <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-semibold text-slate-500 truncate">Monetizable</span>
+                    <span class="text-[11px] font-semibold {{ $monetizationInfo['is_eligible'] ? 'text-amber-700' : 'text-slate-400' }}">
+                        {{ $monetizationInfo['is_eligible'] ? 'Eligible' : 'Locked' }}
+                    </span>
                 </div>
-
-                <div class="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-[10px] min-[400px]:text-[11px] font-medium text-slate-400 font-mono truncate">CS Form 41</span>
+                <div class="text-2xl sm:text-3xl font-extrabold {{ $monetizationInfo['is_eligible'] ? 'text-amber-600' : 'text-slate-400' }} font-mono tracking-tight tabular-nums">
+                    {{ number_format($monetizationInfo['max_monetizable'], 3) }}
+                </div>
+                <div class="text-xs pt-2 border-t border-slate-100 truncate">
                     @if($monetizationInfo['is_eligible'])
-                        <span class="inline-flex items-center gap-1 text-[10px] min-[400px]:text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-mono shrink-0">
-                            <i class="ph-bold ph-coins text-xs text-amber-600"></i>
-                            <span>Max 30d/Yr</span>
-                        </span>
+                        <span class="text-slate-500">Retains 5d VL buffer</span>
                     @else
-                        <span class="text-[10px] min-[400px]:text-[11px] font-bold text-slate-400 italic shrink-0">15.000 VL Req.</span>
+                        <span class="text-rose-600 font-medium">Needs {{ number_format($monetizationInfo['remaining_needed'] ?? $monetizationInfo['regular']['remaining_needed'] ?? 0.000, 3) }} VL</span>
                     @endif
                 </div>
             </div>
@@ -346,29 +277,27 @@
 
     <!-- Bottom Section: Leave Applications & Physical Document Tracker (DGV) -->
     <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h3 class="text-lg font-black text-slate-950 flex items-center gap-2">
-                    <i class="ph-bold ph-clock-counter-clockwise text-gov-700 text-xl"></i>
-                    <span>Leave Applications & Physical Paper Movement</span>
-                </h3>
-            </div>
-            <div class="text-xs sm:text-sm font-bold text-slate-700 font-mono bg-slate-100 px-3 py-1 rounded-lg border border-slate-200">
-                Showing {{ $applications->total() }} record/s
-            </div>
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-3">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="ph ph-clock-counter-clockwise text-gov-700 text-lg"></i>
+                <span>Leave Applications</span>
+            </h3>
+            <span class="text-xs font-medium text-slate-500 font-mono">
+                {{ $applications->total() }} record/s
+            </span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-800">
-                <thead class="bg-slate-900 text-slate-200 text-xs font-bold uppercase tracking-wider font-mono border-b border-slate-800">
+                <thead class="bg-slate-50 text-slate-600 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
                     <tr>
-                        <th class="py-3 px-3 sm:px-4">Reference</th>
-                        <th class="py-3 px-3 sm:px-4">Leave Type</th>
+                        <th class="py-3 px-4">Reference</th>
+                        <th class="py-3 px-4">Leave Type</th>
                         <th class="py-3 px-4 hidden sm:table-cell">Inclusive Dates</th>
                         <th class="py-3 px-4 text-center hidden md:table-cell">Days</th>
-                        <th class="py-3 px-4 hidden lg:table-cell">Physical Location</th>
-                        <th class="py-3 px-3 sm:px-4">Status</th>
-                        <th class="py-3 px-3 sm:px-4 text-right">Actions</th>
+                        <th class="py-3 px-4 hidden lg:table-cell">Location</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
