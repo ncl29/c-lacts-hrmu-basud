@@ -295,7 +295,7 @@
             @csrf
             <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-3">
                 <p class="text-xs text-slate-600">
-                    Add an official HRMU note or remark to this application's routing log. *(Only the Department Head or Mayor can cancel leave applications.)*
+                    Add an HRMU remark to the routing log.
                 </p>
                 <div>
                     <label for="hr_remark_input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -338,7 +338,7 @@
             @csrf
             <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-3">
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Recall this already-approved leave due to unforeseen circumstances (e.g., typhoon, calamity, or urgent exigency of service). The status will change to <strong>Recalled</strong> and deducted leave credits will be restored.
+                    Recall this approved leave and restore deducted credits.
                 </p>
                 <div>
                     <label for="recall_reason_input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -381,7 +381,7 @@
             @csrf
             <div class="overflow-y-auto flex-1 min-h-0 p-5 space-y-3">
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Attach the physically approved <strong>Letter of Request addressed to the Mayor</strong> (PDF, JPG, or PNG) to this approved monetization application.
+                    Attach the Mayor-approved Letter of Request (PDF, JPG, or PNG).
                 </p>
                 <div>
                     <label for="hr_approved_letter_input" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">

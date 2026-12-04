@@ -604,7 +604,6 @@
                     </div>
                     <div>
                         <h3 class="text-sm sm:text-base font-bold text-slate-900">Working Days &amp; Basud Holiday Calendar</h3>
-                        <p class="text-xs text-slate-500">Configure municipal working days and click any date on the calendar to add Basud local holidays.</p>
                     </div>
                 </div>
             </div>
@@ -1188,7 +1187,7 @@
             </div>
 
             <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 leading-relaxed">
-                Continuing will automatically update this employee's CS Form 41 leave records, regenerate monthly accruals from the new start date, and recalculate VL/SL balances.
+                This will recalculate CS Form 41 records and VL/SL balances from the new date.
             </p>
         </div>
 
@@ -1253,7 +1252,6 @@
                 </div>
                 <div>
                     <h3 class="text-sm font-bold text-white">Import Employee Data (CSV / Excel)</h3>
-                    <p class="text-xs text-slate-300 font-mono">Download the editable CSV file, fill it out, then upload</p>
                 </div>
             </div>
             <button type="button" onclick="closeImportUsersModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close modal">
@@ -1267,7 +1265,7 @@
                 <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-3">
                     <div class="text-xs text-slate-700">
                         <div class="font-bold text-slate-900">Editable CSV Format</div>
-                        <div class="text-[11px] text-slate-500">Download this blank CSV file to fill out employee details in Excel.</div>
+                        <div class="text-[11px] text-slate-500">Blank CSV template for Excel.</div>
                     </div>
                     <a href="{{ route('admin.users.import-template') }}" class="px-3 py-2 bg-white hover:bg-slate-100 text-gov-700 border border-slate-300 rounded-lg text-xs font-semibold shrink-0 inline-flex items-center gap-1.5">
                         <i class="ph ph-download-simple text-sm"></i>

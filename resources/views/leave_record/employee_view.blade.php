@@ -351,7 +351,6 @@
                 <div class="p-8 text-center text-slate-500">
                     <i class="ph ph-receipt text-3xl text-slate-400 block mb-2"></i>
                     <span class="font-bold text-base text-slate-800">No Leave Record Entries Recorded</span>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Your starting balances and approved applications will be reflected here.</p>
                 </div>
             @endforelse
 

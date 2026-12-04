@@ -197,7 +197,7 @@
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-slate-400">
                         <div class="flex items-center gap-2">
                             <i class="ph ph-lightbulb text-base shrink-0"></i>
-                            <span>Tip: Hold the QR slip steady about <strong>15–25 cm</strong> from the lens.</span>
+                            <span>Hold QR 15–25 cm from lens.</span>
                         </div>
 
                         <!-- Photo Upload Fallback -->
@@ -216,7 +216,7 @@
                     <div class="mb-3 pb-3 border-b border-slate-200 flex items-center justify-between gap-2 text-xs text-gov-800">
                         <span class="font-semibold flex items-center gap-1">
                             <i class="ph ph-eye text-base"></i>
-                            <span>Document Preview Only — Verify details below before clicking "Update Routing Log"</span>
+                            <span>Preview — verify details before updating.</span>
                         </span>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -990,12 +990,8 @@
                                         ${app.workflow_state?.title || 'Desk Routing Actions Finished'}
                                     </h4>
                                     <p class="text-xs text-slate-700 mt-1 leading-relaxed">
-                                        ${app.suggested_reason || 'All required routing actions for your desk have been completed and dispatched. No further action is required at this station.'}
+                                        ${app.suggested_reason || 'All required routing actions for your desk have been completed.'}
                                     </p>
-                                    <div class="mt-3 p-3 bg-white rounded-xl border border-gov-200 text-xs text-slate-600 flex items-center gap-2">
-                                        <i class="ph ph-info text-base shrink-0"></i>
-                                        <span>The physical document is en route or undergoing review at the next destination. Routing actions at this desk are locked to prevent premature or duplicate records.</span>
-                                    </div>
                                     ${recallPanelHtml}
                                 </div>
                             </div>
