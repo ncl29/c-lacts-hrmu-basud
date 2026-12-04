@@ -151,7 +151,7 @@
                 <select
                     id="hrCardPageSelect"
                     onchange="switchHrCardPage(this.value)"
-                    class="w-full sm:w-auto min-w-[200px] px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-xs font-bold font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer"
+                    class="w-full sm:w-auto min-w-0 sm:min-w-[200px] px-3 py-2 min-h-[40px] rounded-lg border border-slate-300 bg-white text-xs font-bold font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer"
                 >
                     @foreach($hrPages as $pIdx => $pRecs)
                         <option value="{{ $pIdx + 1 }}" {{ $pIdx === 0 ? 'selected' : '' }}>
@@ -962,16 +962,18 @@ $daysNum = preg_replace('/[^0-9]/', '', $item->input_value);
                 <div class="bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 border-b border-amber-200">
                     Hours (1 to 8 Hours)
                 </div>
-                <table class="w-full text-xs font-mono">
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach($tableIVHours as $h)
-                            <tr class="hover:bg-slate-50">
-                                <td class="px-3 py-1.5 font-sans font-semibold text-slate-800">{{ $h->input_value }}</td>
-                                <td class="px-3 py-1.5 text-right font-bold text-slate-900">{{ $h->day_equivalent }} day</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs font-mono">
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($tableIVHours as $h)
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-3 py-1.5 font-sans font-semibold text-slate-800">{{ $h->input_value }}</td>
+                                    <td class="px-3 py-1.5 text-right font-bold text-slate-900">{{ $h->day_equivalent }} day</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- Minutes -->
@@ -979,7 +981,7 @@ $daysNum = preg_replace('/[^0-9]/', '', $item->input_value);
                 <div class="bg-sky-50 px-3 py-2 text-xs font-bold text-sky-900 border-b border-sky-200">
                     Minutes (Sample Discrete Lookups)
                 </div>
-                <div class="max-h-[300px] overflow-y-auto">
+                <div class="max-h-[300px] overflow-y-auto overflow-x-auto">
                     <table class="w-full text-xs font-mono">
                         <tbody class="divide-y divide-slate-100">
                             @foreach($tableIVMinutes as $m)

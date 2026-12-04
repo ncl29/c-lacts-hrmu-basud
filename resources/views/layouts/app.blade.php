@@ -626,7 +626,7 @@
         @endauth
 
         <!-- Main Content Area Column (Offset by stationary sidebar width on desktop) -->
-        <div id="mainContentColumn" class="flex-1 flex flex-col min-w-0 bg-slate-50 md:ml-72 transition-[margin] duration-200 ease-in-out">
+        <div id="mainContentColumn" class="flex-1 flex flex-col min-w-0 overflow-x-hidden bg-slate-50 md:ml-72 transition-[margin] duration-200 ease-in-out">
             <!-- Centered Cancellation Confirmation Floating Dialog Modal -->
             @if(session('cancellation_success') || (session('success') && str_contains(session('success'), 'has been successfully cancelled')) || (session('success') && str_contains(session('success'), 'has been cancelled within the 7-working-day period')))
                 @php
