@@ -335,12 +335,10 @@
                                 class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400"
                                 title="Notifications"
                             >
-                                <i class="ph-bold ph-bell text-lg {{ $unreadNotifCount > 0 ? 'text-amber-400' : 'text-slate-300' }}"></i>
-                                @if($unreadNotifCount > 0)
-                                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border border-slate-900">
-                                        {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
-                                    </span>
-                                @endif
+                                <i id="notificationBellIcon" class="ph-bold ph-bell text-lg {{ $unreadNotifCount > 0 ? 'text-amber-400' : 'text-slate-300' }}"></i>
+                                <span id="notificationUnreadBadge" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border border-slate-900">
+                                    {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
+                                </span>
                             </button>
 
                             <div
@@ -352,21 +350,17 @@
                                 <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
                                         <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">Notifications</span>
-                                        @if($unreadNotifCount > 0)
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">{{ $unreadNotifCount }} unread</span>
-                                        @endif
+                                        <span id="notificationUnreadPill" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">{{ $unreadNotifCount }} unread</span>
                                     </div>
-                                    @if($unreadNotifCount > 0)
-                                        <form method="POST" action="{{ route('notifications.read-all') }}">
-                                            @csrf
-                                            <button type="submit" class="text-[11px] font-semibold text-gov-700 hover:text-gov-900 cursor-pointer">
-                                                Mark all read
-                                            </button>
-                                        </form>
-                                    @endif
+                                    <form id="notificationMarkAllForm" method="POST" action="{{ route('notifications.read-all') }}" class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }}">
+                                        @csrf
+                                        <button type="submit" class="text-[11px] font-semibold text-gov-700 hover:text-gov-900 cursor-pointer">
+                                            Mark all read
+                                        </button>
+                                    </form>
                                 </div>
 
-                                <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                                <div id="notificationListContainer" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
                                     @forelse($navNotifications as $notif)
                                         @php $isUnread = is_null($notif->read_at); @endphp
                                         <form method="POST" action="{{ route('notifications.read', $notif->id) }}">
@@ -1525,6 +1519,84 @@
                 closeNotificationDropdown();
             }
         });
+
+        @auth
+        (function initLiveNotifications() {
+            const pollUrl = @json(route('notifications.poll'));
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const readUrlTemplate = @json(route('notifications.read', ['id' => '__ID__']));
+
+            function escapeNotifHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            async function refreshNotifications() {
+                if (document.hidden) return;
+                try {
+                    const res = await fetch(pollUrl, {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin'
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const unread = Number(data.unread_count || 0);
+
+                    const bellIcon = document.getElementById('notificationBellIcon');
+                    const badge = document.getElementById('notificationUnreadBadge');
+                    const pill = document.getElementById('notificationUnreadPill');
+                    const markAllForm = document.getElementById('notificationMarkAllForm');
+                    const list = document.getElementById('notificationListContainer');
+
+                    if (bellIcon) {
+                        bellIcon.classList.toggle('text-amber-400', unread > 0);
+                        bellIcon.classList.toggle('text-slate-300', unread === 0);
+                    }
+                    if (badge) {
+                        badge.textContent = unread > 9 ? '9+' : String(unread);
+                        badge.classList.toggle('hidden', unread === 0);
+                    }
+                    if (pill) {
+                        pill.textContent = `${unread} unread`;
+                        pill.classList.toggle('hidden', unread === 0);
+                    }
+                    if (markAllForm) {
+                        markAllForm.classList.toggle('hidden', unread === 0);
+                    }
+                    if (list && Array.isArray(data.items)) {
+                        if (data.items.length === 0) {
+                            list.innerHTML = '<div class="px-4 py-8 text-center text-xs text-slate-500">No notifications yet.</div>';
+                        } else {
+                            list.innerHTML = data.items.map(item => {
+                                const actionUrl = readUrlTemplate.replace('__ID__', encodeURIComponent(item.id));
+                                return `
+                                    <form method="POST" action="${actionUrl}">
+                                        <input type="hidden" name="_token" value="${escapeNotifHtml(csrfToken)}">
+                                        <button type="submit" class="w-full text-left px-4 py-3 hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 ${item.is_unread ? 'bg-sky-50/60' : 'bg-white'}">
+                                            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.is_unread ? 'bg-gov-700' : 'bg-slate-300'}"></span>
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex items-center justify-between gap-2">
+                                                    <span class="text-xs font-bold text-slate-900 truncate">${escapeNotifHtml(item.title)}</span>
+                                                    <span class="text-[10px] text-slate-400 shrink-0">${escapeNotifHtml(item.time_ago)}</span>
+                                                </div>
+                                                <p class="text-xs text-slate-600 mt-0.5 leading-snug">${escapeNotifHtml(item.message)}</p>
+                                            </div>
+                                        </button>
+                                    </form>
+                                `;
+                            }).join('');
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            setInterval(refreshNotifications, 10000);
+        })();
+        @endauth
 
         // Accessibility Settings Dropdown Controls
         function toggleAccessibilityDropdown() {

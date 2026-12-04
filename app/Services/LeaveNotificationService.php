@@ -224,7 +224,7 @@ class LeaveNotificationService
     ): void {
         $referenceCode = $application->reference_code;
         $stationName = $station?->office_name ?? 'Municipal Office';
-        $hasNotificationsTable = Schema::hasTable('notifications');
+        $hasNotificationsTable = self::ensureNotificationsTable();
 
         // 1. In-app notification to applicant
         $applicantUser = $application->employee?->user
@@ -281,10 +281,10 @@ class LeaveNotificationService
                     return $u->role === 'hrmu_staff';
                 }
             }
-            // Department Office (on FILED or RECEIVED): notify Department Head & office routing clerks
+            // Department Office (on FILED or RECEIVED): notify Department Head, office routing clerks, or -001 head account
             $userOfficeId = (int) ($u->employee?->office_id ?? 0);
             return $u->isDepartmentHead($station->office_id)
-                || ($u->role === 'routing_clerk' && $userOfficeId === (int) $station->office_id);
+                || ($userOfficeId === (int) $station->office_id && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
         });
 
         $reviewerTitle = $actionName === 'FILED'
@@ -335,6 +335,31 @@ class LeaveNotificationService
                     Log::warning("Reviewer email notification failed for {$reviewer->email} [{$referenceCode}]: " . $e->getMessage());
                 }
             }
+        }
+    }
+
+    /**
+     * Ensure the Laravel notifications table exists (auto-creates if migration hasn't run yet).
+     */
+    public static function ensureNotificationsTable(): bool
+    {
+        if (Schema::hasTable('notifications')) {
+            return true;
+        }
+
+        try {
+            Schema::create('notifications', function ($table) {
+                $table->uuid('id')->primary();
+                $table->string('type');
+                $table->morphs('notifiable');
+                $table->text('data');
+                $table->timestamp('read_at')->nullable();
+                $table->timestamps();
+            });
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('Could not auto-create notifications table: ' . $e->getMessage());
+            return Schema::hasTable('notifications');
         }
     }
 

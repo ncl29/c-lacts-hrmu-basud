@@ -51,6 +51,27 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
     // In-App Notifications (Available to all authenticated users)
+    Route::get('/notifications/poll', function () {
+        $user = Auth::user();
+        if (!$user || !\App\Services\LeaveNotificationService::ensureNotificationsTable()) {
+            return response()->json(['unread_count' => 0, 'items' => []]);
+        }
+
+        $items = $user->notifications()->latest()->limit(8)->get()->map(fn ($n) => [
+            'id' => $n->id,
+            'title' => $n->data['title'] ?? 'Leave Update',
+            'message' => $n->data['message'] ?? '',
+            'url' => $n->data['url'] ?? url('/'),
+            'is_unread' => is_null($n->read_at),
+            'time_ago' => $n->created_at ? $n->created_at->diffForHumans(null, true, true) : '',
+        ])->values();
+
+        return response()->json([
+            'unread_count' => $user->unreadNotifications()->count(),
+            'items' => $items,
+        ]);
+    })->name('notifications.poll');
+
     Route::post('/notifications/read-all', function () {
         $user = Auth::user();
         if ($user && \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
