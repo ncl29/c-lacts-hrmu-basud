@@ -1375,7 +1375,34 @@
 
         <form method="POST" action="{{ route('admin.users.store') }}" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
+            <input type="hidden" id="create_imported_index" name="imported_index" value="">
             <div class="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto flex-1 min-h-0">
+
+            @if(!empty($importedEmployees))
+                <div class="p-3.5 rounded-xl bg-gov-50 border border-gov-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="create_imported_employee_select" class="text-xs font-bold text-gov-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="ph-bold ph-file-csv text-gov-700 text-sm"></i>
+                            <span>Select from Imported CSV/Excel ({{ count($importedEmployees) }})</span>
+                        </label>
+                        <span class="text-[10px] font-semibold text-gov-700">Auto-fills available fields</span>
+                    </div>
+                    <select
+                        id="create_imported_employee_select"
+                        onchange="fillCreateUserFromImported(this.value)"
+                        class="w-full border border-gov-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 bg-white focus:ring-2 focus:ring-gov-600 cursor-pointer"
+                    >
+                        <option value="">— Choose an imported employee to pre-fill —</option>
+                        @foreach($importedEmployees as $idx => $imp)
+                            <option value="{{ $idx }}">
+                                {{ $imp['full_name'] ?: '(No Name)' }}
+                                {{ $imp['employee_no'] ? '• ' . $imp['employee_no'] : '' }}
+                                {{ $imp['office_name'] ? '• ' . $imp['office_name'] : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
 
             <!-- Section 1: Employee Biodata -->
             <div class="space-y-3">
@@ -2141,8 +2168,92 @@
         document.getElementById('editRoleForm').submit();
     }
 
+    const importedEmployeesMap = @json($importedEmployees ?? []);
     const positionsByOfficeMap = @json($positionsByOffice ?? []);
     let isCreateUsernameManuallyEdited = false;
+
+    function fillCreateUserFromImported(idxStr) {
+        const idxInput = document.getElementById('create_imported_index');
+        if (idxStr === '') {
+            if (idxInput) idxInput.value = '';
+            return;
+        }
+        const emp = importedEmployeesMap[Number(idxStr)];
+        if (!emp) return;
+
+        if (idxInput) idxInput.value = idxStr;
+
+        const nameEl = document.getElementById('create_full_name');
+        if (nameEl) nameEl.value = emp.full_name || '';
+
+        const officeEl = document.getElementById('create_office_id');
+        if (officeEl && emp.office_id) {
+            officeEl.value = emp.office_id;
+            onOfficeChangeSuggestId(officeEl, 'create_employee_no');
+        } else if (officeEl) {
+            officeEl.value = '';
+        }
+
+        const empNoEl = document.getElementById('create_employee_no');
+        if (empNoEl && emp.employee_no) {
+            empNoEl.value = emp.employee_no;
+        }
+
+        const posSelect = document.getElementById('create_position_select');
+        const posInput = document.getElementById('create_position');
+        if (posSelect && posInput) {
+            if (emp.position) {
+                const matchOpt = Array.from(posSelect.options).find(o => o.value.toLowerCase() === emp.position.toLowerCase());
+                if (matchOpt && !posSelect.classList.contains('hidden')) {
+                    posSelect.value = matchOpt.value;
+                    onCreatePositionSelectChange(matchOpt.value);
+                } else if (!posSelect.classList.contains('hidden')) {
+                    posSelect.value = '__custom__';
+                    onCreatePositionSelectChange('__custom__');
+                    posInput.value = emp.position;
+                } else {
+                    posInput.value = emp.position;
+                }
+            } else {
+                posInput.value = '';
+            }
+        }
+
+        const empTypeEl = document.getElementById('create_employment_type');
+        if (empTypeEl && emp.employment_type) {
+            empTypeEl.value = emp.employment_type;
+        }
+
+        const dateHiredEl = document.getElementById('create_date_hired');
+        if (dateHiredEl) {
+            dateHiredEl.value = emp.date_hired || '';
+            if (emp.date_hired && typeof calculateStarlaTableIIPreview === 'function') {
+                calculateStarlaTableIIPreview(emp.date_hired);
+            }
+        }
+
+        const salaryEl = document.getElementById('create_salary');
+        if (salaryEl) salaryEl.value = emp.salary || '';
+
+        const emailEl = document.getElementById('create_email');
+        if (emailEl) {
+            emailEl.value = emp.email || '';
+            if (typeof syncCreateEmailAdminAuth === 'function') {
+                syncCreateEmailAdminAuth();
+            }
+        }
+
+        const usernameEl = document.getElementById('create_username');
+        if (usernameEl) {
+            if (emp.username) {
+                usernameEl.value = emp.username;
+                isCreateUsernameManuallyEdited = true;
+            } else {
+                isCreateUsernameManuallyEdited = false;
+                autoGenerateUsernameFromName();
+            }
+        }
+    }
 
     function openImportUsersModal() {
         document.getElementById('importEmployeesModal').classList.remove('hidden');

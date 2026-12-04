@@ -116,6 +116,7 @@ class AdminController extends Controller
             \App\Services\WorkingDayService::getHolidays($currentYear),
             \App\Services\WorkingDayService::getHolidays($currentYear + 1)
         );
+        $importedEmployees = session('admin_imported_employees', []);
 
         return view('admin.dashboard', compact(
             'totalEmployees',
@@ -144,7 +145,8 @@ class AdminController extends Controller
             'lastBackupDate',
             'workingWeekdays',
             'customHolidays',
-            'allHolidaysMap'
+            'allHolidaysMap',
+            'importedEmployees'
         ));
     }
 
@@ -639,6 +641,15 @@ class AdminController extends Controller
 
         [$employee, $user] = $created;
 
+        if ($request->filled('imported_index')) {
+            $imported = session('admin_imported_employees', []);
+            $idx = (int) $request->input('imported_index');
+            if (array_key_exists($idx, $imported)) {
+                unset($imported[$idx]);
+                session(['admin_imported_employees' => array_values($imported)]);
+            }
+        }
+
         return redirect()->route('admin.dashboard')
             ->with(
                 'success',
@@ -695,8 +706,8 @@ class AdminController extends Controller
     }
 
     /**
-     * Bulk import employees and user accounts from CSV or XLSX.
-     * Automatically populates all system dropdowns, leave balances, and initial leave records.
+     * Import employees from CSV or XLSX into session so Admin can pick them from a dropdown
+     * inside the Add Personnel & User modal and complete any missing fields before saving.
      */
     public function importUsers(Request $request): RedirectResponse
     {
@@ -726,201 +737,86 @@ class AdminController extends Controller
 
         $headerRow = array_map(fn($h) => strtolower(trim((string) $h)), $rows[0]);
         $dataRows = array_slice($rows, 1);
-
         $offices = Office::all();
-        $leaveTypes = LeaveType::whereIn('code', ['VL', 'SL', 'FL', 'SPL', 'WL'])->get()->keyBy('code');
-        $leaveRecordService = app(\App\Services\LeaveRecordService::class);
-        $currentYear = Carbon::now()->year;
-        $defaultPassword = Hash::make('password123');
+        $validTypes = ['Permanent', 'Casual', 'Elected', 'Co-Terminous', 'Job Order'];
+        $importedList = [];
 
-        $created = 0;
-        $updated = 0;
-        $skipped = 0;
+        foreach ($dataRows as $rawRow) {
+            if (count(array_filter($rawRow, fn($v) => trim((string) $v) !== '')) === 0) {
+                continue;
+            }
 
-        DB::transaction(function () use (
-            $headerRow,
-            $dataRows,
-            $offices,
-            $leaveTypes,
-            $leaveRecordService,
-            $currentYear,
-            $defaultPassword,
-            &$created,
-            &$updated,
-            &$skipped
-        ) {
-            foreach ($dataRows as $rawRow) {
-                if (count(array_filter($rawRow, fn($v) => trim((string) $v) !== '')) === 0) {
-                    continue;
-                }
-
-                $assoc = [];
-                foreach ($headerRow as $idx => $colName) {
-                    if ($colName !== '') {
-                        $assoc[$colName] = trim((string) ($rawRow[$idx] ?? ''));
-                    }
-                }
-
-                $employeeNo = strtoupper($assoc['employee_no'] ?? $assoc['employee_id'] ?? $assoc['emp_id'] ?? $assoc['emp id'] ?? '');
-                $fullName = $assoc['full_name'] ?? $assoc['name'] ?? '';
-                $position = $assoc['position'] ?? $assoc['position_title'] ?? 'Administrative Aide';
-
-                if ($employeeNo === '' || $fullName === '') {
-                    $skipped++;
-                    continue;
-                }
-
-                $officeInput = strtolower($assoc['office_name'] ?? $assoc['office'] ?? $assoc['department'] ?? '');
-                $matchedOffice = $offices->first(function ($off) use ($officeInput) {
-                    if ($officeInput === '') {
-                        return false;
-                    }
-                    $name = strtolower($off->office_name);
-                    return $name === $officeInput || str_contains($name, $officeInput) || str_contains($officeInput, $name);
-                }) ?? $offices->first();
-
-                $employmentTypeRaw = $assoc['employment_type'] ?? $assoc['classification'] ?? 'Permanent';
-                $validTypes = ['Permanent', 'Casual', 'Elected', 'Co-Terminous', 'Job Order'];
-                $employmentType = collect($validTypes)->first(fn($t) => strcasecmp($t, $employmentTypeRaw) === 0) ?? 'Permanent';
-                $isJobOrder = strtolower($employmentType) === 'job order';
-
-                $dateHiredRaw = $assoc['date_hired'] ?? $assoc['employment_date'] ?? $assoc['employment date'] ?? $assoc['hire_date'] ?? $assoc['start_date'] ?? '';
-                $dateHired = null;
-                if ($dateHiredRaw !== '') {
-                    try {
-                        $dateHired = Carbon::parse($dateHiredRaw)->format('Y-m-d');
-                    } catch (\Throwable $e) {
-                        $dateHired = null;
-                    }
-                }
-
-                $salaryRaw = str_replace([',', '₱', ' '], '', $assoc['salary'] ?? $assoc['monthly_salary'] ?? '');
-                $salary = ($salaryRaw !== '' && is_numeric($salaryRaw)) ? round((float) $salaryRaw, 2) : null;
-
-                $emailRaw = strtolower($assoc['email'] ?? '');
-                $email = filter_var($emailRaw, FILTER_VALIDATE_EMAIL) ? $emailRaw : null;
-
-                $roleRaw = strtolower($assoc['role'] ?? 'employee');
-                $role = in_array($roleRaw, ['admin', 'hrmu_staff', 'routing_clerk', 'employee'], true) ? $roleRaw : 'employee';
-                if ($isJobOrder && $role === 'routing_clerk') {
-                    $role = 'employee';
-                }
-
-                $parsedName = Employee::parsePhilippineName($fullName);
-                $existingEmployee = Employee::where('employee_no', $employeeNo)->first();
-
-                if ($existingEmployee) {
-                    $existingEmployee->update([
-                        'full_name' => $fullName,
-                        'last_name' => $parsedName['last_name'],
-                        'first_name' => $parsedName['first_name'],
-                        'middle_name' => $parsedName['middle_name'],
-                        'position' => $position,
-                        'salary' => $salary ?? $existingEmployee->salary,
-                        'employment_type' => $employmentType,
-                        'office_id' => $matchedOffice?->office_id ?? $existingEmployee->office_id,
-                        'date_hired' => $dateHired ?? $existingEmployee->date_hired,
-                    ]);
-                    $employee = $existingEmployee;
-                    $updated++;
-                } else {
-                    $employee = Employee::create([
-                        'employee_no' => $employeeNo,
-                        'full_name' => $fullName,
-                        'last_name' => $parsedName['last_name'],
-                        'first_name' => $parsedName['first_name'],
-                        'middle_name' => $parsedName['middle_name'],
-                        'position' => $position,
-                        'salary' => $salary,
-                        'employment_type' => $employmentType,
-                        'office_id' => $matchedOffice?->office_id ?? 1,
-                        'date_hired' => $dateHired,
-                        'status' => 'active',
-                    ]);
-
-                    $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9_.-]/', '', $assoc['username'] ?? '') ?: '');
-                    if ($baseUsername === '') {
-                        $firstInitial = substr(preg_replace('/[^a-zA-Z0-9]/', '', $parsedName['first_name']), 0, 1);
-                        $lastClean = preg_replace('/[^a-zA-Z0-9]/', '', $parsedName['last_name']);
-                        $baseUsername = strtolower($firstInitial . $lastClean) ?: strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $employeeNo));
-                    }
-
-                    $username = $baseUsername;
-                    $suffix = 1;
-                    while (User::where('username', $username)->exists()) {
-                        $username = $baseUsername . $suffix;
-                        $suffix++;
-                    }
-
-                    $safeEmail = ($email && !User::where('email', $email)->exists()) ? $email : null;
-
-                    User::create([
-                        'employee_id' => $employee->employee_id,
-                        'username' => $username,
-                        'email' => $safeEmail,
-                        'password_hash' => $defaultPassword,
-                        'role' => $role,
-                        'is_active' => true,
-                    ]);
-
-                    $vlBal = $isJobOrder ? 0.000 : (is_numeric($assoc['vl_balance'] ?? '') ? (float) $assoc['vl_balance'] : 0.000);
-                    $slBal = $isJobOrder ? 0.000 : (is_numeric($assoc['sl_balance'] ?? '') ? (float) $assoc['sl_balance'] : 0.000);
-
-                    if (!$isJobOrder && $employee->date_hired && $vlBal == 0.000 && $slBal == 0.000) {
-                        $table2Calc = $employee->getStartingMonthTableIICredit();
-                        if ($table2Calc && isset($table2Calc['credit'])) {
-                            $vlBal = (float) $table2Calc['credit'];
-                            $slBal = (float) $table2Calc['credit'];
-                        }
-                    }
-
-                    $balanceMap = [
-                        'VL' => $vlBal,
-                        'SL' => $slBal,
-                        'FL' => $isJobOrder ? 0.000 : 5.000,
-                        'SPL' => $isJobOrder ? 0.000 : 3.000,
-                        'WL' => $isJobOrder ? 0.000 : 5.000,
-                    ];
-
-                    foreach ($balanceMap as $code => $bal) {
-                        if (isset($leaveTypes[$code])) {
-                            LeaveBalance::create([
-                                'employee_id' => $employee->employee_id,
-                                'leave_type_id' => $leaveTypes[$code]->leave_type_id,
-                                'year' => $currentYear,
-                                'balance' => $bal,
-                                'last_posted_at' => Carbon::now(),
-                            ]);
-                        }
-                    }
-
-                    if (!$isJobOrder) {
-                        $leaveRecordService->ensureInitialRecordForEmployee($employee, Auth::id() ?? 1);
-                    }
-
-                    $created++;
+            $assoc = [];
+            foreach ($headerRow as $idx => $colName) {
+                if ($colName !== '') {
+                    $assoc[$colName] = trim((string) ($rawRow[$idx] ?? ''));
                 }
             }
 
-            AuditLog::create([
-                'user_id' => Auth::id(),
-                'action' => 'IMPORT_EMPLOYEES_BULK',
-                'table_name' => 'employees',
-                'record_id' => null,
-                'details' => json_encode([
-                    'created' => $created,
-                    'updated' => $updated,
-                    'skipped' => $skipped,
-                    'imported_by' => Auth::user()?->username ?? 'admin',
-                ]),
-                'ip_address' => request()->ip() ?? '127.0.0.1',
-                'logged_at' => Carbon::now(),
-            ]);
-        });
+            $employeeNo = strtoupper($assoc['employee_no'] ?? $assoc['employee_id'] ?? $assoc['emp_id'] ?? $assoc['emp id'] ?? '');
+            $fullName = $assoc['full_name'] ?? $assoc['name'] ?? '';
+            $position = $assoc['position'] ?? $assoc['position_title'] ?? '';
 
+            $officeInput = strtolower($assoc['office_name'] ?? $assoc['office'] ?? $assoc['department'] ?? '');
+            $matchedOffice = $offices->first(function ($off) use ($officeInput) {
+                if ($officeInput === '') {
+                    return false;
+                }
+                $name = strtolower($off->office_name);
+                return $name === $officeInput || str_contains($name, $officeInput) || str_contains($officeInput, $name);
+            });
+
+            $employmentTypeRaw = $assoc['employment_type'] ?? $assoc['classification'] ?? '';
+            $employmentType = $employmentTypeRaw !== ''
+                ? (collect($validTypes)->first(fn($t) => strcasecmp($t, $employmentTypeRaw) === 0) ?? '')
+                : '';
+
+            $dateHiredRaw = $assoc['date_hired'] ?? $assoc['employment_date'] ?? $assoc['employment date'] ?? $assoc['hire_date'] ?? $assoc['start_date'] ?? '';
+            $dateHired = '';
+            if ($dateHiredRaw !== '') {
+                try {
+                    $dateHired = Carbon::parse($dateHiredRaw)->format('Y-m-d');
+                } catch (\Throwable $e) {
+                    $dateHired = '';
+                }
+            }
+
+            $salaryRaw = str_replace([',', '₱', ' '], '', $assoc['salary'] ?? $assoc['monthly_salary'] ?? '');
+            $salary = ($salaryRaw !== '' && is_numeric($salaryRaw)) ? number_format((float) $salaryRaw, 2, '.', '') : '';
+
+            $emailRaw = strtolower($assoc['email'] ?? '');
+            $email = filter_var($emailRaw, FILTER_VALIDATE_EMAIL) ? $emailRaw : '';
+
+            $username = strtolower(preg_replace('/[^a-zA-Z0-9_.-]/', '', $assoc['username'] ?? '') ?: '');
+            $roleRaw = strtolower($assoc['role'] ?? '');
+            $role = in_array($roleRaw, ['admin', 'hrmu_staff', 'routing_clerk', 'employee'], true) ? $roleRaw : 'employee';
+
+            $importedList[] = [
+                'employee_no' => $employeeNo,
+                'full_name' => $fullName,
+                'position' => $position,
+                'office_id' => $matchedOffice?->office_id ? (string) $matchedOffice->office_id : '',
+                'office_name' => $matchedOffice?->office_name ?? ($assoc['office_name'] ?? $assoc['office'] ?? $assoc['department'] ?? ''),
+                'employment_type' => $employmentType,
+                'date_hired' => $dateHired,
+                'salary' => $salary,
+                'email' => $email,
+                'username' => $username,
+                'role' => $role,
+            ];
+        }
+
+        if (empty($importedList)) {
+            return redirect()->route('admin.dashboard')
+                ->with('error', 'No employee rows could be parsed from the uploaded file.');
+        }
+
+        session(['admin_imported_employees' => $importedList]);
+
+        $count = count($importedList);
         return redirect()->route('admin.dashboard')->with(
             'success',
-            "Employee import complete: {$created} created, {$updated} updated" . ($skipped > 0 ? ", {$skipped} skipped (missing Employee ID or Full Name)." : '.')
+            "Imported {$count} employee(s) into the Add Personnel & User dropdown! Click \"Add Personnel & User\" to select an employee and complete their registration."
         );
     }
 
