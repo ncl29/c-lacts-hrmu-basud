@@ -55,19 +55,19 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" onclick="openLimitsModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-300 min-h-10">
-                    <i class="ph ph-scales text-base"></i>
-                    <span>Limits</span>
-                </button>
-
                 <a href="{{ route('employee.leave-record') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-slate-300 min-h-10">
                     <i class="ph ph-notebook text-base"></i>
                     <span>Leave Record</span>
                 </a>
 
-                <button type="button" onclick="openFilingOptionModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-10">
+                <button type="button" onclick="openMonetizationModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer border border-amber-300 min-h-10">
+                    <i class="ph ph-coins text-base text-amber-700"></i>
+                    <span>File Monetization</span>
+                </button>
+
+                <button type="button" onclick="openLimitsModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-gov-600 min-h-10">
                     <i class="ph ph-plus-circle text-base"></i>
-                    <span>File Application</span>
+                    <span>File Leave</span>
                 </button>
             </div>
         </div>
@@ -887,7 +887,7 @@
         <div class="bg-gov-navy text-white px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <i class="ph ph-scales text-2xl text-slate-300"></i>
-                <h3 class="text-lg sm:text-xl font-bold">Civil Service Leave Entitlements &amp; Remaining Limits</h3>
+                <h3 class="text-lg sm:text-xl font-bold">File Leave — Entitlements &amp; Remaining Limits</h3>
             </div>
             <button type="button" onclick="closeLimitsModal()" class="text-slate-400 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-gov-600 rounded-lg p-1.5" aria-label="Close limits modal">
                 <i class="ph ph-x text-2xl"></i>
@@ -911,9 +911,11 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200 font-mono">
                         @foreach($leaveAllowances as $typeId => $allowance)
+                            @continue($allowance['code'] === 'MONETIZATION')
                             @php
                                 $rem = $allowance['remaining'];
                                 $isCredit = $allowance['is_credit'];
+                                $isEligibleToFile = $isCredit || $rem === null || $rem > 0;
                             @endphp
                             <tr class="hover:bg-slate-50 transition">
                                 <td class="py-3 px-3 font-sans font-medium text-slate-950">
@@ -955,14 +957,20 @@
                                     @endif
                                 </td>
                                 <td class="py-3 px-3 text-right font-sans whitespace-nowrap">
-                                    <button
-                                        type="button"
-                                        onclick="openFilingModalForType('{{ $typeId }}', '{{ $allowance['code'] }}')"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
-                                    >
-                                        <i class="ph ph-plus-circle text-sm"></i>
-                                        <span>File Leave</span>
-                                    </button>
+                                    @if($isEligibleToFile)
+                                        <button
+                                            type="button"
+                                            onclick="openFilingModalForType('{{ $typeId }}', '{{ $allowance['code'] }}')"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
+                                        >
+                                            <i class="ph ph-plus-circle text-sm"></i>
+                                            <span>File Leave</span>
+                                        </button>
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-100 text-slate-400 rounded-lg text-xs font-semibold border border-slate-200 cursor-not-allowed">
+                                            Unavailable
+                                        </span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -973,129 +981,147 @@
             <p class="text-xs italic text-slate-600 leading-relaxed">
                 <strong class="text-slate-800">Note on Vacation &amp; Sick Leave:</strong> If your certified VL or SL credits are exhausted, applications are still accepted and recorded as Absence/Undertime Without Pay on your Leave Record Card.
             </p>
+        </div>
 
-            <!-- Section 2: Civil Service Leave Monetization Limits & Conversion Thresholds -->
-            <div class="pt-4 border-t border-slate-200">
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                        <i class="ph-bold ph-coins text-lg text-amber-600"></i>
-                        <span>Leave Monetization Limits (Civil Service Commission Rule XVI)</span>
-                    </h4>
+        <!-- Modal Footer (Pinned) -->
+        <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end shrink-0">
+            <button type="button" onclick="closeLimitsModal()" class="px-5 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 font-semibold text-slate-700 text-sm transition cursor-pointer">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ======================================================================= -->
+<!-- MODAL 3B: FILE MONETIZATION (CSC RULE XVI MONETIZATION LIMITS)          -->
+<!-- ======================================================================= -->
+<div id="monetizationModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeMonetizationModal()" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col my-auto">
+        <!-- Modal Header (Pinned) -->
+        <div class="bg-gov-navy text-white px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <i class="ph ph-coins text-2xl text-amber-400"></i>
+                <h3 class="text-lg sm:text-xl font-bold">File Monetization (Civil Service Commission Rule XVI)</h3>
+            </div>
+            <button type="button" onclick="closeMonetizationModal()" class="text-slate-400 hover:text-white transition focus:outline-none focus:ring-2 focus:ring-gov-600 rounded-lg p-1.5" aria-label="Close monetization modal">
+                <i class="ph ph-x text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-6 overflow-y-auto flex-1 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Regular Monetization Card -->
+                <div class="p-5 rounded-xl border bg-white {{ $monetizationInfo['regular']['is_eligible'] ? 'border-amber-300 ring-1 ring-amber-200 shadow-xs' : 'border-slate-200 bg-slate-50/60' }} flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full {{ $monetizationInfo['regular']['is_eligible'] ? 'bg-amber-500' : 'bg-slate-300' }}"></span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900">Regular Monetization</span>
+                            </div>
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded {{ $monetizationInfo['regular']['is_eligible'] ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-slate-200 text-slate-600' }}">
+                                {{ $monetizationInfo['regular']['is_eligible'] ? 'ELIGIBLE' : 'NOT ELIGIBLE' }}
+                            </span>
+                        </div>
+
+                        <div class="space-y-1.5 text-sm">
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Allocation:</span>
+                                <span class="font-bold text-slate-900">10 whole days (Fixed)</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Minimum VL Required:</span>
+                                <span class="font-mono font-bold text-slate-900">15.000 days</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Current VL Balance:</span>
+                                <span class="font-mono font-bold text-slate-900">{{ number_format($monetizationInfo['current_vl'], 3) }} days</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Mandatory Retained Buffer:</span>
+                                <span class="font-mono font-bold text-slate-900">5.000 VL days</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1.5">
+                                <span class="text-slate-800 font-semibold">Allowable Days:</span>
+                                @if($monetizationInfo['regular']['is_eligible'])
+                                    <span class="font-mono font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
+                                        10 days
+                                    </span>
+                                @else
+                                    <span class="text-rose-600 font-semibold">0 days (need {{ number_format($monetizationInfo['regular']['remaining_needed'], 3) }} more VL)</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    @if($monetizationInfo['regular']['is_eligible'])
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end">
+                            <button type="button" onclick="closeMonetizationModal(); openMonetizationFilingModal('regular')" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg transition cursor-pointer">
+                                <i class="ph-bold ph-coins text-base"></i>
+                                <span>Apply Regular</span>
+                            </button>
+                        </div>
+                    @endif
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Regular Monetization Card in Limits Modal -->
-                    <div class="p-5 rounded-xl border bg-white {{ $monetizationInfo['regular']['is_eligible'] ? 'border-amber-300 ring-1 ring-amber-200 shadow-xs' : 'border-slate-200 bg-slate-50/60' }} flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full {{ $monetizationInfo['regular']['is_eligible'] ? 'bg-amber-500' : 'bg-slate-300' }}"></span>
-                                    <span class="text-sm sm:text-base font-bold text-slate-900">Regular Monetization</span>
-                                </div>
-                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded {{ $monetizationInfo['regular']['is_eligible'] ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-slate-200 text-slate-600' }}">
-                                    {{ $monetizationInfo['regular']['is_eligible'] ? 'ELIGIBLE' : 'NOT ELIGIBLE' }}
-                                </span>
+                <!-- Special Monetization Card -->
+                <div class="p-5 rounded-xl border bg-white {{ $monetizationInfo['special']['is_eligible'] ? 'border-gov-300 ring-1 ring-gov-200 shadow-xs' : 'border-slate-200 bg-slate-50/60' }} flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full {{ $monetizationInfo['special']['is_eligible'] ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
+                                <span class="text-sm sm:text-base font-bold text-slate-900">Special Monetization</span>
                             </div>
-
-                            <div class="space-y-1.5 text-sm">
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Allocation:</span>
-                                    <span class="font-bold text-slate-900">10 whole days (Fixed)</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Minimum VL Required:</span>
-                                    <span class="font-mono font-bold text-slate-900">15.000 days</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Current VL Balance:</span>
-                                    <span class="font-mono font-bold text-slate-900">{{ number_format($monetizationInfo['current_vl'], 3) }} days</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Mandatory Retained Buffer:</span>
-                                    <span class="font-mono font-bold text-slate-900">5.000 VL days</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5">
-                                    <span class="text-slate-800 font-semibold">Allowable Days:</span>
-                                    @if($monetizationInfo['regular']['is_eligible'])
-                                        <span class="font-mono font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
-                                            10 days
-                                        </span>
-                                    @else
-                                        <span class="text-rose-600 font-semibold">0 days (need {{ number_format($monetizationInfo['regular']['remaining_needed'], 3) }} more VL)</span>
-                                    @endif
-                                </div>
-                            </div>
+                            <span class="text-xs font-mono font-bold px-2.5 py-1 rounded {{ $monetizationInfo['special']['is_eligible'] ? 'bg-gov-100 text-gov-800 border border-gov-200' : 'bg-slate-200 text-slate-600' }}">
+                                {{ $monetizationInfo['special']['is_eligible'] ? 'ELIGIBLE' : 'NOT ELIGIBLE' }}
+                            </span>
                         </div>
 
-                        @if($monetizationInfo['regular']['is_eligible'])
-                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end">
-                                <button type="button" onclick="closeLimitsModal(); openMonetizationFilingModal('regular')" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg transition cursor-pointer">
-                                    <i class="ph-bold ph-coins text-base"></i>
-                                    <span>Apply Regular</span>
-                                </button>
+                        <div class="space-y-1.5 text-sm">
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Allocation:</span>
+                                <span class="font-bold text-slate-900">More than 10 whole days</span>
                             </div>
-                        @endif
-                    </div>
-
-                    <!-- Special Monetization Card in Limits Modal -->
-                    <div class="p-5 rounded-xl border bg-white {{ $monetizationInfo['special']['is_eligible'] ? 'border-gov-300 ring-1 ring-gov-200 shadow-xs' : 'border-slate-200 bg-slate-50/60' }} flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full {{ $monetizationInfo['special']['is_eligible'] ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
-                                    <span class="text-sm sm:text-base font-bold text-slate-900">Special Monetization</span>
-                                </div>
-                                <span class="text-xs font-mono font-bold px-2.5 py-1 rounded {{ $monetizationInfo['special']['is_eligible'] ? 'bg-gov-100 text-gov-800 border border-gov-200' : 'bg-slate-200 text-slate-600' }}">
-                                    {{ $monetizationInfo['special']['is_eligible'] ? 'ELIGIBLE' : 'NOT ELIGIBLE' }}
-                                </span>
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Combined Total Balance:</span>
+                                <span class="font-mono font-bold text-slate-900">{{ number_format($monetizationInfo['combined_total'], 3) }} days</span>
                             </div>
-
-                            <div class="space-y-1.5 text-sm">
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Allocation:</span>
-                                    <span class="font-bold text-slate-900">More than 10 whole days</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Combined Total Balance:</span>
-                                    <span class="font-mono font-bold text-slate-900">{{ number_format($monetizationInfo['combined_total'], 3) }} days</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Required Credits (15/15):</span>
-                                    <span class="font-mono font-bold text-slate-900">15 VL &amp; 15 SL (30)</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                                    <span class="text-slate-600">Mandatory Retained Buffer:</span>
-                                    <span class="font-mono font-bold text-slate-900">5.000 combined days</span>
-                                </div>
-                                <div class="flex items-center justify-between py-1.5">
-                                    <span class="text-slate-800 font-semibold">Allowable Days:</span>
-                                    @if($monetizationInfo['special']['is_eligible'])
-                                        <span class="font-mono font-bold text-gov-700 bg-gov-50 px-2.5 py-1 rounded border border-gov-200">
-                                            {{ number_format($monetizationInfo['special']['min_days'], 0) }} to {{ number_format($monetizationInfo['special']['max_days'], 0) }} days
-                                        </span>
-                                    @else
-                                        <span class="text-rose-600 font-semibold">0 days (need {{ number_format($monetizationInfo['special']['remaining_needed'], 3) }} more total)</span>
-                                    @endif
-                                </div>
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Required Credits (15/15):</span>
+                                <span class="font-mono font-bold text-slate-900">15 VL &amp; 15 SL (30)</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                                <span class="text-slate-600">Mandatory Retained Buffer:</span>
+                                <span class="font-mono font-bold text-slate-900">5.000 combined days</span>
+                            </div>
+                            <div class="flex items-center justify-between py-1.5">
+                                <span class="text-slate-800 font-semibold">Allowable Days:</span>
+                                @if($monetizationInfo['special']['is_eligible'])
+                                    <span class="font-mono font-bold text-gov-700 bg-gov-50 px-2.5 py-1 rounded border border-gov-200">
+                                        {{ number_format($monetizationInfo['special']['min_days'], 0) }} to {{ number_format($monetizationInfo['special']['max_days'], 0) }} days
+                                    </span>
+                                @else
+                                    <span class="text-rose-600 font-semibold">0 days (need {{ number_format($monetizationInfo['special']['remaining_needed'], 3) }} more total)</span>
+                                @endif
                             </div>
                         </div>
-
-                        @if($monetizationInfo['special']['is_eligible'])
-                            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end">
-                                <button type="button" onclick="closeLimitsModal(); openMonetizationFilingModal('special')" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-gov-700 hover:bg-gov-800 border border-gov-700 rounded-lg transition cursor-pointer">
-                                    <i class="ph-bold ph-coins text-base"></i>
-                                    <span>Apply Special</span>
-                                </button>
-                            </div>
-                        @endif
                     </div>
+
+                    @if($monetizationInfo['special']['is_eligible'])
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end">
+                            <button type="button" onclick="closeMonetizationModal(); openMonetizationFilingModal('special')" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-gov-700 hover:bg-gov-800 border border-gov-700 rounded-lg transition cursor-pointer">
+                                <i class="ph-bold ph-coins text-base"></i>
+                                <span>Apply Special</span>
+                            </button>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
 
         <!-- Modal Footer (Pinned) -->
         <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end shrink-0">
-            <button type="button" onclick="closeLimitsModal()" class="px-5 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 font-semibold text-slate-700 text-sm transition cursor-pointer">
+            <button type="button" onclick="closeMonetizationModal()" class="px-5 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 font-semibold text-slate-700 text-sm transition cursor-pointer">
                 Close
             </button>
         </div>
@@ -1256,6 +1282,14 @@
 
     function openFilingOptionModal() {
         document.getElementById('filingOptionModal').classList.remove('hidden');
+    }
+
+    function openMonetizationModal() {
+        document.getElementById('monetizationModal').classList.remove('hidden');
+    }
+
+    function closeMonetizationModal() {
+        document.getElementById('monetizationModal').classList.add('hidden');
     }
 
     function closeFilingOptionModal() {
@@ -2331,6 +2365,7 @@
             closeFilingModal();
             closeTrackerModal();
             closeLimitsModal();
+            closeMonetizationModal();
             closeCancelModal();
         }
     });
