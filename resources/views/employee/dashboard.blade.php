@@ -1735,24 +1735,28 @@
             otherInput.required = false;
         }
 
-        if (code === 'MONETIZATION') {
-            if (detailsSelect.value !== 'monetization_special') {
-                detailsSelect.value = 'monetization';
-            }
-        } else if (code === 'TERMINAL') {
-            detailsSelect.value = 'terminal';
-        } else if (code === 'SLBW') {
-            detailsSelect.value = 'women_illness';
-        } else if (code === 'STUDY') {
-            detailsSelect.value = 'study_master';
-        } else if (code === 'SL') {
-            if (detailsSelect.value !== 'in_hospital' && detailsSelect.value !== 'out_patient') {
-                detailsSelect.value = 'out_patient';
-            }
-        } else if (code === 'VL' || code === 'FL' || code === 'SPL') {
-            if (detailsSelect.value !== 'within_ph' && detailsSelect.value !== 'abroad' && detailsSelect.value !== 'monetization' && detailsSelect.value !== 'monetization_special') {
-                detailsSelect.value = 'within_ph';
-            }
+        const allowedDetailsByCode = {
+            SL: ['in_hospital', 'out_patient'],
+            SLBW: ['women_illness'],
+            STUDY: ['study_master', 'study_bar'],
+            MONETIZATION: ['monetization', 'monetization_special'],
+            TERMINAL: ['terminal'],
+        };
+        const allowedDetails = allowedDetailsByCode[code] || ['within_ph', 'abroad'];
+
+        Array.from(detailsSelect.querySelectorAll('optgroup')).forEach(group => {
+            let hasVisible = false;
+            Array.from(group.querySelectorAll('option')).forEach(opt => {
+                const isAllowed = allowedDetails.includes(opt.value);
+                opt.hidden = !isAllowed;
+                opt.disabled = !isAllowed;
+                if (isAllowed) hasVisible = true;
+            });
+            group.hidden = !hasVisible;
+        });
+
+        if (!allowedDetails.includes(detailsSelect.value)) {
+            detailsSelect.value = allowedDetails[0];
         }
 
         // Dynamic Leave Allowance / Limit Hint
