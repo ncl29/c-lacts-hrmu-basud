@@ -71,19 +71,6 @@
                 </button>
             </div>
         </div>
-
-        @if(Auth::user() && in_array(Auth::user()->role, ['admin', 'hrmu_staff']))
-            <form method="GET" action="{{ route('employee.dashboard') }}" class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <label for="emp_switch" class="text-xs font-semibold text-slate-500">Viewing Employee Ledger</label>
-                <select id="emp_switch" name="employee_id" onchange="this.form.submit()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 text-slate-800 font-semibold focus:ring-2 focus:ring-gov-600 w-full sm:w-80 truncate min-h-10">
-                    @foreach($allEmployees as $emp)
-                        <option value="{{ $emp->employee_id }}" {{ $emp->employee_id == $employee->employee_id ? 'selected' : '' }}>
-                            {{ $emp->full_name }} ({{ $emp->office->office_name ?? 'LGU' }})
-                        </option>
-                    @endforeach
-                </select>
-            </form>
-        @endif
     </div>
 
     @if(isset($reminders) && $reminders['total_count'] > 0)
