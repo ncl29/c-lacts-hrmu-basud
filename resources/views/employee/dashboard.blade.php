@@ -965,15 +965,16 @@
         <!-- Modal Body (Scrollable, fits within viewport) -->
         <div class="p-6 overflow-y-auto flex-1 space-y-6">
 
-            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-96 overflow-y-auto">
-                <table class="w-full text-left text-sm sm:text-base text-slate-800">
-                    <thead class="bg-slate-100 text-xs sm:text-sm font-bold uppercase text-slate-700 border-b border-slate-300 sticky top-0 z-10 tracking-wider">
+            <div class="border border-slate-200 rounded-xl max-h-96 overflow-y-auto overflow-x-hidden">
+                <table class="w-full text-left text-sm text-slate-800">
+                    <thead class="bg-slate-100 text-xs font-bold uppercase text-slate-700 border-b border-slate-300 sticky top-0 z-10 tracking-wider">
                         <tr>
-                            <th class="py-3.5 px-4">Leave Category</th>
-                            <th class="py-3.5 px-4">Statutory Limit</th>
-                            <th class="py-3.5 px-4">Nature</th>
-                            <th class="py-3.5 px-4 text-right bg-amber-100/80 text-amber-950 border-x border-amber-200">Used / Availed</th>
-                            <th class="py-3.5 px-4 text-right">Remaining</th>
+                            <th class="py-3 px-3">Leave Category</th>
+                            <th class="py-3 px-3">Statutory Limit</th>
+                            <th class="py-3 px-3">Nature</th>
+                            <th class="py-3 px-3 text-right bg-amber-100/80 text-amber-950 border-x border-amber-200">Used / Availed</th>
+                            <th class="py-3 px-3 text-right">Remaining</th>
+                            <th class="py-3 px-3 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200 font-mono">
@@ -983,11 +984,11 @@
                                 $isCredit = $allowance['is_credit'];
                             @endphp
                             <tr class="hover:bg-slate-50 transition">
-                                <td class="py-3.5 px-4 font-sans font-medium text-slate-950">
-                                    <div class="font-bold text-sm sm:text-base">{{ $allowance['name'] }}</div>
-                                    <div class="text-xs sm:text-sm text-slate-500 font-mono font-semibold">[{{ $allowance['code'] }}]</div>
+                                <td class="py-3 px-3 font-sans font-medium text-slate-950">
+                                    <div class="font-bold text-sm">{{ $allowance['name'] }}</div>
+                                    <div class="text-xs text-slate-500 font-mono font-semibold">[{{ $allowance['code'] }}]</div>
                                 </td>
-                                <td class="py-3.5 px-4 whitespace-nowrap text-slate-900 font-sans font-bold text-sm sm:text-base">
+                                <td class="py-3 px-3 whitespace-nowrap text-slate-900 font-sans font-bold text-sm">
                                     @if($allowance['limit'] !== null)
                                         {{ rtrim(rtrim(number_format($allowance['limit'], 3), '0'), '.') }} days
                                     @elseif($isCredit)
@@ -996,30 +997,40 @@
                                         As Specified
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-4 font-sans whitespace-nowrap text-xs sm:text-sm">
+                                <td class="py-3 px-3 font-sans whitespace-nowrap text-xs">
                                     @if($isCredit)
-                                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-900 font-semibold border border-blue-200">Cumulative</span>
+                                        <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-900 font-semibold border border-blue-200">Cumulative</span>
                                     @elseif($allowance['period'] === 'per event')
-                                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold border border-amber-200">Per Event</span>
+                                        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold border border-amber-200">Per Event</span>
                                     @else
-                                        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 font-semibold border border-slate-300">Annually</span>
+                                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 font-semibold border border-slate-300">Annually</span>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-4 text-right text-amber-950 bg-amber-50/70 border-x border-amber-100 font-bold text-sm sm:text-base">
+                                <td class="py-3 px-3 text-right text-amber-950 bg-amber-50/70 border-x border-amber-100 font-bold text-sm whitespace-nowrap">
                                     {{ number_format($allowance['used'], 3) }}
                                 </td>
-                                <td class="py-3.5 px-4 text-right font-bold">
+                                <td class="py-3 px-3 text-right font-bold whitespace-nowrap">
                                     @if($rem === null)
-                                        <span class="text-slate-500 font-sans text-base">—</span>
+                                        <span class="text-slate-500 font-sans text-sm">—</span>
                                     @elseif($rem > 0)
-                                        <span class="inline-flex items-center gap-1 text-emerald-900 bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-300 font-extrabold text-sm sm:text-base">
+                                        <span class="inline-flex items-center gap-1 text-emerald-900 bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-300 font-extrabold text-sm">
                                             {{ number_format($rem, 3) }}
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1 text-rose-900 bg-rose-100 px-3 py-1.5 rounded-lg border border-rose-300 font-extrabold text-sm sm:text-base">
+                                        <span class="inline-flex items-center gap-1 text-rose-900 bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-300 font-extrabold text-sm">
                                             0.000
                                         </span>
                                     @endif
+                                </td>
+                                <td class="py-3 px-3 text-right font-sans whitespace-nowrap">
+                                    <button
+                                        type="button"
+                                        onclick="openFilingModalForType('{{ $typeId }}', '{{ $allowance['code'] }}')"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gov-700 hover:bg-gov-800 text-white rounded-lg text-xs font-semibold transition cursor-pointer shadow-2xs"
+                                    >
+                                        <i class="ph ph-plus-circle text-sm"></i>
+                                        <span>File Leave</span>
+                                    </button>
                                 </td>
                             </tr>
                         @endforeach
@@ -1358,6 +1369,20 @@
             selectEl.removeAttribute('tabindex');
             selectEl.removeAttribute('aria-readonly');
             delete selectEl.dataset.locked;
+        }
+    }
+
+    function openFilingModalForType(typeId, code) {
+        closeLimitsModal();
+        if (code === 'MONETIZATION') {
+            openFilingOptionModal();
+            return;
+        }
+        openFilingModal();
+        const leaveTypeSelect = document.getElementById('leave_type_id');
+        if (leaveTypeSelect && typeId) {
+            leaveTypeSelect.value = String(typeId);
+            handleLeaveTypeChange();
         }
     }
 
