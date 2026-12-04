@@ -50,6 +50,30 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/password/send-otp', [ProfileController::class, 'sendPasswordOtp'])->name('profile.password.otp');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
+    // In-App Notifications (Available to all authenticated users)
+    Route::post('/notifications/read-all', function () {
+        $user = Auth::user();
+        if ($user && \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+            $user->unreadNotifications()->update(['read_at' => now()]);
+        }
+        return back();
+    })->name('notifications.read-all');
+
+    Route::post('/notifications/{id}/read', function (string $id) {
+        $user = Auth::user();
+        $redirectUrl = url('/');
+        if ($user && \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+            $notif = $user->notifications()->where('id', $id)->first();
+            if ($notif) {
+                if (!$notif->read_at) {
+                    $notif->markAsRead();
+                }
+                $redirectUrl = $notif->data['url'] ?? url('/');
+            }
+        }
+        return redirect($redirectUrl);
+    })->name('notifications.read');
+
     // 1. Employee Self-Service Module (Regular Municipal Personnel Only; Excludes Pure Routing Clerks)
     Route::prefix('employee')->name('employee.')->middleware('role:employee,hrmu_staff,admin')->group(function () {
         Route::get('/dashboard', [EmployeeDashboardController::class, 'index'])->name('dashboard');

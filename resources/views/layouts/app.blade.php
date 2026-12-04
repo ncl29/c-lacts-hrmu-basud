@@ -318,6 +318,83 @@
                         </div>
                     @endauth
 
+                    @auth
+                        @php
+                            $hasNotifTable = \Illuminate\Support\Facades\Schema::hasTable('notifications');
+                            $navNotifications = $hasNotifTable ? Auth::user()->notifications()->latest()->limit(8)->get() : collect();
+                            $unreadNotifCount = $hasNotifTable ? Auth::user()->unreadNotifications()->count() : 0;
+                        @endphp
+                        <!-- Notification Bell Dropdown -->
+                        <div class="relative shrink-0" id="notificationDropdownContainer">
+                            <button
+                                type="button"
+                                id="btnNotificationToggle"
+                                onclick="toggleNotificationDropdown()"
+                                aria-expanded="false"
+                                aria-haspopup="true"
+                                class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700/80 shadow-xs transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400"
+                                title="Notifications"
+                            >
+                                <i class="ph-bold ph-bell text-lg {{ $unreadNotifCount > 0 ? 'text-amber-400' : 'text-slate-300' }}"></i>
+                                @if($unreadNotifCount > 0)
+                                    <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center border border-slate-900">
+                                        {{ $unreadNotifCount > 9 ? '9+' : $unreadNotifCount }}
+                                    </span>
+                                @endif
+                            </button>
+
+                            <div
+                                id="notificationDropdownPanel"
+                                role="dialog"
+                                aria-label="Notifications"
+                                class="hidden absolute right-0 top-full mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden"
+                            >
+                                <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-bold text-slate-900 uppercase tracking-wider">Notifications</span>
+                                        @if($unreadNotifCount > 0)
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">{{ $unreadNotifCount }} unread</span>
+                                        @endif
+                                    </div>
+                                    @if($unreadNotifCount > 0)
+                                        <form method="POST" action="{{ route('notifications.read-all') }}">
+                                            @csrf
+                                            <button type="submit" class="text-[11px] font-semibold text-gov-700 hover:text-gov-900 cursor-pointer">
+                                                Mark all read
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+
+                                <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                                    @forelse($navNotifications as $notif)
+                                        @php $isUnread = is_null($notif->read_at); @endphp
+                                        <form method="POST" action="{{ route('notifications.read', $notif->id) }}">
+                                            @csrf
+                                            <button
+                                                type="submit"
+                                                class="w-full text-left px-4 py-3 hover:bg-slate-50 transition cursor-pointer flex items-start gap-2.5 {{ $isUnread ? 'bg-sky-50/60' : 'bg-white' }}"
+                                            >
+                                                <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 {{ $isUnread ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
+                                                <div class="min-w-0 flex-1">
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <span class="text-xs font-bold text-slate-900 truncate">{{ $notif->data['title'] ?? 'Leave Update' }}</span>
+                                                        <span class="text-[10px] text-slate-400 shrink-0">{{ $notif->created_at->diffForHumans(null, true, true) }}</span>
+                                                    </div>
+                                                    <p class="text-xs text-slate-600 mt-0.5 leading-snug">{{ $notif->data['message'] ?? '' }}</p>
+                                                </div>
+                                            </button>
+                                        </form>
+                                    @empty
+                                        <div class="px-4 py-8 text-center text-xs text-slate-500">
+                                            No notifications yet.
+                                        </div>
+                                    @endforelse
+                                </div>
+                            </div>
+                        </div>
+                    @endauth
+
                     <!-- Accessibility Settings Dropdown -->
                     <div class="relative shrink-0" id="accessibilityDropdownContainer">
                         <button 
@@ -1417,6 +1494,37 @@
                 document.body.classList.remove('overflow-hidden');
             }
         }
+
+        // Notification Bell Dropdown Controls
+        function toggleNotificationDropdown() {
+            const panel = document.getElementById('notificationDropdownPanel');
+            const btn = document.getElementById('btnNotificationToggle');
+            if (!panel) return;
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                closeAccessibilityDropdown();
+                panel.classList.remove('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
+            } else {
+                closeNotificationDropdown();
+            }
+        }
+
+        function closeNotificationDropdown() {
+            const panel = document.getElementById('notificationDropdownPanel');
+            const btn = document.getElementById('btnNotificationToggle');
+            if (panel && !panel.classList.contains('hidden')) {
+                panel.classList.add('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        document.addEventListener('click', function(event) {
+            const notifContainer = document.getElementById('notificationDropdownContainer');
+            if (notifContainer && !notifContainer.contains(event.target)) {
+                closeNotificationDropdown();
+            }
+        });
 
         // Accessibility Settings Dropdown Controls
         function toggleAccessibilityDropdown() {

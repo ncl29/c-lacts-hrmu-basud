@@ -2,13 +2,17 @@
 
 namespace App\Services;
 
+use App\Http\Controllers\DocumentRoutingController;
 use App\Models\LeaveApplication;
 use App\Models\Office;
+use App\Models\User;
+use App\Notifications\LeaveRoutingNotification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * LeaveNotificationService
@@ -81,6 +85,9 @@ class LeaveNotificationService
         if (!$employee) {
             return false;
         }
+
+        // Dispatch in-app notification to applicant + station reviewers (for RECEIVED)
+        self::dispatchInAppAndStationNotifications($application, $actionName, $station);
 
         // Determine recipient email from linked user account (with lookup fallback)
         $recipientEmail = $employee->user?->email;
@@ -202,6 +209,118 @@ class LeaveNotificationService
         } catch (\Throwable $e) {
             Log::warning("Status update notification failed for [{$referenceCode}]: " . $e->getMessage());
             return false;
+        }
+    }
+
+    /**
+     * Dispatch in-app bell notifications to the applicant on status updates,
+     * and notify appropriate station reviewers (both in-app and via safe email)
+     * whenever a leave application is marked RECEIVED.
+     */
+    protected static function dispatchInAppAndStationNotifications(
+        LeaveApplication $application,
+        string $actionName,
+        ?Office $station = null
+    ): void {
+        $referenceCode = $application->reference_code;
+        $stationName = $station?->office_name ?? 'Municipal Office';
+        $hasNotificationsTable = Schema::hasTable('notifications');
+
+        // 1. In-app notification to applicant
+        $applicantUser = $application->employee?->user
+            ?? User::where('employee_id', $application->employee_id)->first();
+
+        if ($applicantUser && $hasNotificationsTable) {
+            $applicantTitle = match ($actionName) {
+                'RECEIVED' => "Received at {$stationName}",
+                'RECOMMENDED' => 'Recommended by Department Head',
+                'RECOMMENDED_DISAPPROVAL' => 'Not Recommended by Department Head',
+                'APPROVED_PHYSICAL' => 'Approved by Municipal Mayor',
+                'DISAPPROVED_PHYSICAL' => 'Disapproved by Municipal Mayor',
+                'DISPATCHED' => "Dispatched from {$stationName}",
+                'CANCELLED' => 'Application Cancelled',
+                'RECALLED' => 'Application Recalled',
+                default => "Update: {$referenceCode}",
+            };
+            $applicantMsg = $actionName === 'RECEIVED'
+                ? "Application {$referenceCode} was received at {$stationName}."
+                : "Application {$referenceCode} status is now {$application->status}.";
+
+            try {
+                $applicantUser->notify(new LeaveRoutingNotification(
+                    $applicantTitle,
+                    $applicantMsg,
+                    $referenceCode,
+                    $actionName,
+                    $stationName,
+                    route('employee.dashboard')
+                ));
+            } catch (\Throwable $e) {
+                Log::warning("In-app notification failed for applicant [{$referenceCode}]: " . $e->getMessage());
+            }
+        }
+
+        // 2. When RECEIVED, notify appropriate reviewers at the receiving office (in-app + safe email)
+        if ($actionName !== 'RECEIVED' || !$station) {
+            return;
+        }
+
+        $isMayorStation = DocumentRoutingController::isMayorOffice($station);
+        $isHrmuStation = DocumentRoutingController::isHrmuOffice($station);
+
+        $activeUsers = User::with('employee')->where('is_active', true)->get();
+        $reviewers = $activeUsers->filter(function (User $u) use ($applicantUser, $station, $isMayorStation, $isHrmuStation) {
+            if ($applicantUser && (int) $u->user_id === (int) $applicantUser->user_id) {
+                return false;
+            }
+            if ($isMayorStation) {
+                return $u->isMayor() || (int) ($u->employee?->office_id ?? 0) === (int) $station->office_id;
+            }
+            if ($isHrmuStation) {
+                return $u->role === 'hrmu_staff';
+            }
+            return $u->isDepartmentHead($station->office_id);
+        });
+
+        $reviewerTitle = "Application Received at {$stationName}";
+        $reviewerMsg = "Leave application {$referenceCode} has arrived at {$stationName} for review.";
+        $reviewerUrl = route('clerk.scanner');
+
+        foreach ($reviewers as $reviewer) {
+            if ($hasNotificationsTable) {
+                try {
+                    $reviewer->notify(new LeaveRoutingNotification(
+                        $reviewerTitle,
+                        $reviewerMsg,
+                        $referenceCode,
+                        $actionName,
+                        $stationName,
+                        $reviewerUrl
+                    ));
+                } catch (\Throwable $e) {
+                    Log::warning("In-app reviewer notification failed for user #{$reviewer->user_id} [{$referenceCode}]: " . $e->getMessage());
+                }
+            }
+
+            if (!empty($reviewer->email)) {
+                $reviewerName = $reviewer->employee?->full_name ?? $reviewer->username;
+                $emailSubject = "[C-LACTS | {$referenceCode}] Received at {$stationName}";
+                $emailBody = "HRMU - Municipality of Basud (C-LACTS)\n\n" .
+                    "Dear {$reviewerName},\n\n" .
+                    "Leave application {$referenceCode} has been physically received at {$stationName} and is ready for your review.\n\n" .
+                    "Reference No. : {$referenceCode}\n" .
+                    "Receiving Office : {$stationName}\n" .
+                    "Current Status : {$application->status}\n\n" .
+                    "Please log in to C-LACTS to review or update the routing status.\n\n" .
+                    "Respectfully,\n" .
+                    "HRMU Basud (Automated Notice — Do Not Reply)\n";
+
+                try {
+                    self::deliverEmail($reviewer->email, $reviewerName, $emailSubject, $emailBody);
+                } catch (\Throwable $e) {
+                    Log::warning("Reviewer email notification failed for {$reviewer->email} [{$referenceCode}]: " . $e->getMessage());
+                }
+            }
         }
     }
 
