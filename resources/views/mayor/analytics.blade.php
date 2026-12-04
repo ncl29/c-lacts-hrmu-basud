@@ -14,7 +14,6 @@
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-lg sm:text-xl font-bold text-slate-900 truncate">Employee Analytics &amp; Report</h1>
-                    <p class="text-xs text-slate-500">Workforce leave activity &amp; attendance summary (balances excluded for privacy)</p>
                 </div>
             </div>
 
