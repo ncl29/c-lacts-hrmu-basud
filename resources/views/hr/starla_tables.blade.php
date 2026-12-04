@@ -38,8 +38,8 @@
         </div>
     </div>
 
-    <!-- Quick Stat Cards (3-Column: Tables IV, II, & Calculator) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 print:hidden w-full">
+    <!-- Quick Stat Cards (2-Column: Tables IV & II) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 print:hidden w-full">
         <!-- Card 1: Table IV -->
         <button 
             type="button"
@@ -73,24 +73,6 @@
             </div>
             <div class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 truncate">
                 Daily VL & SL Accrual (1–30 Days)
-            </div>
-        </button>
-
-        <!-- Card 3: Quick Calculator Trigger -->
-        <button 
-            type="button"
-            onclick="switchTableTab('calculator')"
-            class="bg-white rounded-xl p-4 border border-slate-200 shadow-xs hover:border-gov-600 hover:shadow-xs transition text-left cursor-pointer group"
-        >
-            <div class="flex items-center justify-between text-slate-500 mb-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider group-hover:text-gov-700 transition">Interactive</span>
-                <i class="ph ph-calculator text-slate-600 text-lg"></i>
-            </div>
-            <div class="text-2xl font-extrabold text-slate-900 font-mono tracking-tight">
-                Instant Lookup
-            </div>
-            <div class="text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100 truncate">
-                Hours, Mins & Absence Tester
             </div>
         </button>
     </div>
@@ -128,15 +110,6 @@
                 >
                     <i class="ph-bold ph-table"></i>
                     <span>Full Cheat Sheet</span>
-                </button>
-                <button 
-                    type="button" 
-                    onclick="switchTableTab('calculator')" 
-                    id="tabBtn_calculator" 
-                    class="px-3.5 py-2 rounded-xl transition border text-slate-600 hover:text-slate-900 bg-white border-slate-300 hover:bg-slate-100 flex items-center gap-1.5 cursor-pointer"
-                >
-                    <i class="ph-bold ph-calculator"></i>
-                    <span>Live Calculator</span>
                 </button>
                 <button 
                     type="button" 
@@ -415,107 +388,6 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- TAB 5: INTERACTIVE LIVE CONVERTER & CALCULATOR                     -->
-        <!-- ================================================================= -->
-        <div id="tabContent_calculator" class="hidden p-4 sm:p-6 space-y-6">
-            <div class="max-w-2xl mx-auto space-y-5">
-                <div class="text-center">
-                    <h3 class="text-lg font-bold text-slate-900">
-                        HR Starla Instant Leave Deduction Calculator
-                    </h3>
-                </div>
-
-                <!-- Input Card -->
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label for="calc_hours" class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                                Late Hours (Table IV)
-                            </label>
-                            <input 
-                                type="number" 
-                                id="calc_hours" 
-                                min="0" 
-                                max="160" 
-                                value="0" 
-                                oninput="computeInteractiveStarla()"
-                                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white focus:ring-2 focus:ring-gov-600"
-                            >
-                        </div>
-                        <div>
-                            <label for="calc_minutes" class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                                Late Minutes (Table IV)
-                            </label>
-                            <input 
-                                type="number" 
-                                id="calc_minutes" 
-                                min="0" 
-                                max="59" 
-                                value="0" 
-                                oninput="computeInteractiveStarla()"
-                                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white focus:ring-2 focus:ring-gov-600"
-                            >
-                        </div>
-                        <div>
-                            <label for="calc_absent" class="block text-xs font-bold text-slate-700 uppercase mb-1">
-                                Absences (Table II)
-                            </label>
-                            <input 
-                                type="number" 
-                                step="0.5" 
-                                min="0" 
-                                max="31" 
-                                id="calc_absent" 
-                                value="0.0" 
-                                oninput="computeInteractiveStarla()"
-                                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 bg-white focus:ring-2 focus:ring-gov-600"
-                            >
-                        </div>
-                    </div>
-
-                    <!-- Breakdown & Result Box -->
-                    <div class="bg-white border border-slate-200 rounded-xl p-4 text-xs space-y-3">
-                        <div class="font-bold text-slate-800 border-b border-slate-100 pb-2 flex flex-wrap items-center justify-between gap-2">
-                            <span>Calculation Breakdown:</span>
-                            <span class="text-[10px] text-gov-700 font-mono font-semibold" id="calcSourceLabel">Table IV + Table II Discrete Matches</span>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
-                            <span>Hours Portion (Table IV):</span>
-                            <span class="font-mono font-bold text-gov-900" id="calcHoursEquiv">0.000 days</span>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
-                            <span>Minutes Portion (Table IV):</span>
-                            <span class="font-mono font-bold text-gov-900" id="calcMinsEquiv">0.000 days</span>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
-                            <span>Absence Deduction (Table II):</span>
-                            <span class="font-mono font-bold text-gov-900" id="calcAbsenceEquiv">0.000 days</span>
-                        </div>
-
-                        <div class="pt-3 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm">
-                            <span class="font-bold text-slate-900">Total Leave Credit Deducted:</span>
-                            <span class="text-xl font-extrabold font-mono text-rose-600" id="calcTotalDeduction">0.000 days</span>
-                        </div>
-                    </div>
-
-                    <!-- Action Button: Go to Encoding Form -->
-                    <div class="text-center pt-2">
-                        <a 
-                            href="{{ route('hr.tardiness.create') }}" 
-                            class="inline-flex items-center gap-2 px-6 py-2.5 bg-gov-700 hover:bg-gov-800 text-white font-bold rounded-xl text-xs shadow-xs transition"
-                        >
-                            <i class="ph-bold ph-pencil-simple text-sm"></i>
-                            <span>Encode in Semi-Monthly Attendance Terminal</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================================================================= -->
         <!-- TAB 6: LEGAL BASIS & PHYSICAL BINDER METADATA                     -->
         <!-- ================================================================= -->
         <div id="tabContent_legal" class="hidden p-4 sm:p-6 space-y-6">
@@ -568,30 +440,10 @@
 
 </div>
 
-<!-- Data Dictionary for Live Calculator in JS -->
 <script>
-    // Digitize Starla Table IV into JavaScript for instantaneous client-side calculation
-    const starlaHours = {
-        @foreach($table4Hours as $h)
-            {{ (int) filter_var($h->input_value, FILTER_SANITIZE_NUMBER_INT) }}: {{ (float) $h->day_equivalent }},
-        @endforeach
-    };
-
-    const starlaMinutes = {
-        @foreach($table4Minutes as $m)
-            {{ (int) filter_var($m->input_value, FILTER_SANITIZE_NUMBER_INT) }}: {{ (float) $m->day_equivalent }},
-        @endforeach
-    };
-
-    const starlaDaily = {
-        @foreach($table2Daily as $d)
-            {{ (int) filter_var($d->input_value, FILTER_SANITIZE_NUMBER_INT) }}: {{ (float) $d->day_equivalent }},
-        @endforeach
-    };
-
     // Tab Switcher
     function switchTableTab(tabId) {
-        const tabs = ['table_4', 'table_2', 'all', 'calculator', 'legal'];
+        const tabs = ['table_4', 'table_2', 'all', 'legal'];
         
         tabs.forEach(t => {
             const content = document.getElementById(`tabContent_${t}`);
@@ -652,60 +504,6 @@
         }
     }
 
-    // Interactive Starla Calculator
-    function computeInteractiveStarla() {
-        let hours = parseInt(document.getElementById('calc_hours').value) || 0;
-        let minutes = parseInt(document.getElementById('calc_minutes').value) || 0;
-        let daysAbsent = parseFloat(document.getElementById('calc_absent').value) || 0.0;
-
-        if (hours < 0) hours = 0;
-        if (minutes < 0) minutes = 0;
-        if (daysAbsent < 0) daysAbsent = 0;
-
-        // Normalize minutes >= 60
-        if (minutes >= 60) {
-            hours += Math.floor(minutes / 60);
-            minutes = minutes % 60;
-        }
-
-        // 1. Hours equivalent
-        let hoursEquiv = 0.000;
-        if (hours > 0) {
-            const fullDays = Math.floor(hours / 8);
-            const remHours = hours % 8;
-            hoursEquiv = fullDays * 1.000;
-            if (remHours > 0 && starlaHours[remHours]) {
-                hoursEquiv += starlaHours[remHours];
-            }
-        }
-
-        // 2. Minutes equivalent
-        let minsEquiv = 0.000;
-        if (minutes > 0 && starlaMinutes[minutes]) {
-            minsEquiv = starlaMinutes[minutes];
-        }
-
-        // 3. Absence equivalent (Table II daily accrual basis)
-        let absenceEquiv = 0.000;
-        if (daysAbsent > 0) {
-            const wholeDay = Math.floor(daysAbsent);
-            const fraction = daysAbsent - wholeDay;
-            let wholeVal = 0.000;
-            if (wholeDay > 0) {
-                wholeVal = starlaDaily[wholeDay] || (wholeDay * 0.042);
-            }
-            const fractionVal = Math.round(fraction * 0.042 * 1000) / 1000;
-            absenceEquiv = Math.round((wholeVal + fractionVal) * 1000) / 1000;
-        }
-
-        const totalDeduction = Math.round((hoursEquiv + minsEquiv + absenceEquiv) * 1000) / 1000;
-
-        document.getElementById('calcHoursEquiv').textContent = hoursEquiv.toFixed(3) + ' days';
-        document.getElementById('calcMinsEquiv').textContent = minsEquiv.toFixed(3) + ' days';
-        document.getElementById('calcAbsenceEquiv').textContent = absenceEquiv.toFixed(3) + ' days';
-        document.getElementById('calcTotalDeduction').textContent = totalDeduction.toFixed(3) + ' days';
-    }
-
     // Auto-select tab if provided via URL parameter
     document.addEventListener('DOMContentLoaded', function() {
         const params = new URLSearchParams(window.location.search);
@@ -736,7 +534,7 @@
         #tabContent_all {
             display: block !important;
         }
-        #tabContent_table_4, #tabContent_table_2, #tabContent_calculator, #tabContent_legal {
+        #tabContent_table_4, #tabContent_table_2, #tabContent_legal {
             display: none !important;
         }
     }

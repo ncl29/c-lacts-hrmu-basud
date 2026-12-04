@@ -584,7 +584,7 @@
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.starla.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-table text-base"></i>
                             </div>
-                            <span class="truncate">Computation Table</span>
+                            <span class="truncate">STARLA Tables</span>
                         </a>
                     @endif
 
