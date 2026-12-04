@@ -1005,8 +1005,16 @@
                                         <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 font-semibold border border-slate-300">Annually</span>
                                     @endif
                                 </td>
-                                <td class="py-3.5 px-4 text-right text-slate-900 font-bold text-sm sm:text-base">
-                                    {{ number_format($allowance['used'], 3) }}
+                                <td class="py-3.5 px-4 text-right font-bold">
+                                    @if((float) $allowance['used'] > 0)
+                                        <span class="inline-flex items-center gap-1 text-amber-900 bg-amber-100 px-3 py-1.5 rounded-lg border border-amber-300 font-extrabold text-sm sm:text-base">
+                                            {{ number_format($allowance['used'], 3) }}
+                                        </span>
+                                    @else
+                                        <span class="text-slate-400 font-semibold text-sm sm:text-base">
+                                            0.000
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="py-3.5 px-4 text-right font-bold">
                                     @if($rem === null)
