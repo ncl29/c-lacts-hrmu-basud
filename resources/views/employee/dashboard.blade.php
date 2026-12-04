@@ -570,9 +570,7 @@
                         <span class="text-sm font-bold text-slate-900 group-hover:text-gov-800">Apply for Leave</span>
                         <i class="ph-bold ph-arrow-right text-slate-400 group-hover:text-gov-700 group-hover:translate-x-0.5 transition"></i>
                     </div>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                        Vacation, Sick, Mandatory Forced, Special Privilege, Maternity, Paternity, Solo Parent, or other Civil Service leave categories.
-                    </p>
+                    <p class="text-xs text-slate-500 mt-0.5">Standard or special Civil Service leave</p>
                 </div>
             </button>
 
@@ -604,23 +602,21 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full {{ $monetizationInfo['regular']['is_eligible'] ? 'bg-amber-500' : 'bg-slate-300' }}"></span>
-                                <span class="text-xs font-bold text-slate-900">Regular Monetization (10 Days)</span>
+                                <span class="text-xs font-bold text-slate-900">Regular Monetization (1–10 Days)</span>
                             </div>
                             @if($monetizationInfo['regular']['is_eligible'])
                                 <span class="text-[10px] font-mono font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">
-                                    10 days (Auto)
+                                    1–10 days
                                 </span>
                             @else
-                                <span class="text-[10px] font-mono text-slate-500">Min. 15.000 VL Req.</span>
+                                <span class="text-[10px] font-mono text-slate-500">Min. 15.000 VL</span>
                             @endif
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-1 leading-relaxed pl-4">
-                            @if($monetizationInfo['regular']['is_eligible'])
-                                Automatically allocates 10 Vacation Leave days while retaining a mandatory 5-day VL buffer. Requires Letter of Request to the Mayor.
-                            @else
-                                Requires holding at least 15.000 VL days. You currently hold <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_vl'], 3) }}</strong> VL days (need {{ number_format($monetizationInfo['regular']['remaining_needed'], 3) }} more).
-                            @endif
-                        </p>
+                        @if(!$monetizationInfo['regular']['is_eligible'])
+                            <p class="text-[11px] text-slate-500 mt-1 pl-4">
+                                Need {{ number_format($monetizationInfo['regular']['remaining_needed'], 3) }} more VL (Current: <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_vl'], 3) }}</strong>).
+                            </p>
+                        @endif
                     </div>
 
                     <!-- Sub-Option B: Special Monetization (More than 10 days) -->
@@ -629,23 +625,21 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full {{ $monetizationInfo['special']['is_eligible'] ? 'bg-gov-700' : 'bg-slate-300' }}"></span>
-                                <span class="text-xs font-bold text-slate-900">Special Monetization (More than 10 Days)</span>
+                                <span class="text-xs font-bold text-slate-900">Special Monetization (&gt;10 Days)</span>
                             </div>
                             @if($monetizationInfo['special']['is_eligible'])
                                 <span class="text-[10px] font-mono font-bold text-gov-800 bg-gov-100 px-2 py-0.5 rounded border border-gov-200">
                                     11 – {{ number_format($monetizationInfo['special']['max_days'], 0) }} days
                                 </span>
                             @else
-                                <span class="text-[10px] font-mono text-slate-500">15 VL & 15 SL Req.</span>
+                                <span class="text-[10px] font-mono text-slate-500">15 VL &amp; 15 SL</span>
                             @endif
                         </div>
-                        <p class="text-[11px] text-slate-500 mt-1 leading-relaxed pl-4">
-                            @if($monetizationInfo['special']['is_eligible'])
-                                For employees entitled to more than 10 days (15 VL &amp; 15 SL = 30 credits). Requires Letter of Request &amp; supporting proof.
-                            @else
-                                Requires at least 15.000 VL and 15.000 SL credits (15/15 = 30). Current: <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_vl'], 3) }}</strong> VL, <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_sl'], 3) }}</strong> SL.
-                            @endif
-                        </p>
+                        @if(!$monetizationInfo['special']['is_eligible'])
+                            <p class="text-[11px] text-slate-500 mt-1 pl-4">
+                                Current: <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_vl'], 3) }}</strong> VL, <strong class="font-mono text-slate-700">{{ number_format($monetizationInfo['current_sl'], 3) }}</strong> SL.
+                            </p>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -669,10 +663,7 @@
             <div class="w-14 h-14 rounded-2xl bg-gov-700 text-white flex items-center justify-center shadow-lg mb-4">
                 <i class="ph ph-spinner animate-spin text-3xl"></i>
             </div>
-            <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Generating CS Form No. 6 & QR Code...</h4>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-sm">
-                Please wait while your leave application is recorded and your printable Civil Service Form is prepared.
-            </p>
+            <h4 class="text-base sm:text-lg font-extrabold text-slate-900">Generating CS Form No. 6...</h4>
         </div>
         <!-- Modal Header (Pinned) -->
         <div class="bg-slate-50 px-5 sm:px-6 py-4 border-b border-slate-200/90 flex items-center justify-between shrink-0">
@@ -784,16 +775,9 @@
                         <input type="date" id="date_to" name="date_to" required onchange="calculateDays()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-bold text-slate-900 focus:border-gov-600 focus:ring-2 focus:ring-gov-600/20 bg-white min-h-11">
                     </div>
                 </div>
-                <div id="permittedWindowHint" class="mt-2 p-3 bg-amber-50 border-2 border-amber-300 rounded-xl flex items-start gap-2.5 text-amber-950 shadow-2xs">
-                    <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
-                        <i class="ph-bold ph-calendar-check text-lg"></i>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Permitted Filing Window (5-Day Advance Notice)</div>
-                        <p id="permittedWindowText" class="text-xs sm:text-sm font-bold text-amber-950 mt-0.5">
-                            Leave start date must be at least 5 days after the filing date.
-                        </p>
-                    </div>
+                <div id="permittedWindowHint" class="mt-1.5 flex items-center gap-1.5 text-xs text-amber-800 font-semibold">
+                    <i class="ph ph-info text-sm shrink-0"></i>
+                    <span id="permittedWindowText">Leave start date must be at least 5 days after the filing date.</span>
                 </div>
                 <div id="nonWorkingDateAlert" class="hidden mt-2 p-3 bg-rose-50 border-2 border-rose-300 rounded-xl flex items-start gap-2.5 text-rose-950">
                     <i class="ph-bold ph-warning-circle text-lg text-rose-600 shrink-0 mt-0.5"></i>
@@ -865,30 +849,26 @@
             <!-- =============================================================== -->
             <!-- CONDITIONAL SUPPORTING DOCUMENT UPLOAD SECTION (CSC Form No. 6) -->
             <!-- =============================================================== -->
-            <div id="supporting_documents_section" class="hidden p-3.5 sm:p-4 rounded-xl border border-amber-300 bg-amber-50/70 space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0 flex-1">
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-200 text-amber-950 border border-amber-400">
-                            <i class="ph-bold ph-paperclip text-sm shrink-0"></i>
-                            <span>Supporting Documents Required (CSC Form No. 6)</span>
-                        </div>
-                        <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5" id="req_docs_title">Required Attachments</h4>
-                        <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-0.5 leading-relaxed" id="req_docs_reason"></p>
-                    </div>
+            <div id="supporting_documents_section" class="hidden p-3.5 rounded-xl border border-amber-300 bg-amber-50/70 space-y-2.5">
+                <div>
+                    <h4 class="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-1.5" id="req_docs_title">
+                        <i class="ph-bold ph-paperclip text-sm shrink-0"></i>
+                        <span>Required Attachments</span>
+                    </h4>
+                    <p id="req_docs_reason" class="hidden"></p>
                 </div>
 
                 <!-- Specific Required Documents List -->
-                <div class="bg-white p-3.5 rounded-xl border border-amber-200 shadow-2xs">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800 block mb-1.5">Mandatory Supporting Document(s):</span>
-                    <ul class="space-y-1.5 text-xs sm:text-sm font-bold text-slate-900 list-disc ml-5 leading-relaxed" id="req_docs_list">
+                <div class="bg-white p-3 rounded-xl border border-amber-200">
+                    <ul class="space-y-1 text-xs font-semibold text-slate-800 list-disc ml-4" id="req_docs_list">
                     </ul>
-                    <div class="text-[11px] font-mono font-bold text-slate-500 mt-2" id="req_docs_legal"></div>
+                    <div id="req_docs_legal" class="hidden"></div>
                 </div>
 
                 <!-- File Picker -->
                 <div>
-                    <label for="supporting_documents" class="block text-xs sm:text-sm font-extrabold text-slate-900 mb-1">
-                        Upload Attachments (PDF, JPG, PNG) <span class="text-rose-600">*</span>
+                    <label for="supporting_documents" class="block text-xs font-bold text-slate-900 mb-1">
+                        Upload Attachments <span class="text-rose-600">*</span>
                     </label>
                     <input 
                         type="file" 
@@ -897,10 +877,10 @@
                         multiple 
                         accept=".pdf,.jpg,.jpeg,.png"
                         onchange="handleFileSelection(event)"
-                        class="w-full max-w-full text-xs sm:text-sm font-bold text-slate-800 border border-amber-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-gov-600 file:mr-2 sm:file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-black file:bg-gov-700 file:text-white hover:file:bg-gov-800 file:cursor-pointer cursor-pointer"
+                        class="w-full max-w-full text-xs font-bold text-slate-800 border border-amber-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-gov-600 file:mr-2 sm:file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-black file:bg-gov-700 file:text-white hover:file:bg-gov-800 file:cursor-pointer cursor-pointer"
                     >
-                    <span class="text-xs font-semibold text-slate-600 mt-1 block">
-                        Accepted: <strong>PDF, JPG, PNG</strong> • Max: <strong>25MB</strong> (PDF), <strong>10MB</strong> (Images) • Multiple files allowed.
+                    <span class="text-[11px] text-slate-600 mt-1 block">
+                        PDF (max 25MB) • JPG/PNG (max 10MB)
                     </span>
                 </div>
 
