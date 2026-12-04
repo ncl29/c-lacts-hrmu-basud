@@ -832,13 +832,13 @@ class EmployeeDashboardController extends Controller
 
                 $urgency = $daysUntilStart === 0 ? 'emerald' : ($daysUntilStart <= 2 ? 'amber' : 'sky');
                 if ($daysUntilStart === 0) {
-                    $badgeText = 'Starts Today';
+                    $badgeText = 'Leave Starts Today';
                     $headline = "Your {$leaveName} begins today";
                 } elseif ($daysUntilStart === 1) {
-                    $badgeText = 'Starts Tomorrow';
+                    $badgeText = 'Leave Starts Tomorrow';
                     $headline = "Your {$leaveName} begins tomorrow";
                 } else {
-                    $badgeText = "In {$daysUntilStart} Days";
+                    $badgeText = "Leave Starts in {$daysUntilStart} Days";
                     $headline = "Your {$leaveName} begins in {$daysUntilStart} days";
                 }
 

@@ -104,8 +104,8 @@
                     <div id="{{ $rem['id'] }}" class="rounded-lg p-3.5 border transition bg-white {{ $rem['urgency'] === 'emerald' ? 'border-emerald-200' : ($rem['urgency'] === 'amber' ? 'border-amber-200' : 'border-sky-200') }} flex flex-col justify-between gap-2.5">
                         <div class="space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold {{ $rem['urgency'] === 'emerald' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : ($rem['urgency'] === 'amber' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-sky-50 text-sky-800 border border-sky-200') }}">
-                                    <i class="ph {{ $rem['icon'] }} text-xs"></i>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold {{ $rem['urgency'] === 'emerald' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : ($rem['urgency'] === 'amber' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-sky-100 text-sky-900 border border-sky-300') }}">
+                                    <i class="ph-bold {{ $rem['icon'] }} text-sm"></i>
                                     <span>{{ $rem['badge'] }}</span>
                                 </span>
                                 <span class="font-mono text-xs font-semibold text-slate-500">{{ $rem['reference_code'] }}</span>
@@ -145,8 +145,8 @@
                     <div id="{{ $rem['id'] }}" class="rounded-lg p-3.5 border transition bg-white {{ $rem['urgency'] === 'rose' ? 'border-rose-200' : ($rem['urgency'] === 'amber' ? 'border-amber-200' : 'border-slate-200') }} flex flex-col justify-between gap-2.5">
                         <div class="space-y-1.5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold {{ $rem['urgency'] === 'rose' ? 'bg-rose-50 text-rose-800 border border-rose-200' : ($rem['urgency'] === 'amber' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200') }}">
-                                    <i class="ph {{ $rem['icon'] }} text-xs"></i>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold {{ $rem['urgency'] === 'rose' ? 'bg-rose-100 text-rose-900 border border-rose-300' : ($rem['urgency'] === 'amber' ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-gov-100 text-gov-900 border border-gov-300') }}">
+                                    <i class="ph-bold {{ $rem['icon'] }} text-sm"></i>
                                     <span>{{ $rem['badge'] }}</span>
                                 </span>
                                 <span class="font-mono text-xs font-semibold text-slate-500">{{ $rem['reference_code'] }}</span>
