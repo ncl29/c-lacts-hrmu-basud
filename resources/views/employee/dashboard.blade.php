@@ -702,12 +702,7 @@
                     </select>
                 </div>
 
-                <div id="details_specify_container">
-                    <label for="details_specify" id="details_specify_label" class="block text-sm font-bold text-slate-800 mb-1.5">
-                        Location / Hospital / Remarks:
-                    </label>
-                    <input type="text" id="details_specify" name="details_specify" value="Basud, Camarines Norte" placeholder="e.g. Basud, Camarines Norte" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm sm:text-base font-semibold text-slate-900 focus:ring-2 focus:ring-gov-600 bg-white">
-                </div>
+                <input type="hidden" id="details_specify" name="details_specify" value="Basud, Camarines Norte">
             </div>
 
             <!-- =============================================================== -->
@@ -1848,36 +1843,40 @@
         const daysInput = document.getElementById('days_requested');
         const daysHelp = document.getElementById('days_requested_help');
 
-        if (type === 'within_ph') {
-            container.style.display = 'block';
-            specifyLabel.innerText = 'Specify Destination / Town (Within Philippines):';
-            specifyInput.placeholder = 'e.g. Basud, Camarines Norte';
-            if (!specifyInput.value || specifyInput.value.includes('Illness') || specifyInput.value.includes('Hospital')) {
-                specifyInput.value = 'Basud, Camarines Norte';
+        if (container && specifyLabel && specifyInput) {
+            if (type === 'within_ph') {
+                container.style.display = 'block';
+                specifyLabel.innerText = 'Specify Destination / Town (Within Philippines):';
+                specifyInput.placeholder = 'e.g. Basud, Camarines Norte';
+                if (!specifyInput.value || specifyInput.value.includes('Illness') || specifyInput.value.includes('Hospital')) {
+                    specifyInput.value = 'Basud, Camarines Norte';
+                }
+            } else if (type === 'abroad') {
+                container.style.display = 'block';
+                specifyLabel.innerText = 'Specify Foreign Country / Destination (Abroad):';
+                specifyInput.placeholder = 'e.g. Tokyo, Japan';
+                if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
+            } else if (type === 'in_hospital') {
+                container.style.display = 'block';
+                specifyLabel.innerText = 'Specify Illness & Hospital:';
+                specifyInput.placeholder = 'e.g. In-hospital: Dengue Fever (Daet Provincial Hospital)';
+                if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
+            } else if (type === 'out_patient') {
+                container.style.display = 'block';
+                specifyLabel.innerText = 'Specify Illness (Out-Patient Consultation / Rest):';
+                specifyInput.placeholder = 'e.g. Acute Bronchitis / Severe Flu (Home Medication)';
+                if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
+            } else if (type === 'women_illness') {
+                container.style.display = 'block';
+                specifyLabel.innerText = 'Specify Gynecological Disorder / Surgical Procedure:';
+                specifyInput.placeholder = 'e.g. Post-operative recovery / Medical certification attached';
+                if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
+            } else if (type === 'study_master' || type === 'study_bar' || type === 'monetization' || type === 'monetization_special' || type === 'terminal') {
+                container.style.display = 'none';
+                specifyInput.value = '';
             }
-        } else if (type === 'abroad') {
-            container.style.display = 'block';
-            specifyLabel.innerText = 'Specify Foreign Country / Destination (Abroad):';
-            specifyInput.placeholder = 'e.g. Tokyo, Japan';
-            if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
-        } else if (type === 'in_hospital') {
-            container.style.display = 'block';
-            specifyLabel.innerText = 'Specify Illness & Hospital:';
-            specifyInput.placeholder = 'e.g. In-hospital: Dengue Fever (Daet Provincial Hospital)';
-            if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
-        } else if (type === 'out_patient') {
-            container.style.display = 'block';
-            specifyLabel.innerText = 'Specify Illness (Out-Patient Consultation / Rest):';
-            specifyInput.placeholder = 'e.g. Acute Bronchitis / Severe Flu (Home Medication)';
-            if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
-        } else if (type === 'women_illness') {
-            container.style.display = 'block';
-            specifyLabel.innerText = 'Specify Gynecological Disorder / Surgical Procedure:';
-            specifyInput.placeholder = 'e.g. Post-operative recovery / Medical certification attached';
-            if (specifyInput.value === 'Basud, Camarines Norte') specifyInput.value = '';
-        } else if (type === 'study_master' || type === 'study_bar' || type === 'monetization' || type === 'monetization_special' || type === 'terminal') {
-            container.style.display = 'none';
-            specifyInput.value = '';
+        } else if (specifyInput) {
+            specifyInput.value = (type === 'within_ph') ? 'Basud, Camarines Norte' : '';
         }
 
         // Handle Monetization vs Standard Leave field visibility and limits
