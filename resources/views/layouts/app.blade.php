@@ -1174,24 +1174,27 @@
 
             <!-- GovTech System Footer -->
             <footer class="bg-white border-t border-slate-200 mt-auto py-3.5 sm:py-4 text-xs text-slate-500">
-                <div class="max-w-7xl 2xl:max-w-[1600px] mx-auto px-2.5 sm:px-4 md:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <div class="max-w-7xl 2xl:max-w-[1600px] mx-auto px-2.5 sm:px-4 md:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
                     <div class="flex items-center justify-center gap-2">
                         <img src="{{ asset('images/basud-logo.png') }}" alt="Basud Seal" class="w-5 h-5 object-contain">
                         <span>© {{ date('Y') }} <strong>Municipal Government of Basud, Camarines Norte</strong> — Human Resource Management Unit (HRMU)</span>
                     </div>
-                    <button
-                        type="button"
-                        onclick="openAcronymsLegendModal()"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition cursor-pointer shrink-0"
-                        title="View definitions of acronyms and abbreviations used in C-LACTS"
-                    >
-                        <i class="ph ph-book-open-text text-sm text-gov-700"></i>
-                        <span>Acronyms &amp; Legend</span>
-                    </button>
                 </div>
             </footer>
         </div>
     </div>
+
+    <!-- Floating Action Button: Acronyms & Abbreviations Legend -->
+    <button
+        type="button"
+        onclick="openAcronymsLegendModal()"
+        class="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gov-navy hover:bg-gov-700 text-white border border-slate-700 shadow-lg hover:shadow-xl text-xs font-bold transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-400 min-h-[44px]"
+        title="View acronyms and abbreviations used on this page"
+        aria-label="Open Acronyms and Abbreviations Legend"
+    >
+        <i class="ph-bold ph-book-open-text text-base text-amber-400"></i>
+        <span>Acronyms</span>
+    </button>
 
     <!-- Modal: Acronyms & Abbreviations Legend -->
     <div id="acronymsLegendModal" role="dialog" aria-modal="true" aria-labelledby="acronymsLegendTitle" onclick="if(event.target === this) closeAcronymsLegendModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
