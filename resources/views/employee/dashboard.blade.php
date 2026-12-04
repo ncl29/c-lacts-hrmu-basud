@@ -1523,8 +1523,8 @@
                 daysInput.placeholder = `${minDays} to ${maxDays}`;
             }
             if (daysHelp) {
-                daysHelp.innerHTML = `<span class="text-gov-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Special Monetization: Enter <strong>more than 10 whole days</strong> (<strong>${minDays}</strong> to <strong>${maxDays}</strong> days, requiring 15 VL &amp; 15 SL = 30 credits and 5.000-day buffer).</span></span>`;
-                daysHelp.className = 'text-xs mt-1 block';
+                daysHelp.innerText = '';
+                daysHelp.className = 'hidden';
             }
         }
 
@@ -1890,8 +1890,8 @@
                     }
                 }
                 if (daysHelp) {
-                    daysHelp.innerHTML = `<span class="text-gov-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Special Monetization: Enter <strong>more than 10 whole days</strong> (<strong>${minDays}</strong> to <strong>${maxDays}</strong> days, requiring 15 VL &amp; 15 SL = 30 credits).</span></span>`;
-                    daysHelp.className = 'text-xs mt-1 block';
+                    daysHelp.innerText = '';
+                    daysHelp.className = 'hidden';
                 }
             }
         } else {
