@@ -2136,6 +2136,163 @@
                     }
                 }
 
+                let clactsNavAbortController = null;
+                window.__clactsPageDocListeners = window.__clactsPageDocListeners || [];
+                window.__clactsPageWinListeners = window.__clactsPageWinListeners || [];
+
+                function cleanupClactsPageListeners() {
+                    window.__clactsPageDocListeners.forEach(([t, l, o]) => {
+                        try { document.removeEventListener(t, l, o); } catch (_) {}
+                    });
+                    window.__clactsPageDocListeners = [];
+                    window.__clactsPageWinListeners.forEach(([t, l, o]) => {
+                        try { window.removeEventListener(t, l, o); } catch (_) {}
+                    });
+                    window.__clactsPageWinListeners = [];
+                }
+
+                async function executeClactsPageScripts(scriptEls) {
+                    const origDocAdd = document.addEventListener.bind(document);
+                    const origWinAdd = window.addEventListener.bind(window);
+                    const pendingDomReady = [];
+
+                    document.addEventListener = function(type, listener, options) {
+                        if (type === 'DOMContentLoaded' && typeof listener === 'function') {
+                            pendingDomReady.push(listener);
+                            return;
+                        }
+                        window.__clactsPageDocListeners.push([type, listener, options]);
+                        return origDocAdd(type, listener, options);
+                    };
+                    window.addEventListener = function(type, listener, options) {
+                        window.__clactsPageWinListeners.push([type, listener, options]);
+                        return origWinAdd(type, listener, options);
+                    };
+
+                    try {
+                        for (const oldScript of scriptEls) {
+                            const src = oldScript.getAttribute('src');
+                            if (src) {
+                                const absSrc = new URL(src, window.location.origin).href;
+                                const alreadyLoaded = Array.from(document.scripts).some(s => s.src === absSrc);
+                                if (!alreadyLoaded) {
+                                    await new Promise((resolve, reject) => {
+                                        const s = document.createElement('script');
+                                        s.src = absSrc;
+                                        s.onload = resolve;
+                                        s.onerror = reject;
+                                        document.body.appendChild(s);
+                                    });
+                                }
+                                continue;
+                            }
+
+                            const code = oldScript.textContent || '';
+                            if (!code.trim()) continue;
+
+                            const fnNames = new Set();
+                            const fnRegex = /^[ \t]*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm;
+                            let match;
+                            while ((match = fnRegex.exec(code)) !== null) {
+                                fnNames.add(match[1]);
+                            }
+                            let exportLines = '';
+                            fnNames.forEach((name) => {
+                                exportLines += `\nif (typeof ${name} === 'function') window.${name} = ${name};`;
+                            });
+
+                            const runner = new Function(code + exportLines);
+                            runner();
+                        }
+
+                        for (const cb of pendingDomReady) {
+                            cb.call(document, new Event('DOMContentLoaded'));
+                        }
+                    } finally {
+                        document.addEventListener = origDocAdd;
+                        window.addEventListener = origWinAdd;
+                    }
+                }
+
+                async function clactsNavigatePartial(targetHref, pushHistory = true) {
+                    const targetUrl = new URL(targetHref, window.location.origin);
+                    if (clactsNavAbortController) {
+                        clactsNavAbortController.abort();
+                    }
+                    clactsNavAbortController = new AbortController();
+
+                    showNavSkeleton(targetUrl.pathname);
+
+                    try {
+                        const res = await fetch(targetUrl.href, {
+                            credentials: 'same-origin',
+                            signal: clactsNavAbortController.signal,
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+
+                        if (!res.ok || (res.redirected && new URL(res.url).pathname === '/login')) {
+                            window.location.href = targetUrl.href;
+                            return;
+                        }
+
+                        const html = await res.text();
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+                        const newContent = doc.getElementById('clactsPageContent');
+                        const curContent = document.getElementById('clactsPageContent');
+
+                        if (!newContent || !curContent) {
+                            window.location.href = targetUrl.href;
+                            return;
+                        }
+
+                        cleanupClactsPageListeners();
+
+                        if (doc.title) {
+                            document.title = doc.title;
+                        }
+
+                        const newSideNav = doc.querySelector('#sidePanel nav');
+                        const curSideNav = document.querySelector('#sidePanel nav');
+                        if (newSideNav && curSideNav) {
+                            curSideNav.innerHTML = newSideNav.innerHTML;
+                        }
+
+                        curContent.innerHTML = newContent.innerHTML;
+
+                        const scriptEls = [
+                            ...Array.from(curContent.querySelectorAll('script')),
+                            ...Array.from((doc.getElementById('clactsPageScripts') || document.createElement('div')).querySelectorAll('script'))
+                        ];
+
+                        const curScriptsWrap = document.getElementById('clactsPageScripts');
+                        if (curScriptsWrap) {
+                            curScriptsWrap.innerHTML = '';
+                        }
+
+                        if (pushHistory) {
+                            history.pushState({ clactsPartial: true, url: res.url || targetUrl.href }, doc.title || '', res.url || targetUrl.href);
+                        }
+
+                        hideNavSkeleton();
+                        window.scrollTo({ top: 0, behavior: 'instant' });
+
+                        await executeClactsPageScripts(scriptEls);
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                        window.location.href = targetUrl.href;
+                    }
+                }
+
+                window.addEventListener('popstate', function(e) {
+                    if (e.state && e.state.clactsPartial) {
+                        clactsNavigatePartial(window.location.href, false);
+                    }
+                });
+
+                if (history.replaceState) {
+                    history.replaceState({ clactsPartial: true, url: window.location.href }, document.title, window.location.href);
+                }
+
                 document.addEventListener('click', function(e) {
                     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                     const link = e.target.closest('a[href]');
@@ -2146,17 +2303,16 @@
                     const href = link.getAttribute('href') || '';
                     if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
 
-                    let targetPathname = '';
+                    let targetUrl;
                     try {
-                        const targetUrl = new URL(link.href, window.location.origin);
+                        targetUrl = new URL(link.href, window.location.origin);
                         if (targetUrl.origin !== window.location.origin) return;
                         if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search && targetUrl.hash) return;
-                        targetPathname = targetUrl.pathname;
                     } catch (_) {
                         return;
                     }
 
-                    // Close mobile drawer if open before showing skeleton
+                    // Close mobile drawer if open before navigating
                     const panel = document.getElementById('sidePanel');
                     const backdrop = document.getElementById('sidePanelBackdrop');
                     if (panel && !panel.classList.contains('-translate-x-full') && window.innerWidth < 768) {
@@ -2164,7 +2320,14 @@
                         if (backdrop) backdrop.classList.add('hidden');
                     }
 
-                    showNavSkeleton(targetPathname);
+                    // Partial content swap for side panel links (no full page reload)
+                    if (link.closest('#sidePanel nav')) {
+                        e.preventDefault();
+                        clactsNavigatePartial(targetUrl.href, true);
+                        return;
+                    }
+
+                    showNavSkeleton(targetUrl.pathname);
                 });
 
                 window.addEventListener('pageshow', hideNavSkeleton);
@@ -2716,7 +2879,9 @@
         </div>
     </div>
 
-    @yield('scripts')
+    <div id="clactsPageScripts">
+        @yield('scripts')
+    </div>
 </body>
 </html>
 
