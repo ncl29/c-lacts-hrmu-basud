@@ -554,18 +554,6 @@
             <!-- Scrollable Form Body -->
             <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
 
-            <!-- Applicant Snapshot (Read-only) -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <span class="text-slate-600 font-semibold">Applicant:</span>
-                    <strong class="text-slate-950 block text-base font-bold truncate">{{ $employee->last_first_middle }}</strong>
-                </div>
-                <div class="sm:text-right min-w-0">
-                    <span class="text-slate-600 font-semibold">Office:</span>
-                    <strong class="text-slate-950 block text-base font-bold truncate">{{ $employee->office->office_name ?? 'LGU' }}</strong>
-                </div>
-            </div>
-
             <!-- Date of Filing (Box 3) -->
             <div>
                 <label for="date_of_filing" class="block text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
