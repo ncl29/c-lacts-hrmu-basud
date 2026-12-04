@@ -618,7 +618,7 @@
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <div class="flex items-center justify-end gap-1.5">
                                         <a 
-                                            href="{{ route('admin.backups.download', $b['filename']) }}" 
+                                            href="{{ route('admin.backups.download', ['token' => base64_encode($b['filename'])]) }}" 
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gov-700 hover:text-gov-800 bg-gov-50 hover:bg-gov-100 border border-gov-200 rounded-lg transition"
                                             title="Download archive to local PC or USB drive"
                                         >
@@ -1759,9 +1759,10 @@
             </button>
         </div>
 
-        <form id="deleteBackupForm" method="POST" action="" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <form id="deleteBackupForm" method="POST" action="{{ route('admin.backups.destroy') }}" class="flex flex-col flex-1 min-h-0 overflow-hidden">
             @csrf
             @method('DELETE')
+            <input type="hidden" name="filename" id="deleteBackupFilenameInput" value="">
 
             <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
                 <p class="text-xs text-slate-600 leading-relaxed">
@@ -2227,9 +2228,9 @@
 
     function openDeleteBackupModal(filename) {
         const modal = document.getElementById('deleteBackupModal');
-        const form = document.getElementById('deleteBackupForm');
+        const input = document.getElementById('deleteBackupFilenameInput');
         const display = document.getElementById('deleteBackupFilenameDisplay');
-        if (form) form.action = `/admin/backups/${encodeURIComponent(filename)}`;
+        if (input) input.value = filename;
         if (display) display.textContent = filename;
         if (modal) modal.classList.remove('hidden');
     }

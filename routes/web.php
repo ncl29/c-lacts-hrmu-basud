@@ -115,8 +115,8 @@ Route::middleware('auth')->group(function () {
 
         // Backup & Disaster Recovery Management
         Route::post('/backups/create', [AdminController::class, 'createBackup'])->name('backups.create');
-        Route::get('/backups/download/{filename}', [AdminController::class, 'downloadBackup'])->name('backups.download');
-        Route::delete('/backups/{filename}', [AdminController::class, 'destroyBackup'])->name('backups.destroy');
+        Route::get('/backups/download/{filename?}', [AdminController::class, 'downloadBackup'])->name('backups.download');
+        Route::delete('/backups/delete', [AdminController::class, 'destroyBackup'])->name('backups.destroy');
 
         // Working Days & Basud Local Holiday Calendar Configuration
         Route::post('/calendar/weekdays', [AdminController::class, 'updateWorkingWeekdays'])->name('calendar.weekdays');

@@ -158,9 +158,17 @@ class AdminController extends Controller
     /**
      * Securely download a system backup file.
      */
-    public function downloadBackup(string $filename)
+    public function downloadBackup(Request $request, ?string $filename = null)
     {
-        if (str_contains($filename, '..') || str_contains($filename, '/') || str_contains($filename, '\\')) {
+        if (empty($filename) && $request->filled('token')) {
+            $decoded = base64_decode((string) $request->query('token'), true);
+            $filename = $decoded !== false ? $decoded : '';
+        } elseif (empty($filename) && $request->filled('file')) {
+            $filename = (string) $request->query('file');
+        }
+
+        $filename = (string) $filename;
+        if ($filename === '' || str_contains($filename, '..') || str_contains($filename, '/') || str_contains($filename, '\\')) {
             abort(400, "Invalid backup filename pattern.");
         }
 
@@ -175,8 +183,9 @@ class AdminController extends Controller
     /**
      * Delete an existing backup file.
      */
-    public function destroyBackup(string $filename): RedirectResponse
+    public function destroyBackup(Request $request, ?string $filename = null): RedirectResponse
     {
+        $filename = (string) ($filename ?: $request->input('filename', ''));
         try {
             $deleted = BackupService::deleteBackup($filename);
             if ($deleted) {
