@@ -282,7 +282,9 @@ class AdminController extends Controller
             }
         }
 
-        DB::transaction(function () use ($targetUser, $employee, $validated, $newRole, $isActive, $request) {
+        $hasGenderColumn = $request->has('gender') ? Employee::ensureGenderColumn() : false;
+
+        DB::transaction(function () use ($targetUser, $employee, $validated, $newRole, $isActive, $request, $hasGenderColumn) {
             // 1. Update User Login Account
             $targetUser->update([
                 'username' => strtolower(trim($validated['username'])),
@@ -339,8 +341,7 @@ class AdminController extends Controller
                 if (!empty($validated['employment_type'])) {
                     $employeeData['employment_type'] = $validated['employment_type'];
                 }
-                if ($request->has('gender')) {
-                    Employee::ensureGenderColumn();
+                if ($request->has('gender') && $hasGenderColumn) {
                     $employeeData['gender'] = !empty($validated['gender']) ? $validated['gender'] : null;
                 }
                 if (!empty($validated['office_id'])) {
@@ -514,6 +515,7 @@ class AdminController extends Controller
         }
 
         $currentYear = Carbon::now()->year;
+        Employee::ensureGenderColumn();
 
         $created = DB::transaction(function () use ($validated, $request, $currentYear) {
             $normalizedNo = strtoupper(trim($validated['employee_no']));
@@ -524,7 +526,6 @@ class AdminController extends Controller
             }
 
             // 1. Create Employee Record
-            Employee::ensureGenderColumn();
             $employee = Employee::create([
                 'employee_no' => $normalizedNo,
                 'full_name' => trim($validated['full_name']),

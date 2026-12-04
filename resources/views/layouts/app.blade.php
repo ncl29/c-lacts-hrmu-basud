@@ -273,12 +273,10 @@
                             <img src="{{ asset('images/basud-logo.png') }}" alt="Seal of the Municipality of Basud" class="w-full h-full object-contain">
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-300 font-bold leading-tight truncate hidden min-[400px]:block">Republic of the Philippines • Region V</div>
-                            <div class="text-sm sm:text-base md:text-lg font-black tracking-tight text-white flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                <span class="truncate">Basud<span class="hidden min-[380px]:inline"> Municipality</span></span>
-                                <span class="text-amber-300 text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded bg-amber-400/15 border border-amber-400/30 shrink-0">HRMU</span>
+                            <div class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2 min-w-0">
+                                <span class="truncate">Basud HRMU</span>
+                                <span class="text-slate-300 text-xs font-medium hidden sm:inline truncate">• Leave Application System</span>
                             </div>
-                            <div class="text-xs text-slate-300 hidden lg:block font-medium truncate">Centralized Leave Application & Credit Tracking System (C-LACTS)</div>
                         </div>
                     </a>
                 </div>
@@ -292,21 +290,11 @@
                             <a href="{{ route('profile.show') }}" class="sm:hidden flex items-center justify-center w-10 h-10 rounded-full bg-slate-800 border border-slate-700 text-amber-300 font-bold text-sm hover:bg-slate-700 transition shrink-0" title="My Profile ({{ Auth::user()->username }})">
                                 {{ strtoupper(substr(Auth::user()->employee->first_name ?? Auth::user()->username, 0, 1)) }}
                             </a>
-                            <a href="{{ route('profile.show') }}" class="text-right hidden sm:block group hover:opacity-90 transition rounded-lg p-1 -m-1 focus:outline-none focus:ring-1 focus:ring-amber-400 max-w-[200px] md:max-w-[240px] lg:max-w-xs" title="View & Edit My Profile">
-                                <div class="text-xs md:text-sm font-bold text-white flex items-center justify-end gap-1.5 md:gap-2 group-hover:text-amber-300 transition">
-                                    <span class="truncate">{{ Auth::user()->employee->first_name ?? Auth::user()->username }} {{ Auth::user()->employee->last_name ?? '' }}</span>
-                                    @if(Auth::user()->role === 'admin')
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 shrink-0">ADMIN</span>
-                                    @elseif(Auth::user()->role === 'hrmu_staff')
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/40 shrink-0">HR STAFF</span>
-                                    @elseif(Auth::user()->role === 'routing_clerk')
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 shrink-0">RECEIVER</span>
-                                    @else
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">EMPLOYEE</span>
-                                    @endif
-                                    <i class="ph ph-gear text-xs text-slate-400 group-hover:text-amber-300 transition shrink-0"></i>
-                                </div>
-                                <div class="text-[11px] md:text-xs text-slate-300 font-medium truncate leading-snug">{{ Auth::user()->employee->office->office_name ?? 'Basud Municipal Office' }}</div>
+                            <a href="{{ route('profile.show') }}" class="text-right hidden sm:flex items-center gap-2 group hover:opacity-90 transition rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-amber-400 max-w-[200px] md:max-w-[240px]" title="View & Edit My Profile">
+                                <span class="text-xs md:text-sm font-semibold text-white truncate group-hover:text-amber-300 transition">
+                                    {{ Auth::user()->employee->first_name ?? Auth::user()->username }} {{ Auth::user()->employee->last_name ?? '' }}
+                                </span>
+                                <i class="ph ph-user-circle text-base text-slate-300 group-hover:text-amber-300 transition shrink-0"></i>
                             </a>
                         </div>
                     @else
@@ -501,140 +489,94 @@
                 </div>
 
                 <!-- Navigation Items -->
-                <nav class="p-3 pt-4 sm:pt-5 space-y-1 sm:space-y-1.5 flex-1 overflow-y-auto flex flex-col justify-start">
-                    <!-- Section Label: Employee Portal (Hidden for pure Routing Clerks and HRMU Staff) -->
+                <nav class="p-3 pt-4 space-y-1 flex-1 overflow-y-auto flex flex-col justify-start">
                     @if(!in_array(Auth::user()->role, ['hrmu_staff', 'routing_clerk']))
-                        <div class="px-2.5 pt-1 pb-1">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Employee Services</span>
-                        </div>
-
-                        <a href="{{ route('employee.dashboard') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('employee.dashboard') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                        <a href="{{ route('employee.dashboard') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('employee.dashboard') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('employee.dashboard') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-squares-four text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">Self-Service</div>
-                            </div>
+                            <span class="truncate">My Leave Dashboard</span>
                         </a>
 
-                        <a href="{{ route('employee.leave-record') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('employee.leave-record*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                        <a href="{{ route('employee.leave-record') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('employee.leave-record*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('employee.leave-record*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-notebook text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">My Leave Record</div>
-                            </div>
+                            <span class="truncate">My Leave Record</span>
                         </a>
                     @endif
 
-                    <!-- Section Label: Physical Workflow (QR Scanner for Clerk, HR Staff, Admin, Dept Head, and Mayor) -->
                     @if(Auth::user()->canAccessQrScanner())
-                        <div class="px-2.5 pt-1.5 pb-0.5 border-t border-slate-800/70">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Document Routing</span>
-                        </div>
-
-                        <a href="{{ route('clerk.scanner') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('clerk.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}" title="Unified QR barcode scanning and document custody terminal">
+                        <a href="{{ route('clerk.scanner') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('clerk.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('clerk.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-qr-code text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">QR Document Scanner</div>
-                            </div>
+                            <span class="truncate">Scan Leave Form</span>
                         </a>
 
                         @if(!in_array(Auth::user()->role, ['hrmu_staff', 'admin']) && !Auth::user()->isMayor() && Auth::user()->isDepartmentHead())
-                            <a href="{{ route('hr.department-filings.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.department-filings.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}" title="View department leave filings and recall approved leaves in emergencies">
+                            <a href="{{ route('hr.department-filings.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('hr.department-filings.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.department-filings.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                     <i class="ph-bold ph-buildings text-base"></i>
                                 </div>
-                                <div class="min-w-0 flex-1 leading-tight">
-                                    <div class="truncate">Department Filings</div>
-                                </div>
+                                <span class="truncate">Department Filings</span>
                             </a>
                         @endif
                     @endif
 
-                    <!-- Section Label: Executive Analytics (Municipal Mayor, HRMU Staff, and Admin) -->
                     @if(Auth::user()->isMayor() || in_array(Auth::user()->role, ['hrmu_staff', 'admin']))
-                        <div class="px-2.5 pt-1.5 pb-0.5 border-t border-slate-800/70">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Executive Reports</span>
-                        </div>
-
-                        <a href="{{ route('mayor.analytics.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('mayor.analytics.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}" title="Employee Leave & Attendance Analytics Report (excludes confidential balances)">
+                        <a href="{{ route('mayor.analytics.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('mayor.analytics.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('mayor.analytics.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-chart-bar text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">Employee Analytics</div>
-                            </div>
+                            <span class="truncate">Employee Analytics</span>
                         </a>
                     @endif
 
-                    <!-- Section Label: HR Management -->
                     @if(in_array(Auth::user()->role, ['hrmu_staff', 'admin']))
-                        <div class="px-2.5 pt-1.5 pb-0.5 border-t border-slate-800/70">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">HR Administration</span>
-                        </div>
+                        <div class="pt-1.5 mt-1.5 border-t border-slate-800/70"></div>
 
-                        <a href="{{ route('hr.leave-records.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.leave-records.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                        <a href="{{ route('hr.leave-records.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('hr.leave-records.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.leave-records.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-identification-badge text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">Leave Records</div>
-                            </div>
+                            <span class="truncate">Leave Records</span>
                         </a>
 
-                        <a href="{{ route('hr.department-filings.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.department-filings.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                        <a href="{{ route('hr.department-filings.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('hr.department-filings.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.department-filings.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-buildings text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">Department Filings</div>
-                            </div>
+                            <span class="truncate">Department Filings</span>
                         </a>
 
-                        <a href="{{ route('hr.tardiness.create') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.tardiness.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                        <a href="{{ route('hr.tardiness.create') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('hr.tardiness.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.tardiness.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-calculator text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">HR Starla Engine</div>
-                            </div>
+                            <span class="truncate">Tardiness &amp; Absences</span>
                         </a>
 
-                        <a href="{{ route('hr.starla.tables') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('hr.starla.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                        <a href="{{ route('hr.starla.tables') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('hr.starla.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('hr.starla.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-table text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">Starla Tables</div>
-                            </div>
+                            <span class="truncate">Computation Table</span>
                         </a>
                     @endif
 
-                    <!-- Section Label: Administration -->
                     @if(Auth::user()->role === 'admin')
-                        <div class="px-2.5 pt-1.5 pb-0.5 border-t border-slate-800/70">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">System Oversight</span>
-                        </div>
-
-                        <a href="{{ route('admin.dashboard') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('admin.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}">
+                        <a href="{{ route('admin.dashboard') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('admin.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('admin.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-shield-star text-base"></i>
                             </div>
-                            <div class="min-w-0 flex-1 leading-tight">
-                                <div class="truncate">Admin Control</div>
-                            </div>
+                            <span class="truncate">Admin Settings</span>
                         </a>
                     @endif
 
-                    <!-- Section Label: Account & Settings (Placed last, accessible to all authenticated personnel) -->
-                    <div class="px-2.5 pt-1.5 pb-0.5 border-t border-slate-800/70">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">Account & Settings</span>
-                    </div>
+                    <div class="pt-1.5 mt-1.5 border-t border-slate-800/70"></div>
 
-                    <a href="{{ route('profile.show') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-xs sm:text-sm transition {{ request()->routeIs('profile.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-semibold' }}" title="View and edit personal details and change password">
+                    <a href="{{ route('profile.show') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('profile.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                         <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('profile.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                             <i class="ph-bold ph-user-gear text-base"></i>
                         </div>
