@@ -1504,8 +1504,8 @@
                 daysInput.placeholder = '1 to 10';
             }
             if (daysHelp) {
-                daysHelp.innerHTML = `<span class="text-amber-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Regular Monetization: Enter <strong>1 to 10 whole days</strong> (retains your mandatory 5.000-day VL buffer).</span></span>`;
-                daysHelp.className = 'text-xs mt-1 block';
+                daysHelp.innerText = '';
+                daysHelp.className = 'hidden';
             }
         } else {
             const minDays = 11;
@@ -1869,8 +1869,8 @@
                     }
                 }
                 if (daysHelp) {
-                    daysHelp.innerHTML = `<span class="text-amber-800 font-bold flex items-center gap-1.5"><i class="ph-bold ph-info text-sm shrink-0"></i><span>Regular Monetization: Enter <strong>1 to 10 whole days</strong> (retains your mandatory 5.000-day VL buffer).</span></span>`;
-                    daysHelp.className = 'text-xs mt-1 block';
+                    daysHelp.innerText = '';
+                    daysHelp.className = 'hidden';
                 }
             } else {
                 const specData = monetizationData.special || {};
