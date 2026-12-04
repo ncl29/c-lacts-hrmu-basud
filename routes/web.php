@@ -144,7 +144,7 @@ Route::middleware('auth')->group(function () {
     // Department Filings Oversight (HRMU Staff, Admin, Mayor, and Department Heads scoped to their office)
     Route::get('/hr/department-filings', [\App\Http\Controllers\HrDepartmentFilingsController::class, 'index'])->name('hr.department-filings.index');
 
-    // Mayor's Employee Analytics & Report (Municipal Mayor, HRMU Staff, Admin; excludes confidential leave balances)
+    // Mayor's Employee Analytics & Report (Municipal Mayor only; excludes confidential leave balances)
     Route::get('/mayor/analytics', [\App\Http\Controllers\MayorAnalyticsController::class, 'index'])->name('mayor.analytics.index');
     Route::get('/mayor/analytics/export', [\App\Http\Controllers\MayorAnalyticsController::class, 'exportCsv'])->name('mayor.analytics.export');
 

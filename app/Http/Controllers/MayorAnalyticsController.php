@@ -16,13 +16,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class MayorAnalyticsController extends Controller
 {
     /**
-     * Ensure only the Municipal Mayor, HRMU Staff, or System Admin can access analytics.
+     * Ensure only the Municipal Mayor can access analytics.
      */
     private function authorizeAccess(): void
     {
         $user = Auth::user();
-        if (!$user || (!$user->isMayor() && !in_array($user->role, ['admin', 'hrmu_staff'], true))) {
-            abort(403, 'Unauthorized. Only the Municipal Mayor, HRMU Staff, and Administrators can access Employee Analytics.');
+        if (!$user || !$user->isMayor()) {
+            abort(403, 'Unauthorized. Only the Municipal Mayor can access Employee Analytics.');
         }
     }
 

@@ -547,7 +547,7 @@
                         @endif
                     @endif
 
-                    @if(Auth::user()->isMayor() || in_array(Auth::user()->role, ['hrmu_staff', 'admin']))
+                    @if(Auth::user()->isMayor())
                         <a href="{{ route('mayor.analytics.index') }}" class="px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-sm transition {{ request()->routeIs('mayor.analytics.*') ? 'bg-slate-800 text-white font-bold border-l-4 border-amber-400 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-slate-800/60 font-medium' }}">
                             <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 {{ request()->routeIs('mayor.analytics.*') ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-800 text-slate-400' }}">
                                 <i class="ph-bold ph-chart-bar text-base"></i>
