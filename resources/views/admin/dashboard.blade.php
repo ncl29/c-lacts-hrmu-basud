@@ -1341,6 +1341,21 @@
                     </div>
 
                     <div>
+                        <label for="create_office_id" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Municipal Office <span class="text-rose-500">*</span>
+                        </label>
+                        <select id="create_office_id" name="office_id" required onchange="onOfficeChangeSuggestId(this, 'create_employee_no')" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white cursor-pointer">
+                            <option value="" disabled selected>— Select Office —</option>
+                            @foreach($offices as $off)
+                                <option value="{{ $off->office_id }}">{{ $off->office_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 2: Employee ID, Position, Classification, Start Date -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
                         <label for="create_employee_no" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                             Employee ID (DEPT-001) <span class="text-rose-500">*</span>
                         </label>
@@ -1357,21 +1372,6 @@
                         @error('employee_no')
                             <p class="text-xs text-rose-600 font-medium mt-1">{{ $message }}</p>
                         @enderror
-                    </div>
-                </div>
-
-                <!-- Row 2: Station Office, Position, Classification, Start Date (Clean 2x2 Grid) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="create_office_id" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                            Municipal Office <span class="text-rose-500">*</span>
-                        </label>
-                        <select id="create_office_id" name="office_id" required onchange="onOfficeChangeSuggestId(this, 'create_employee_no')" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:ring-2 focus:ring-gov-600 bg-white cursor-pointer">
-                            <option value="" disabled selected>— Select Office —</option>
-                            @foreach($offices as $off)
-                                <option value="{{ $off->office_id }}">{{ $off->office_name }}</option>
-                            @endforeach
-                        </select>
                     </div>
 
                     <div>
