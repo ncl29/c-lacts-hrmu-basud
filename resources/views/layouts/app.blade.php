@@ -1203,7 +1203,7 @@
                     </div>
                     <div>
                         <h3 id="acronymsLegendTitle" class="text-sm font-bold text-white">Acronyms &amp; Abbreviations Legend</h3>
-                        <p class="text-xs text-slate-300 font-mono">Standard Civil Service &amp; Municipal Basud Terminology</p>
+                        <p id="acronymsLegendSubtitle" class="text-xs text-slate-300 font-mono">Abbreviations present on this page</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeAcronymsLegendModal()" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close legend">
@@ -1211,54 +1211,7 @@
                 </button>
             </div>
 
-            <div class="p-4 sm:p-6 space-y-6 overflow-y-auto flex-1 min-h-0 text-xs">
-                <div>
-                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">System &amp; Civil Service Terms</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">C-LACTS</strong> — Centralized Leave Application &amp; Credit Tracking System</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">HRMU</strong> — Human Resource Management Unit</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">CSC</strong> — Civil Service Commission</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">LGU</strong> — Local Government Unit</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">CS Form No. 6</strong> — Application for Leave (Revised 2020)</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">CS Form No. 41</strong> — Employees' Leave Record Card</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">DTR</strong> — Daily Time Record</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SLA</strong> — Service Level Agreement (5-working-day rule)</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">RBAC</strong> — Role-Based Access Control</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">JO</strong> — Job Order Personnel</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">LWOP</strong> — Leave Without Pay</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">UT</strong> — Undertime</div>
-                    </div>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">Leave Types &amp; Ledger Codes</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">VL</strong> — Vacation Leave</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SL</strong> — Sick Leave</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">FL</strong> — Mandatory / Forced Leave</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SPL</strong> — Special Privilege Leave</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">WL</strong> — Wellness Leave (CSC MC No. 01, s. 2026)</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">ML / PL</strong> — Maternity Leave / Paternity Leave</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">SOLO / VAWC</strong> — Solo Parent Leave / 10-Day VAWC Leave</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">L / ABS</strong> — Late (Tardiness/UT) / Unexcused Absence</div>
-                    </div>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">Municipal Office Abbreviations</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MPDO</strong> — Municipal Planning &amp; Development Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MTO</strong> — Municipal Treasury Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MBO</strong> — Municipal Budget Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MASSO</strong> — Municipal Assessor's Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MCR</strong> — Municipal Civil Registrar</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MEO</strong> — Municipal Engineering Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MHO</strong> — Municipal Health Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MAO</strong> — Municipal Agriculture Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">MSWDO</strong> — Municipal Social Welfare &amp; Development Office</div>
-                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><strong class="font-mono text-gov-700">GSO / SB</strong> — General Services Office / Sangguniang Bayan</div>
-                    </div>
-                </div>
+            <div id="acronymsLegendBody" class="p-4 sm:p-6 space-y-6 overflow-y-auto flex-1 min-h-0 text-xs">
             </div>
 
             <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end shrink-0">
@@ -1270,10 +1223,100 @@
     </div>
 
     <script>
+        const clactsAcronymCategories = [
+            {
+                title: 'System & Civil Service Terms',
+                items: [
+                    { code: 'C-LACTS', desc: 'Centralized Leave Application & Credit Tracking System', pattern: /\bC-LACTS\b/ },
+                    { code: 'HRMU', desc: 'Human Resource Management Unit', pattern: /\bHRMU\b/ },
+                    { code: 'CSC', desc: 'Civil Service Commission', pattern: /\bCSC\b/ },
+                    { code: 'LGU', desc: 'Local Government Unit', pattern: /\bLGU\b/ },
+                    { code: 'CS Form No. 6', desc: 'Application for Leave (Revised 2020)', pattern: /\bCS\s*Form(?:\s*No\.?)?\s*6\b|\bForm\s*6\b/i },
+                    { code: 'CS Form No. 41', desc: "Employees' Leave Record Card", pattern: /\bCS\s*Form(?:\s*No\.?)?\s*41\b|\bForm\s*41\b/i },
+                    { code: 'DTR', desc: 'Daily Time Record', pattern: /\bDTR\b/ },
+                    { code: 'SLA', desc: 'Service Level Agreement (5-working-day rule)', pattern: /\bSLA\b/ },
+                    { code: 'RBAC', desc: 'Role-Based Access Control', pattern: /\bRBAC\b/ },
+                    { code: 'JO', desc: 'Job Order Personnel', pattern: /\bJO\b/ },
+                    { code: 'LWOP', desc: 'Leave Without Pay', pattern: /\bLWOP\b/ },
+                    { code: 'UT', desc: 'Undertime', pattern: /\bUT\b/ },
+                    { code: 'QR', desc: 'Quick Response Code (Document Custody Tracking)', pattern: /\bQR\b/ },
+                    { code: 'OTP', desc: 'One-Time Password (Email Verification)', pattern: /\bOTP\b/ },
+                    { code: 'YTD', desc: 'Year-to-Date', pattern: /\bYTD\b/ },
+                ]
+            },
+            {
+                title: 'Leave Types & Ledger Codes',
+                items: [
+                    { code: 'VL', desc: 'Vacation Leave', pattern: /\bVL\b/ },
+                    { code: 'SL', desc: 'Sick Leave', pattern: /\bSL\b/ },
+                    { code: 'FL', desc: 'Mandatory / Forced Leave', pattern: /\bFL\b/ },
+                    { code: 'SPL', desc: 'Special Privilege Leave', pattern: /\bSPL\b/ },
+                    { code: 'WL', desc: 'Wellness Leave (CSC MC No. 01, s. 2026)', pattern: /\bWL\b/ },
+                    { code: 'ML', desc: 'Maternity Leave', pattern: /\bML\b/ },
+                    { code: 'PL', desc: 'Paternity Leave', pattern: /\bPL\b/ },
+                    { code: 'SOLO', desc: 'Solo Parent Leave', pattern: /\bSOLO\b/ },
+                    { code: 'VAWC', desc: '10-Day VAWC Leave (RA 9262)', pattern: /\bVAWC\b/ },
+                    { code: 'L (...)', desc: 'Late / Tardiness & Undertime Deduction (Starla Table IV)', pattern: /\bL\s*\(/ },
+                    { code: 'ABS', desc: 'Unexcused Absence Deduction', pattern: /\bABS\b/ },
+                ]
+            },
+            {
+                title: 'Municipal Office Abbreviations',
+                items: [
+                    { code: 'MPDO', desc: 'Municipal Planning & Development Office', pattern: /\bMPDO\b/ },
+                    { code: 'MTO', desc: 'Municipal Treasury Office', pattern: /\bMTO\b/ },
+                    { code: 'MBO', desc: 'Municipal Budget Office', pattern: /\bMBO\b/ },
+                    { code: 'MASSO', desc: "Municipal Assessor's Office", pattern: /\bMASSO\b/ },
+                    { code: 'MCR', desc: 'Municipal Civil Registrar', pattern: /\bMCR\b/ },
+                    { code: 'MEO', desc: 'Municipal Engineering Office', pattern: /\bMEO\b/ },
+                    { code: 'MHO', desc: 'Municipal Health Office', pattern: /\bMHO\b/ },
+                    { code: 'MAO', desc: 'Municipal Agriculture Office', pattern: /\bMAO\b/ },
+                    { code: 'MSWDO', desc: 'Municipal Social Welfare & Development Office', pattern: /\bMSWDO\b/ },
+                    { code: 'GSO', desc: 'General Services Office', pattern: /\bGSO\b/ },
+                    { code: 'SB', desc: 'Sangguniang Bayan / Vice Mayor Office', pattern: /\bSB\b/ },
+                ]
+            }
+        ];
+
         function openAcronymsLegendModal() {
             const modal = document.getElementById('acronymsLegendModal');
-            if (modal) modal.classList.remove('hidden');
+            const body = document.getElementById('acronymsLegendBody');
+            const subtitle = document.getElementById('acronymsLegendSubtitle');
+            if (!modal || !body) return;
+
+            const mainEl = document.querySelector('main');
+            const headerEl = document.getElementById('mainAppHeader');
+            const pageText = [
+                mainEl ? mainEl.textContent : document.body.textContent,
+                headerEl ? headerEl.textContent : ''
+            ].join(' ');
+
+            let totalMatches = 0;
+            const sectionsHtml = clactsAcronymCategories.map((cat) => {
+                const matched = cat.items.filter((item) => item.pattern.test(pageText));
+                if (matched.length === 0) return '';
+                totalMatches += matched.length;
+                const cards = matched.map((item) => `
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                        <strong class="font-mono text-gov-700">${item.code}</strong> — ${item.desc}
+                    </div>
+                `).join('');
+                return `
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">${cat.title}</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cards}</div>
+                    </div>
+                `;
+            }).filter(Boolean).join('');
+
+            if (subtitle) {
+                subtitle.textContent = `Showing ${totalMatches} abbreviation${totalMatches === 1 ? '' : 's'} present on this page`;
+            }
+
+            body.innerHTML = sectionsHtml || '<p class="text-slate-500 text-center py-6">No abbreviations detected on this page.</p>';
+            modal.classList.remove('hidden');
         }
+
         function closeAcronymsLegendModal() {
             const modal = document.getElementById('acronymsLegendModal');
             if (modal) modal.classList.add('hidden');
