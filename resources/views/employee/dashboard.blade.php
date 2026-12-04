@@ -190,20 +190,20 @@
     @endif
 
     <!-- Bottom Section: Leave Applications & Physical Document Tracker (DGV) -->
-    <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
-            <div class="flex items-center justify-between gap-3">
+    <div id="leaveApplicationsCard" class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
                 <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
                     <i class="ph ph-clock-counter-clockwise text-gov-700 text-lg"></i>
                     <span>Leave Applications</span>
                 </h3>
-                <span class="text-xs font-medium text-slate-500 font-mono">
+                <span id="leaveApplicationsCount" class="text-xs font-medium text-slate-500 font-mono">
                     {{ $applications->total() }} record/s
                 </span>
             </div>
 
             @php
-                $categoryTabs = [
+                $categoryOptions = [
                     'all' => 'All',
                     'active' => 'Active Leave',
                     'approved' => 'Approved Leave',
@@ -211,26 +211,24 @@
                     'cancelled' => 'Cancelled Leave',
                 ];
             @endphp
-            <div class="flex flex-wrap items-center gap-1.5">
-                @foreach($categoryTabs as $tabKey => $tabLabel)
-                    @php
-                        $isTabActive = ($activeCategory ?? 'all') === $tabKey;
-                        $tabCount = $statusCounts[$tabKey] ?? 0;
-                    @endphp
-                    <a
-                        href="{{ request()->fullUrlWithQuery(['category' => $tabKey, 'page' => null]) }}"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border {{ $isTabActive ? 'bg-gov-700 text-white border-gov-700 shadow-2xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' }}"
-                    >
-                        <span>{{ $tabLabel }}</span>
-                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold {{ $isTabActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700' }}">
-                            {{ $tabCount }}
-                        </span>
-                    </a>
-                @endforeach
+            <div class="flex items-center gap-2 shrink-0">
+                <label for="applicationCategoryFilter" class="text-xs font-semibold text-slate-500">Filter:</label>
+                <select
+                    id="applicationCategoryFilter"
+                    onchange="filterLeaveApplicationsByCategory(this.value)"
+                    class="text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 hover:bg-white border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-gov-600 cursor-pointer min-h-9"
+                >
+                    @foreach($categoryOptions as $optKey => $optLabel)
+                        <option value="{{ $optKey }}" {{ ($activeCategory ?? 'all') === $optKey ? 'selected' : '' }}>
+                            {{ $optLabel }} ({{ $statusCounts[$optKey] ?? 0 }})
+                        </option>
+                    @endforeach
+                </select>
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div id="leaveApplicationsTableRegion" class="transition-opacity duration-150">
+            <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-800">
                 <thead class="bg-slate-50 text-slate-600 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
                     <tr>
@@ -397,11 +395,12 @@
             </table>
         </div>
 
-        @if($applications->hasPages())
-            <div class="p-4 border-t border-slate-200">
-                {{ $applications->links() }}
-            </div>
-        @endif
+            @if($applications->hasPages())
+                <div class="p-4 border-t border-slate-200">
+                    {{ $applications->links() }}
+                </div>
+            @endif
+        </div>
     </div>
     <script type="application/json" id="clactsPreloadedTimelines">@json($preloadedTimelines ?? [])</script>
 </div>
@@ -2394,6 +2393,62 @@
             if (text) text.textContent = 'Show';
         }
     }
+
+    async function loadLeaveApplicationsRegion(targetUrl) {
+        const region = document.getElementById('leaveApplicationsTableRegion');
+        const countEl = document.getElementById('leaveApplicationsCount');
+        const timelinesEl = document.getElementById('clactsPreloadedTimelines');
+        if (!region) {
+            window.location.href = targetUrl;
+            return;
+        }
+
+        region.classList.add('opacity-50', 'pointer-events-none');
+        try {
+            const response = await fetch(targetUrl, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            });
+            if (!response.ok) throw new Error('Network response was not ok');
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const newRegion = doc.getElementById('leaveApplicationsTableRegion');
+            const newCount = doc.getElementById('leaveApplicationsCount');
+            const newTimelines = doc.getElementById('clactsPreloadedTimelines');
+
+            if (newRegion) {
+                region.innerHTML = newRegion.innerHTML;
+                if (countEl && newCount) countEl.textContent = newCount.textContent;
+                if (timelinesEl && newTimelines) timelinesEl.textContent = newTimelines.textContent;
+                window.history.replaceState({}, '', targetUrl);
+            } else {
+                window.location.href = targetUrl;
+            }
+        } catch (err) {
+            window.location.href = targetUrl;
+        } finally {
+            region.classList.remove('opacity-50', 'pointer-events-none');
+        }
+    }
+
+    function filterLeaveApplicationsByCategory(category) {
+        const url = new URL(window.location.href);
+        if (!category || category === 'all') {
+            url.searchParams.delete('category');
+        } else {
+            url.searchParams.set('category', category);
+        }
+        url.searchParams.delete('page');
+        loadLeaveApplicationsRegion(url.toString());
+    }
+
+    document.addEventListener('click', function(event) {
+        const pageLink = event.target.closest('#leaveApplicationsTableRegion nav a[href]');
+        if (pageLink) {
+            event.preventDefault();
+            loadLeaveApplicationsRegion(pageLink.href);
+        }
+    });
 
     // Dismiss modals when Escape key is pressed
     document.addEventListener('keydown', function(event) {
