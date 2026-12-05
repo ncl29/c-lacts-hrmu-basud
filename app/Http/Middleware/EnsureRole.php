@@ -13,8 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Enforces Role-Based Access Control (RBAC) across C-LACTS municipal modules:
  * 1. 'admin': System Administrator / HR Head (Full Clearance)
  * 2. 'hrmu_staff': HR Records Officer (Leave Ledger & Starla Engine)
- * 3. 'routing_clerk': Office Receptionist / Receiving Clerk (QR Custody Terminal)
- * 4. 'employee': Standard Municipal Personnel (Self-Service Dashboard & Tracking)
+ * 3. 'employee': Standard Municipal Personnel (Self-Service Dashboard & Tracking)
  */
 class EnsureRole
 {
@@ -82,7 +81,6 @@ class EnsureRole
 
             // Redirect back to their primary home portal with an informative GovTech notice
             $redirectRoute = match ($user->role) {
-                'routing_clerk' => route('clerk.scanner'),
                 'hrmu_staff' => route('hr.tardiness.create'),
                 default => route('employee.dashboard'),
             };

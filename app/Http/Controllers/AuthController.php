@@ -344,7 +344,6 @@ class AuthController extends Controller
     {
         return match ($user->role) {
             'admin' => redirect()->route('admin.dashboard'),
-            'routing_clerk' => redirect()->route('clerk.scanner'),
             'hrmu_staff' => redirect()->route('hr.tardiness.create'),
             default => redirect()->route('employee.dashboard'),
         };

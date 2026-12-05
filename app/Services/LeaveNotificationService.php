@@ -290,7 +290,7 @@ class LeaveNotificationService
                 // Notify applicant's office head/clerks + HR Head (admin)
                 return $u->role === 'admin'
                     || $u->isDepartmentHead($applicantOfficeId)
-                    || ($userOfficeId === $applicantOfficeId && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
+                    || ($userOfficeId === $applicantOfficeId && str_ends_with(strtolower($u->username), '-001'));
             }
 
             if ($actionName === 'RECEIVED' && $station) {
@@ -301,7 +301,7 @@ class LeaveNotificationService
                     return $u->role === 'admin';
                 }
                 return $u->isDepartmentHead($station->office_id)
-                    || ($userOfficeId === (int) $station->office_id && ($u->role === 'routing_clerk' || str_ends_with(strtolower($u->username), '-001')));
+                    || ($userOfficeId === (int) $station->office_id && str_ends_with(strtolower($u->username), '-001'));
             }
 
             if (in_array($actionName, ['RECOMMENDED', 'RECOMMENDED_DISAPPROVAL', 'APPROVED_PHYSICAL', 'DISAPPROVED_PHYSICAL'], true)) {

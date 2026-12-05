@@ -24,7 +24,7 @@ class AuthServiceProvider extends ServiceProvider
         // RBAC Gates
         Gate::define('admin', fn($user) => $user->role === 'admin');
         Gate::define('hrmu-staff', fn($user) => in_array($user->role, ['admin', 'hrmu_staff']));
-        Gate::define('routing-clerk', fn($user) => in_array($user->role, ['admin', 'hrmu_staff', 'routing_clerk']));
+        Gate::define('routing-clerk', fn($user) => $user->canAccessQrScanner());
         Gate::define('employee', fn($user) => true);
     }
 }

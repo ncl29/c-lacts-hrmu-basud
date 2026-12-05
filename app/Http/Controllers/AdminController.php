@@ -55,7 +55,6 @@ class AdminController extends Controller
         $usersByRole = [
             'admin' => User::where('role', 'admin')->count(),
             'hrmu_staff' => User::where('role', 'hrmu_staff')->count(),
-            'routing_clerk' => User::where('role', 'routing_clerk')->count(),
             'employee' => User::where('role', 'employee')->count(),
         ];
 
@@ -224,7 +223,7 @@ class AdminController extends Controller
         $employee = $targetUser->employee;
 
         $validated = $request->validate([
-            'role' => ['required', 'string', 'in:admin,hrmu_staff,routing_clerk,employee'],
+            'role' => ['required', 'string', 'in:admin,hrmu_staff,employee'],
             'is_active' => ['nullable', 'boolean'],
             'username' => ['required', 'string', 'max:60', 'regex:/^[a-zA-Z0-9_.-]+$/', 'unique:users,username,' . $targetUser->user_id . ',user_id'],
             'email' => ['required', 'email', 'max:191', 'unique:users,email,' . $targetUser->user_id . ',user_id'],
@@ -252,11 +251,6 @@ class AdminController extends Controller
         $oldRole = $targetUser->role;
         $newRole = $validated['role'];
         $isActive = $request->boolean('is_active', true);
-
-        $effectiveEmploymentType = $validated['employment_type'] ?? $employee?->employment_type ?? '';
-        if (strtolower(trim((string) $effectiveEmploymentType)) === 'job order' && $newRole === 'routing_clerk') {
-            return back()->with('error', 'Restriction: Job Order (JO) employees are not allowed to receive documents or applications.');
-        }
 
         // Require Email OTP verification when changing a user's email address
         $oldEmail = $targetUser->email ? strtolower(trim($targetUser->email)) : null;
@@ -481,7 +475,7 @@ class AdminController extends Controller
             'username' => ['required', 'string', 'max:60', 'unique:users,username', 'regex:/^[a-zA-Z0-9_.-]+$/'],
             'email' => ['required', 'email', 'max:191', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6', 'max:100'],
-            'role' => ['required', 'string', 'in:admin,hrmu_staff,routing_clerk,employee'],
+            'role' => ['required', 'string', 'in:admin,hrmu_staff,employee'],
             'is_active' => ['nullable', 'boolean'],
             'vl_balance' => ['nullable', 'numeric', 'min:0', 'max:999.999'],
             'sl_balance' => ['nullable', 'numeric', 'min:0', 'max:999.999'],
@@ -494,13 +488,6 @@ class AdminController extends Controller
             'email_otp.required' => 'Please send and enter the 6-digit verification code sent to the employee email address.',
             'email_otp.size' => 'The email verification code must be exactly 6 digits.',
         ]);
-
-        if (strtolower(trim((string) $validated['employment_type'])) === 'job order' && $validated['role'] === 'routing_clerk') {
-            return back()
-                ->withInput($request->except('password'))
-                ->withErrors(['role' => 'Job Order (JO) employees are not allowed to receive documents or applications.'])
-                ->with('error', 'Restriction: Job Order (JO) employees are not allowed to receive documents or applications.');
-        }
 
         $targetEmail = strtolower(trim($validated['email']));
         $sessionOtp = (string) session('admin_email_otp', '');
@@ -796,7 +783,7 @@ class AdminController extends Controller
 
             $username = strtolower(preg_replace('/[^a-zA-Z0-9_.-]/', '', $assoc['username'] ?? '') ?: '');
             $roleRaw = strtolower($assoc['role'] ?? '');
-            $role = in_array($roleRaw, ['admin', 'hrmu_staff', 'routing_clerk', 'employee'], true) ? $roleRaw : 'employee';
+            $role = in_array($roleRaw, ['admin', 'hrmu_staff', 'employee'], true) ? $roleRaw : 'employee';
 
             $importedList[] = [
                 'employee_no' => $employeeNo,

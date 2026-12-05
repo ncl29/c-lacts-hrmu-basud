@@ -21,7 +21,6 @@ Route::get('/', function () {
     if (Auth::check()) {
         return match (Auth::user()->role) {
             'admin' => redirect()->route('admin.dashboard'),
-            'routing_clerk' => redirect()->route('clerk.scanner'),
             'hrmu_staff' => redirect()->route('hr.tardiness.create'),
             default => redirect()->route('employee.dashboard'),
         };
@@ -200,7 +199,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/routing/{id}/timeline', [DocumentRoutingController::class, 'trackApplicationStatus'])->name('api.routing.timeline');
 
         // Office Custody Tracking Actions (Accessible to Any Authenticated Office Personnel Acting as Receiver; excludes HR Staff)
-        Route::middleware('role:employee,routing_clerk,admin')->group(function () {
+        Route::middleware('role:employee,admin')->group(function () {
             Route::get('/routing/scan', [DocumentRoutingController::class, 'scanOrEnterReference'])->name('api.routing.scan');
             Route::post('/routing/{id}/status', [DocumentRoutingController::class, 'updateRoutingStatus'])->name('api.routing.status');
         });

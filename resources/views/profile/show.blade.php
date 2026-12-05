@@ -71,7 +71,6 @@
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase font-mono tracking-wider
                         @if($user->role === 'admin') bg-amber-100 text-amber-900 border border-amber-300
                         @elseif($user->role === 'hrmu_staff') bg-sky-100 text-sky-900 border border-sky-300
-                        @elseif($user->role === 'routing_clerk') bg-emerald-100 text-emerald-900 border border-emerald-300
                         @else bg-slate-100 text-slate-800 border border-slate-300
                         @endif">
                         {{ str_replace('_', ' ', $user->role) }}

@@ -112,7 +112,7 @@ class User extends Authenticatable
 
     public function isRoutingClerk(): bool
     {
-        return $this->role === 'routing_clerk';
+        return false;
     }
 
     /**
@@ -132,12 +132,12 @@ class User extends Authenticatable
 
     /**
      * Checks if the user is authorized to access and operate the QR Document Scanner terminal.
-     * Authorized: routing_clerk, admin (HR Head), and non-JO department heads / mayor.
+     * Authorized: admin (HR Head), and non-JO department heads / mayor.
      * Standard employees and HRMU Staff are excluded from routing.
      */
     public function canAccessQrScanner(): bool
     {
-        if (in_array($this->role, ['routing_clerk', 'admin'])) {
+        if ($this->role === 'admin') {
             return true;
         }
 
