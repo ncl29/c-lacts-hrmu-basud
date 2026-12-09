@@ -67,8 +67,7 @@ class SendLeaveScheduleReminders extends Command
             $dateFrom = Carbon::parse($app->date_from);
             $daysUntil = (int) $today->diffInDays($dateFrom, false);
 
-            $filedAt = Carbon::parse($app->created_at ?? $app->date_of_filing);
-            $cancelDeadline = WorkingDayService::getCancellationDeadline($filedAt, 7);
+            $cancelDeadline = WorkingDayService::getCancellationDeadline($app, 7);
             $canCancel = $now->lte($cancelDeadline);
             $workdaysLeft = $canCancel ? WorkingDayService::getRemainingWorkingDays($cancelDeadline, $now) : 0;
 

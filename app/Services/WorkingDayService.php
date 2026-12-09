@@ -232,16 +232,29 @@ class WorkingDayService
     }
 
     /**
-     * Calculates the statutory 7-working-day cancellation deadline for a filed leave application.
-     * Excludes weekends and official holidays.
+     * Calculates the statutory 7-working-day cancellation deadline for a leave application.
+     * The 7-working-day window is counted after the last day of the applied leave (date_to,
+     * falling back to date_from or filing date), expiring at end of day on the 7th working day.
+     * Cancelling before or during the leave dates is also allowed up until this deadline.
      *
-     * @param Carbon|string $filedAt Timestamp of application filing / creation
+     * @param LeaveApplication|Carbon|string $applicationOrDate LeaveApplication or anchor date
      * @param int $workingDays Defaults to 7 working days
      * @return Carbon
      */
-    public static function getCancellationDeadline(Carbon|string $filedAt, int $workingDays = 7): Carbon
+    public static function getCancellationDeadline(LeaveApplication|Carbon|string $applicationOrDate, int $workingDays = 7): Carbon
     {
-        return self::addWorkingDays($filedAt, $workingDays);
+        if ($applicationOrDate instanceof LeaveApplication) {
+            $anchorDate = $applicationOrDate->date_to
+                ?? $applicationOrDate->date_from
+                ?? $applicationOrDate->date_of_filing
+                ?? $applicationOrDate->created_at;
+        } else {
+            $anchorDate = $applicationOrDate;
+        }
+
+        $baseDate = ($anchorDate instanceof Carbon ? $anchorDate->copy() : Carbon::parse($anchorDate))->startOfDay();
+
+        return self::addWorkingDays($baseDate, $workingDays)->endOfDay();
     }
 
     /**
@@ -278,12 +291,9 @@ class WorkingDayService
             if (in_array($applicationOrDate->status, ['Cancelled', 'Disapproved', 'Recalled'], true)) {
                 return false;
             }
-            $filedAt = $applicationOrDate->created_at ?? $applicationOrDate->date_of_filing;
-        } else {
-            $filedAt = $applicationOrDate;
         }
 
-        $deadline = self::getCancellationDeadline($filedAt, $workingDays);
+        $deadline = self::getCancellationDeadline($applicationOrDate, $workingDays);
 
         return Carbon::now()->lte($deadline);
     }

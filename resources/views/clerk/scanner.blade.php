@@ -63,29 +63,22 @@
                 </div>
             </div>
         @else
-            <form method="GET" action="{{ route('clerk.scanner') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full xl:w-auto shrink-0 pt-4 xl:pt-0 border-t xl:border-t-0 border-slate-100">
-                <div class="flex flex-col gap-1 min-w-0">
-                    <label for="station_select" class="text-xs text-slate-500 font-medium">Station Office</label>
-                    <select id="station_select" name="office_id" onchange="this.form.submit()" class="w-full xl:w-60 text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-gov-600 truncate min-h-[40px]">
-                        @foreach($offices as $off)
-                            <option value="{{ $off->office_id }}" {{ $off->office_id == $currentOffice->office_id ? 'selected' : '' }}>
-                                {{ $off->office_name }}
-                            </option>
-                        @endforeach
-                    </select>
+            <div class="flex flex-wrap items-center gap-3 w-full xl:w-auto shrink-0 pt-4 xl:pt-0 border-t xl:border-t-0 border-slate-100">
+                <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <i class="ph-bold ph-buildings text-lg text-gov-700 shrink-0"></i>
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Station Office</div>
+                        <div class="font-bold text-slate-800 truncate">{{ $currentOffice->office_name }}</div>
+                    </div>
                 </div>
-
-                <div class="flex flex-col gap-1 min-w-0">
-                    <label for="clerk_select" class="text-xs text-slate-500 font-medium">Receiver / Staff on Duty</label>
-                    <select id="clerk_select" name="user_id" onchange="this.form.submit()" class="w-full xl:w-64 text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-gov-600 truncate min-h-[40px]">
-                        @foreach($authorizedUsers as $authUser)
-                            <option value="{{ $authUser->user_id }}" {{ $currentClerk && $currentClerk->user_id == $authUser->user_id ? 'selected' : '' }}>
-                                {{ $authUser->employee?->full_name ?? $authUser->username }} ({{ $authUser->employee?->office?->office_name ?? ucfirst(str_replace('_', ' ', $authUser->role)) }})
-                            </option>
-                        @endforeach
-                    </select>
+                <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <i class="ph-bold ph-user-circle text-lg text-gov-700 shrink-0"></i>
+                    <div class="min-w-0">
+                        <div class="text-[10px] uppercase font-bold text-slate-400">Staff on Duty</div>
+                        <div class="font-bold text-slate-800 truncate">{{ $currentClerk->employee?->full_name ?? $currentClerk->username }}</div>
+                    </div>
                 </div>
-            </form>
+            </div>
         @endif
     </div>
 

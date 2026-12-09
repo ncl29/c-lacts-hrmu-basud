@@ -11,6 +11,7 @@ use App\Models\Office;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MayorAnalyticsController extends Controller
@@ -41,7 +42,10 @@ class MayorAnalyticsController extends Controller
         $leaveTypes = LeaveType::orderBy('type_name', 'asc')->get();
 
         // Available years from applications
-        $availableYears = LeaveApplication::selectRaw('YEAR(date_of_filing) as yr')
+        $yearExpr = DB::connection()->getDriverName() === 'sqlite'
+            ? "CAST(strftime('%Y', date_of_filing) AS INTEGER)"
+            : 'YEAR(date_of_filing)';
+        $availableYears = LeaveApplication::selectRaw("{$yearExpr} as yr")
             ->whereNotNull('date_of_filing')
             ->distinct()
             ->orderByDesc('yr')

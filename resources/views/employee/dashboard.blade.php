@@ -317,8 +317,7 @@
                                 $isOwner = $authUser && $authUser->employee_id && (int) $authUser->employee_id === (int) $employee->employee_id;
                                 $canCancelRole = $authUser && ($isOwner || ($authUser->role !== 'hrmu_staff' && ($authUser->isMayor() || $authUser->isDepartmentHead($employee->office_id))));
                                 if ($canCancelRole && !in_array($app->status, ['Cancelled', 'Disapproved', 'Recalled'], true)) {
-                                    $filedAt = \Carbon\Carbon::parse($app->created_at ?? $app->date_of_filing);
-                                    $deadline = \App\Services\WorkingDayService::getCancellationDeadline($filedAt, 7);
+                                    $deadline = \App\Services\WorkingDayService::getCancellationDeadline($app, 7);
                                     if (\Carbon\Carbon::now()->lte($deadline)) {
                                         $canCancel = true;
                                         $cancelDeadline = $deadline->format('M d, Y h:i A');
@@ -1143,7 +1142,7 @@
                 <div class="p-3 bg-amber-50 rounded-xl border border-amber-300 text-xs font-semibold text-amber-950 flex items-start gap-2">
                     <i class="ph ph-clock text-base text-amber-800 shrink-0 mt-0.5"></i>
                     <div id="cancelModalNotice" class="leading-relaxed">
-                        Allowed within 7 working days of filing. Once cancelled, this cannot be undone.
+                        Allowed before or within 7 working days after the last day of leave. Once cancelled, this cannot be undone.
                     </div>
                 </div>
 

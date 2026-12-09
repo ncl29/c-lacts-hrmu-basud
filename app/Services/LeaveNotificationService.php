@@ -460,10 +460,9 @@ class LeaveNotificationService
         $dateTo = Carbon::parse($application->date_to);
         $inclusiveDates = $dateFrom->format('F d, Y') . ($dateFrom->ne($dateTo) ? ' to ' . $dateTo->format('F d, Y') : '');
 
-        // 3. Cancellation window evaluation (7 working days from filing)
+        // 3. Cancellation window evaluation (up to 7 working days after the inclusive leave dates)
         $now = Carbon::now();
-        $filedAt = Carbon::parse($application->created_at ?? $application->date_of_filing);
-        $cancelDeadline = \App\Services\WorkingDayService::getCancellationDeadline($filedAt, 7);
+        $cancelDeadline = \App\Services\WorkingDayService::getCancellationDeadline($application, 7);
         $canCancel = $now->lte($cancelDeadline);
         $formattedCancelDeadline = $cancelDeadline->format('F d, Y • h:i A');
         $workdaysLeft = $canCancel ? \App\Services\WorkingDayService::getRemainingWorkingDays($cancelDeadline, $now) : 0;

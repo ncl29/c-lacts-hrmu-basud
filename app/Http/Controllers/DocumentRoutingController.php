@@ -487,8 +487,8 @@ class DocumentRoutingController extends Controller
                 $offices = Office::orderBy('office_name')->get();
             }
 
-            // Default office station (from query param, logged-in user's assigned office, or fallback)
-            $defaultOfficeId = $request->query('office_id') ?? $userOfficeId ?? $offices->first()?->office_id;
+            // Strictly resolve station office from the logged-in user's assigned office
+            $defaultOfficeId = $userOfficeId ?? $offices->first()?->office_id;
             $currentOffice = Office::find($defaultOfficeId) ?? $offices->first();
         }
 
@@ -589,8 +589,8 @@ class DocumentRoutingController extends Controller
             ], 404);
         }
 
-        // Resolve active station office from request or user
-        $officeId = $request->input('office_id') ?? Auth::user()?->employee?->office_id ?? 2;
+        // Resolve active station office strictly from the authenticated user's assigned office
+        $officeId = Auth::user()?->employee?->office_id ?? $request->input('office_id') ?? 2;
         $currentOffice = Office::find($officeId) ?? Office::first();
         $actingUser = Auth::user();
 
@@ -815,9 +815,8 @@ class DocumentRoutingController extends Controller
             ], 403);
         }
 
-        // Resolve active office station:
-        // Priority: explicitly passed office_id (if clerk has multi-office clearance) -> user's assigned employee office
-        $officeId = $validated['office_id'] ?? $user->employee?->office_id;
+        // Strictly resolve active office station from the authenticated user's assigned office
+        $officeId = $user->employee?->office_id ?? ($validated['office_id'] ?? null);
 
         if (!$officeId) {
             return response()->json([
@@ -1483,7 +1482,7 @@ class DocumentRoutingController extends Controller
         $application = $this->resolveApplication($applicationId);
 
         // Operational Guardrail: Physical paper must have reached HRMU
-        $stationOfficeId = $request->input('office_id') ?? $user->employee?->office_id ?? 1;
+        $stationOfficeId = $user->employee?->office_id ?? $request->input('office_id') ?? 1;
         $stationOffice = Office::find($stationOfficeId);
         $isHrmuStation = self::isHrmuOffice($stationOffice);
 

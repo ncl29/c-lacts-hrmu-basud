@@ -830,7 +830,7 @@ class EmployeeDashboardController extends Controller
             $dateFrom = Carbon::parse($app->date_from);
             $dateTo = Carbon::parse($app->date_to);
             $filedAt = Carbon::parse($app->created_at ?? $app->date_of_filing);
-            $cancelDeadline = WorkingDayService::getCancellationDeadline($filedAt, 7);
+            $cancelDeadline = WorkingDayService::getCancellationDeadline($app, 7);
             $leaveName = $app->leaveType->type_name ?? 'Leave';
 
             $isCancelActive = $now->lte($cancelDeadline);
@@ -955,11 +955,11 @@ class EmployeeDashboardController extends Controller
     }
 
     /**
-     * Cancel an existing leave application within the statutory 7-day period.
+     * Cancel an existing leave application before or within 7 working days after its inclusive leave dates.
      * Enforces the rule:
-     * - Only allowed if within 7 calendar days of filing/creation.
-     * - Only allowed if status is not already finalized (Approved, Disapproved, Cancelled).
-     * - Deletes any pending row in leave_records so the employee's ledger is pristine.
+     * - Allowed anytime from filing through 7 working days after date_to (excluding weekends & holidays).
+     * - Only allowed if status is not already finalized (Disapproved, Cancelled, Recalled).
+     * - Restores credits if Approved and removes any row in leave_records so the employee's ledger is pristine.
      */
     public function cancelLeave(Request $request, $id)
     {
@@ -988,15 +988,15 @@ class EmployeeDashboardController extends Controller
             return redirect()->back()->with('error', "Application {$application->reference_code} cannot be cancelled because it was disapproved.");
         }
 
-        // Strict 7-working-day cancellation window check (excluding weekends & official holidays)
+        // Strict 7-working-day cancellation window check after the inclusive leave dates (excluding weekends & official holidays)
         $filedAt = Carbon::parse($application->created_at ?? $application->date_of_filing);
-        $deadline = WorkingDayService::getCancellationDeadline($filedAt, 7);
+        $deadline = WorkingDayService::getCancellationDeadline($application, 7);
 
         if (Carbon::now()->gt($deadline)) {
             $formattedDeadline = $deadline->format('M d, Y h:i A');
             return redirect()->back()->with(
                 'error',
-                "Cancellation Prohibited: The 7-working-day statutory cancellation period (excluding weekends and official holidays) for application {$application->reference_code} expired on {$formattedDeadline}. Applications past 7 working days cannot be cancelled."
+                "Cancellation Prohibited: The 7-working-day statutory cancellation period after the leave dates (excluding weekends and official holidays) for application {$application->reference_code} expired on {$formattedDeadline}. Applications past 7 working days after the leave dates cannot be cancelled."
             );
         }
 

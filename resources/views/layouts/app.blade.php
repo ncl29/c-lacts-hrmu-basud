@@ -493,7 +493,7 @@
     </script>
 
     <!-- App Body Layout (Side Panel + Main Content) -->
-    <div class="flex-1 flex min-h-0">
+    <div id="clactsAppShell" class="flex-1 flex min-h-0">
         @auth
             <!-- Mobile Overlay Backdrop -->
             <div id="sidePanelBackdrop" onclick="toggleSidePanel()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-30 hidden md:hidden"></div>
